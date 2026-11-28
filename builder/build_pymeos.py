@@ -6,17 +6,19 @@ from cffi import FFI
 
 # The headers to #include in the compiled extension: the defining header of
 # every function the cdef (builder/meos.h) declares, and of every MEOS struct,
-# both read from the catalog's own ``file`` field so a new family header rides
-# in with the next catalog refresh — no hand-maintained list. Each cdef
-# function thereby has its prototype in the compiled unit.
+# each #included by the path the catalog's ``include`` field states under the
+# install include directory (``pointcloud/pgsql_compat.h``), so a new family
+# header rides in with the next catalog refresh — no hand-maintained list or
+# include directory. Each cdef function thereby has its prototype in the
+# compiled unit.
 _builder_dir = os.path.dirname(__file__)
 with open(os.path.join(_builder_dir, "meos-idl.json")) as f:
     _idl = json.load(f)
 with open(os.path.join(_builder_dir, "meos.h")) as f:
     content = f.read()
 _declared = set(re.findall(r"^extern .*?\b(\w+)\(", content, re.MULTILINE))
-_files = {e["file"] for e in _idl["functions"] if e["name"] in _declared}
-_files |= {e["file"] for e in _idl["structs"] if e["file"].startswith("meos")}
+_files = {e["include"] for e in _idl["functions"] if e["name"] in _declared}
+_files |= {e["include"] for e in _idl["structs"] if e["file"].startswith("meos")}
 # meos.h first: the other headers build on the types it declares.
 header_files = sorted(_files, key=lambda h: (h != "meos.h", h))
 

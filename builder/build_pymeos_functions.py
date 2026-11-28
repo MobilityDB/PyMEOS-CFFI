@@ -230,8 +230,8 @@ def format_generated(paths: list[str]) -> None:
     """Format the generated surface with ruff, the formatter the lint workflow checks, so
     a regeneration -- by hand, by tools/refresh.conf or by the scheduled refresh -- is
     ruff-clean as written: the generated signatures run past the line length until ruff
-    folds them. Runs the tool as #get_defined_functions of build_header.py runs nm, a
-    failure raising, since an unformatted surface fails the lint workflow."""
+    folds them. A failure of the tool raises, since an unformatted surface fails the
+    lint workflow."""
     ruff = shutil.which("ruff")
     command = [ruff] if ruff else [sys.executable, "-m", "ruff"]
     subprocess.check_call(command + ["format", "--quiet", *paths])

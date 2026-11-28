@@ -6,8 +6,8 @@
 # when that branch exists, and to master otherwise — the same rule pr_build.yml and
 # tools/refresh.conf follow. So the committed surface must always equal a fresh
 # derivation from that line. build_header.py projects the cdef header from the
-# catalog, keeping what the installed libmeos defines (it runs nm), so this
-# provisions libmeos and regenerates from it rather than from a bare catalog.
+# catalog alone, which provision-meos derives from the same MobilityDB commit it
+# builds libmeos from.
 #
 # On a schedule (and on demand) this re-derives the surface and
 # peter-evans/create-pull-request opens a PR only when it actually drifted (it
@@ -55,7 +55,7 @@ jobs:
           python3 -m pip install --upgrade pip ruff
           PREFIX="${{ steps.provision.outputs.libmeos-prefix }}"
           cp "${{ steps.provision.outputs.catalog-path }}" builder/meos-idl.json
-          python3 builder/build_header.py builder/meos-idl.json "$PREFIX/lib/libmeos.so" builder/meos.h
+          python3 builder/build_header.py builder/meos-idl.json builder/meos.h
           python3 builder/build_pymeos_functions.py
           ruff format pymeos_cffi
 

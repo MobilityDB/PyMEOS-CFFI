@@ -99,7 +99,7 @@ jobs:
           python -m pip install build cffi setuptools
 
       - name: Project the CFFI cdef header from the catalog
-        run: python builder/build_header.py builder/meos-idl.json /usr/local/lib/libmeos.so builder/meos.h
+        run: python builder/build_header.py builder/meos-idl.json builder/meos.h
 
       - name: Build sdist
         run: |
@@ -231,7 +231,7 @@ jobs:
           python -m pip install build cffi setuptools
 
       - name: Project the CFFI cdef header from the catalog
-        run: python builder/build_header.py builder/meos-idl.json ${{ matrix.ld_prefix }}/lib/libmeos.dylib builder/meos.h
+        run: python builder/build_header.py builder/meos-idl.json builder/meos.h
 
       - name: Build sdist
         run: |
