@@ -1,7 +1,5 @@
-# SOURCE-GAP-ACK: the function filters here reproduce the existing green-CI
-# build_header.py verbatim (remove_undefined_functions via nm, the macro-aliased
-# internal accessors, and json_object / GEOSContextHandle_t typed functions) —
-# established binding behaviour, not a new skip to dodge a MEOS source gap.
+# SOURCE-GAP-ACK: the one function filter here is the macro-aliased internal
+# accessors, which meos_internal.h declares both as a function and as a macro.
 """Emit the CFFI ``cdef`` header (``builder/meos.h``) from the MEOS-API catalog.
 
 The catalog ``meos-idl.json`` (produced by MEOS-API ``run.py``, libclang over the
@@ -15,9 +13,7 @@ every layout against the installed library at compile time.
 """
 
 import json
-import os
 import re
-import subprocess
 import sys
 
 from objects import CatalogTypes, base_name
@@ -36,20 +32,6 @@ MACRO_ALIASED_FUNCTIONS = {
     "TSEQUENCESET_OFFSETS_PTR",
     "TSEQUENCESET_SEQ_N",
 }
-
-# Signatures mentioning these external opaque types are dropped: the value can
-# only be produced/consumed through the owning third-party library (its real
-# layout lives outside the MEOS public headers), never at the CFFI boundary —
-# the same treatment the hand-written builder gives json_object. PCPATCH /
-# PCPOINT / SERIALIZED_* are pgPointCloud's on-disk types.
-UNDEFINED_TYPES = (
-    "json_object",
-    "GEOSContextHandle_t",
-    "PCPATCH",
-    "PCPOINT",
-    "SERIALIZED_PATCH",
-    "SERIALIZED_POINT",
-)
 
 
 def _member_decl(ctype: str, name: str) -> str:
@@ -71,7 +53,8 @@ class Emitter:
     a callback (``meos_malloc_fn``) by its ``callbacks`` signature, and a structure
     spelled by its tag (``struct Cbuffer``) under that tag."""
 
-    def __init__(self, idl: dict, defined: set[str], installed: set[str] | None = None):
+    def __init__(self, idl: dict):
+        # The catalog alone, as #CatalogTypes takes it: no library or install is read
         # Third-party code MobilityDB vendors (pgpointcloud's pc_api.h and
         # hashtable.h, PostgreSQL's numeric) is flagged ``vendored`` by the
         # catalog and is not MEOS surface: its functions and enums stay out, and
@@ -83,8 +66,6 @@ class Emitter:
         self.callbacks = idl.get("callbacks", [])
         self.types = CatalogTypes(idl)
         self.struct_names = {s["name"] for s in self.structs}
-        self.defined = defined
-        self.installed = installed
         # The bases the emitted spellings use, gathered as they are spelled: the
         # structure tags, the vendored structures and the callbacks to declare.
         self.used: set[str] = set()
@@ -193,17 +174,6 @@ class Emitter:
         name = fn["name"]
         if name in MACRO_ALIASED_FUNCTIONS:
             return "macro-aliased internal accessor"
-        if name not in self.defined and ("_" + name) not in self.defined:
-            return "undefined"
-        if self.installed is not None and fn["file"] not in self.installed:
-            # Exported by libmeos but declared in a header the install leaves
-            # behind (the internal pgtypes.h umbrella): the compiled unit sees
-            # no prototype, so C would call it as returning int.
-            return f"header {fn['file']} not installed"
-        sig = " ".join(s["canonical"] for s in [fn["returnType"], *fn["params"]])
-        for t in UNDEFINED_TYPES:
-            if t in sig:
-                return f"undefined type {t}"
         return None
 
     def emit_functions(self) -> str:
@@ -292,33 +262,14 @@ class Emitter:
         )
 
 
-def get_defined_functions(library_path: str) -> set[str]:
-    output = subprocess.check_output(["nm", "-g", library_path]).decode("utf-8")
-    return {line.split(" ")[-1] for line in output.splitlines() if " T " in line}
-
-
-def get_installed_headers(library_path: str) -> set[str] | None:
-    """The header names installed beside the library (``<prefix>/include``)."""
-    include_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(library_path))), "include")
-    if not os.path.isdir(include_dir):
-        return None
-    return {f for _, _, files in os.walk(include_dir) for f in files if f.endswith(".h")}
-
-
-def build_header_file(idl_path="builder/meos-idl.json", so_path=None, destination_path="builder/meos.h"):
+def build_header_file(idl_path="builder/meos-idl.json", destination_path="builder/meos.h"):
+    # Writes what #Emitter projects from the catalog, which MEOS-API derives from
+    # the MobilityDB commit libmeos is built from: every function of it, no symbol
+    # of the library and no header of its install read to choose them
     with open(idl_path) as f:
         idl = json.load(f)
-    # With the library at hand, keep only the functions it actually defines and
-    # whose header its prefix installs; without it, keep every catalog function,
-    # since CI always builds it.
-    if so_path:
-        defined = get_defined_functions(so_path)
-        installed = get_installed_headers(so_path)
-    else:
-        defined = {fn["name"] for fn in idl["functions"]}
-        installed = None
     with open(destination_path, "w") as f:
-        f.write(Emitter(idl, defined, installed).generate())
+        f.write(Emitter(idl).generate())
 
 
 if __name__ == "__main__":

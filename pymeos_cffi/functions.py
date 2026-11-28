@@ -25048,6 +25048,13 @@ def tbox_sortkey_intl(box: Annotated[_ffi.CData, "const TBox *"]) -> bytes:
     return _take_bytes(result, size[0])
 
 
+def tboolinst_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tboolinst_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tboolinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tboolinst_in(string_converted)
@@ -25055,9 +25062,25 @@ def tboolinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return result if result != _ffi.NULL else None
 
 
+def tboolseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tboolseq_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tboolseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tboolseq_in(string_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tboolseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tboolseqset_from_mfjson(mfjson_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25077,9 +25100,27 @@ def temporal_in(string: str, temptype: Annotated[_ffi.CData, "MeosType"]) -> Ann
     return result if result != _ffi.NULL else None
 
 
+def tfloatinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tfloatinst_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tfloatinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloatinst_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tfloatseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tfloatseq_from_mfjson(mfjson_converted, interp)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25091,9 +25132,32 @@ def tfloatseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData
     return result if result != _ffi.NULL else None
 
 
+def tfloatseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tfloatseqset_from_mfjson(mfjson_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tfloatseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloatseqset_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tinstant_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+    spatial: bool,
+    srid: int,
+    temptype: Annotated[_ffi.CData, "MeosType"],
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    temptype_converted = _ffi.cast("MeosType", temptype)
+    result = _lib.tinstant_from_mfjson(mfjson_converted, spatial, srid_converted, temptype_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25115,9 +25179,27 @@ def tinstant_out(inst: Annotated[_ffi.CData, "const TInstant *"], maxdd: int) ->
     return result if result != _ffi.NULL else None
 
 
+def tbigintinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tbigintinst_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tbigintinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigintinst_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tbigintseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tbigintseq_from_mfjson(mfjson_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25129,9 +25211,25 @@ def tbigintseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CDat
     return result if result != _ffi.NULL else None
 
 
+def tbigintseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tbigintseqset_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tbigintseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigintseqset_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tintinst_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tintinst_from_mfjson(mfjson_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25143,6 +25241,13 @@ def tintinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return result if result != _ffi.NULL else None
 
 
+def tintseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tintseq_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tintseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tintseq_in(string_converted, interp)
@@ -25150,9 +25255,33 @@ def tintseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, 
     return result if result != _ffi.NULL else None
 
 
+def tintseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tintseqset_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tintseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tintseqset_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tsequence_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+    spatial: bool,
+    srid: int,
+    temptype: Annotated[_ffi.CData, "MeosType"],
+    interp: InterpolationType,
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    temptype_converted = _ffi.cast("MeosType", temptype)
+    result = _lib.tsequence_from_mfjson(mfjson_converted, spatial, srid_converted, temptype_converted, interp)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25176,6 +25305,21 @@ def tsequence_out(seq: Annotated[_ffi.CData, "const TSequence *"], maxdd: int) -
     return result if result != _ffi.NULL else None
 
 
+def tsequenceset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+    spatial: bool,
+    srid: int,
+    temptype: Annotated[_ffi.CData, "MeosType"],
+    interp: InterpolationType,
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    temptype_converted = _ffi.cast("MeosType", temptype)
+    result = _lib.tsequenceset_from_mfjson(mfjson_converted, spatial, srid_converted, temptype_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tsequenceset_in(
     string: str, temptype: Annotated[_ffi.CData, "MeosType"], interp: InterpolationType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
@@ -25195,9 +25339,23 @@ def tsequenceset_out(ss: Annotated[_ffi.CData, "const TSequenceSet *"], maxdd: i
     return result if result != _ffi.NULL else None
 
 
+def ttextinst_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.ttextinst_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def ttextinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttextinst_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def ttextseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.ttextseq_from_mfjson(mfjson_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -25209,9 +25367,45 @@ def ttextseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData,
     return result if result != _ffi.NULL else None
 
 
+def ttextseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.ttextseqset_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def ttextseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttextseqset_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tjsonbinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tjsonbinst_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tjsonbseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tjsonbseq_from_mfjson(mfjson_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tjsonbseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"],
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    result = _lib.tjsonbseqset_from_mfjson(mfjson_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -28647,9 +28841,29 @@ def stbox_sortkey_intl(box: Annotated[_ffi.CData, "const STBox *"]) -> bytes:
     return _take_bytes(result, size[0])
 
 
+def tgeogpointinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeogpointinst_from_mfjson(mfjson_converted, srid_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tgeogpointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpointinst_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tgeogpointseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeogpointseq_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -28661,9 +28875,29 @@ def tgeogpointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.C
     return result if result != _ffi.NULL else None
 
 
+def tgeogpointseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeogpointseqset_from_mfjson(mfjson_converted, srid_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tgeogpointseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpointseqset_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tgeompointinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeompointinst_from_mfjson(mfjson_converted, srid_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -28675,9 +28909,29 @@ def tgeompointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return result if result != _ffi.NULL else None
 
 
+def tgeompointseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeompointseq_from_mfjson(mfjson_converted, srid_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tgeompointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompointseq_in(string_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tgeompointseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeompointseqset_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -28689,9 +28943,29 @@ def tgeompointseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     return result if result != _ffi.NULL else None
 
 
+def tgeographyinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeographyinst_from_mfjson(mfjson_converted, srid_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tgeographyinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeographyinst_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tgeographyseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeographyseq_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -28703,9 +28977,29 @@ def tgeographyseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.C
     return result if result != _ffi.NULL else None
 
 
+def tgeographyseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeographyseqset_from_mfjson(mfjson_converted, srid_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tgeographyseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeographyseqset_in(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tgeometryinst_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int
+) -> Annotated[_ffi.CData, "TInstant *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeometryinst_from_mfjson(mfjson_converted, srid_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -28717,9 +29011,29 @@ def tgeometryinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return result if result != _ffi.NULL else None
 
 
+def tgeometryseq_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequence *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeometryseq_from_mfjson(mfjson_converted, srid_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tgeometryseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometryseq_in(string_converted, interp)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tgeometryseqset_from_mfjson(
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    mfjson_converted = _ffi.cast("struct json_object *", mfjson)
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.tgeometryseqset_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -47876,5 +48190,61 @@ def timestamptz_zone(tstz: int, zone: str) -> Annotated[int, "Timestamp"]:
     tstz_converted = _ffi.cast("TimestampTz", tstz)
     zone_converted = cstring_to_text(zone)
     result = _lib.timestamptz_zone(tstz_converted, zone_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_pc_point_serialize(
+    pcpt: Annotated[_ffi.CData, "const PCPOINT *"],
+) -> Annotated[_ffi.CData, "SERIALIZED_POINT *"]:
+    pcpt_converted = _ffi.cast("const PCPOINT *", pcpt)
+    result = _lib.meos_pc_point_serialize(pcpt_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_pc_point_deserialize(
+    serpt: Annotated[_ffi.CData, "const SERIALIZED_POINT *"], schema: Annotated[_ffi.CData, "const struct PCSCHEMA *"]
+) -> Annotated[_ffi.CData, "PCPOINT *"]:
+    serpt_converted = _ffi.cast("const SERIALIZED_POINT *", serpt)
+    schema_converted = _ffi.cast("const struct PCSCHEMA *", schema)
+    result = _lib.meos_pc_point_deserialize(serpt_converted, schema_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_pc_patch_serialized_size(patch: Annotated[_ffi.CData, "const PCPATCH *"]) -> Annotated[int, "size_t"]:
+    patch_converted = _ffi.cast("const PCPATCH *", patch)
+    result = _lib.meos_pc_patch_serialized_size(patch_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_pc_patch_serialize(
+    patch_in: Annotated[_ffi.CData, "const PCPATCH *"], userdata: Annotated[_ffi.CData, "void *"]
+) -> Annotated[_ffi.CData, "SERIALIZED_PATCH *"]:
+    patch_in_converted = _ffi.cast("const PCPATCH *", patch_in)
+    userdata_converted = _ffi.cast("void *", userdata)
+    result = _lib.meos_pc_patch_serialize(patch_in_converted, userdata_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_pc_patch_serialize_to_uncompressed(
+    patch_in: Annotated[_ffi.CData, "const PCPATCH *"],
+) -> Annotated[_ffi.CData, "SERIALIZED_PATCH *"]:
+    patch_in_converted = _ffi.cast("const PCPATCH *", patch_in)
+    result = _lib.meos_pc_patch_serialize_to_uncompressed(patch_in_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_pc_patch_deserialize(
+    serpatch: Annotated[_ffi.CData, "const SERIALIZED_PATCH *"],
+    schema: Annotated[_ffi.CData, "const struct PCSCHEMA *"],
+) -> Annotated[_ffi.CData, "PCPATCH *"]:
+    serpatch_converted = _ffi.cast("const SERIALIZED_PATCH *", serpatch)
+    schema_converted = _ffi.cast("const struct PCSCHEMA *", schema)
+    result = _lib.meos_pc_patch_deserialize(serpatch_converted, schema_converted)
     _check_error()
     return result if result != _ffi.NULL else None
