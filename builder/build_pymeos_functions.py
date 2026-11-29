@@ -9,8 +9,8 @@ from build_pymeos_functions_modifiers import *
 from objects import CatalogTypes, Conversion, base_name, conversion_map
 
 # The wrappers project exactly the functions the CFFI cdef declares: build_header.py
-# emits builder/meos.h from the same catalog, keeping the functions libmeos defines and
-# whose types cross the CFFI boundary, so functions.py follows it rather than a list of
+# emits builder/meos.h from the same catalog, every non-vendored function but the
+# macro-aliased internal accessors, so functions.py follows it rather than a list of
 # headers. Catalog order is kept, which groups the wrappers by defining header.
 _CDEF_FUNCTION = re.compile(r"^extern .*?\b(\w+)\(", re.MULTILINE)
 
