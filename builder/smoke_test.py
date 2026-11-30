@@ -5,6 +5,7 @@ shape-driven and evaluated before any MEOS runtime state is initialised so a
 misbehaving wrapper cannot mask itself behind a crash inside ``meos_finalize``.
 """
 
+import gc
 import inspect
 import os
 
@@ -96,5 +97,23 @@ assert f.meos_version().startswith("MEOS "), f"meos_version returned {f.meos_ver
 assert pymeos_cffi.pymeos_cffi_full_version() == (f"{pymeos_cffi.pymeos_cffi_version()}, {f.meos_full_version()}"), (
     f"pymeos_cffi_full_version returned {pymeos_cffi.pymeos_cffi_full_version()!r}"
 )
+# A value the caller owns is released when Python collects it, by its type's releaser
+# when the catalog names one (releasedBy), and an argument a call frees or replaces is
+# handed over first, so no value is released twice.
+assert "_own(result, _lib.free)" in inspect.getsource(f.tfloat_in), "tfloat_in does not release its result"
+assert "_own(result, _lib.rtree_free)" in inspect.getsource(f.rtree_create_stbox), (
+    "an RTree is not released by rtree_free"
+)
+assert "_disown(state)" in inspect.getsource(f.spanset_union_finalfn), "the final function's state is released twice"
+# A value seen as its subtype keeps its release, so it outlives the value it was cast from
+inst = f.as_tinstant(f.tfloat_in("1.5@2001-01-01"))
+gc.collect()
+assert f.temporal_out(inst, 1) == "1.5@2001-01-01 00:00:00+00", "the cast lost the instant"
+# A state the final function frees is not released again when Python collects it
+state = f.spanset_union_transfn(None, f.intspanset_in("{[1, 3]}"))
+union = f.spanset_union_finalfn(state)
+del state
+gc.collect()
+assert f.spanset_out(union, 0) == "{[1, 4)}", f"spanset_union_finalfn returned {f.spanset_out(union, 0)!r}"
 meos_finalize()
 print(f"PyMEOS CFFI build + shape smoke test OK on {label}")
