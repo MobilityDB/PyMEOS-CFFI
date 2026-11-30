@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import os
 from datetime import date, datetime, time, timedelta, timezone
@@ -62,6 +63,21 @@ def _take_bytes(ptr: Annotated[_ffi.CData, "uint8_t *"], size: int) -> bytes | N
     result = bytes(_ffi.buffer(ptr, size))
     _lib.free(ptr)
     return result
+
+
+def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
+    """A value the caller owns, released by ``release`` when Python collects it, as the
+    catalog's ownership and releasedBy state (MEOS-API parser/ownership.py)"""
+    return _ffi.gc(ptr, release) if ptr != _ffi.NULL else None
+
+
+def _disown(value: "Any") -> None:
+    """Hand a value to a call that frees it or replaces it by its result: Python no longer
+    releases it. A value Python never owned, a pointer a borrowed result or another
+    library gave, has nothing to hand over."""
+    if isinstance(value, _ffi.CData):
+        with contextlib.suppress(TypeError):
+            _ffi.gc(value, None)
 
 
 def create_pointer(object: "Any", type: str) -> Annotated[_ffi.CData, "Any *"]:
@@ -190,16 +206,27 @@ def gserialized_to_shapely_geometry(geom: "const GSERIALIZED *", precision: int 
     return geometry
 
 
+def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
+    """The value seen as ``ctype``, owning its release when the value did: a cast keeps no
+    reference to the value it reads, so the value Python releases moves to the cast"""
+    cast = _ffi.cast(ctype, value)
+    try:
+        _ffi.gc(value, None)
+    except TypeError:
+        return cast
+    return _ffi.gc(cast, _lib.free)
+
+
 def as_tinstant(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
-    return _ffi.cast("TInstant *", temporal)
+    return _recast(temporal, "TInstant *")
 
 
 def as_tsequence(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
-    return _ffi.cast("TSequence *", temporal)
+    return _recast(temporal, "TSequence *")
 
 
 def as_tsequenceset(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
-    return _ffi.cast("TSequenceSet *", temporal)
+    return _recast(temporal, "TSequenceSet *")
 
 
 def float_to_datum(value: float) -> Annotated[_ffi.CData, "Datum"]:
