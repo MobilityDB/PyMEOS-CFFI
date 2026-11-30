@@ -1,6 +1,7 @@
 import contextlib
 import logging
 import os
+import weakref
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Any
 
@@ -69,6 +70,20 @@ def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
     """A value the caller owns, released by ``release`` when Python collects it, as the
     catalog's ownership and releasedBy state (MEOS-API parser/ownership.py)"""
     return _ffi.gc(ptr, release) if ptr != _ffi.NULL else None
+
+
+def _keep(value: "_ffi.CData | None", *kept: "Any") -> "_ffi.CData | None":
+    """The result of a call that reads ``kept`` until it is released (``params[].ownership``
+    borrowed, the cursor rtree_nn_cursor_open answers reads its tree): a finalizer of the
+    result holds them, so Python releases none of them before the result, as #_own releases
+    the result itself"""
+    if value is not None and kept:
+        weakref.finalize(value, _release_kept, kept)
+    return value
+
+
+def _release_kept(kept: tuple) -> None:
+    """Drops the values a result held (#_keep) once the result is collected"""
 
 
 def _disown(value: "Any") -> None:
@@ -763,7 +778,7 @@ def rtree_nn_cursor_open(
     query_converted = _ffi.cast("const void *", query)
     result = _lib.rtree_nn_cursor_open(rtree_converted, query_converted)
     _check_error()
-    return _own(result, _lib.rtree_nn_cursor_close)
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
 
 
 def rtree_nn_cursor_next(
@@ -987,7 +1002,7 @@ def sptree_nn_cursor_open(
     query_converted = _ffi.cast("const void *", query)
     result = _lib.sptree_nn_cursor_open(sptree_converted, query_converted)
     _check_error()
-    return _own(result, _lib.sptree_nn_cursor_close)
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
 
 
 def sptree_nn_cursor_next(
@@ -12878,11 +12893,18 @@ def nad_tint_tint(
     return result if result != _ffi.NULL else None
 
 
+def skiplist_free(list: Annotated[_ffi.CData, "struct SkipList *"] | None) -> Annotated[None, "void"]:
+    list_converted = _ffi.cast("struct SkipList *", list) if list is not None else _ffi.NULL
+    _disown(list)
+    _lib.skiplist_free(list_converted)
+    _check_error()
+
+
 def taggstate_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct SkipList *"]:
     bytes_converted = _ffi.new("uint8_t []", bytes)
     result = _lib.taggstate_deserialize(bytes_converted, len(bytes))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def taggstate_serialize(state: Annotated[_ffi.CData, "struct SkipList *"]) -> bytes:
@@ -12901,7 +12923,7 @@ def tbigint_tmax_transfn(
     _disown(state)
     result = _lib.tbigint_tmax_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbigint_tmin_transfn(
@@ -12912,7 +12934,7 @@ def tbigint_tmin_transfn(
     _disown(state)
     result = _lib.tbigint_tmin_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbigint_tsum_transfn(
@@ -12923,7 +12945,7 @@ def tbigint_tsum_transfn(
     _disown(state)
     result = _lib.tbigint_tsum_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbigint_wmax_transfn(
@@ -12937,7 +12959,7 @@ def tbigint_wmax_transfn(
     _disown(state)
     result = _lib.tbigint_wmax_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbigint_wmin_transfn(
@@ -12951,7 +12973,7 @@ def tbigint_wmin_transfn(
     _disown(state)
     result = _lib.tbigint_wmin_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbigint_wsum_transfn(
@@ -12965,7 +12987,7 @@ def tbigint_wsum_transfn(
     _disown(state)
     result = _lib.tbigint_wsum_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbool_tand_transfn(
@@ -12976,7 +12998,7 @@ def tbool_tand_transfn(
     _disown(state)
     result = _lib.tbool_tand_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbool_tand_combinefn(
@@ -12988,7 +13010,7 @@ def tbool_tand_combinefn(
     _disown(state2)
     result = _lib.tbool_tand_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbool_tor_transfn(
@@ -12999,7 +13021,7 @@ def tbool_tor_transfn(
     _disown(state)
     result = _lib.tbool_tor_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbool_tor_combinefn(
@@ -13011,7 +13033,7 @@ def tbool_tor_combinefn(
     _disown(state2)
     result = _lib.tbool_tor_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_app_tinst_transfn(
@@ -13065,6 +13087,7 @@ def temporal_tagg_finalfn(
     state: Annotated[_ffi.CData, "struct SkipList *"] | None,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     state_converted = _ffi.cast("struct SkipList *", state) if state is not None else _ffi.NULL
+    _disown(state)
     result = _lib.temporal_tagg_finalfn(state_converted)
     _check_error()
     return _own(result, _lib.free)
@@ -13078,7 +13101,7 @@ def temporal_tcount_transfn(
     _disown(state)
     result = _lib.temporal_tcount_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_tcount_combinefn(
@@ -13090,7 +13113,7 @@ def temporal_tcount_combinefn(
     _disown(state2)
     result = _lib.temporal_tcount_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_tmax_combinefn(
@@ -13102,7 +13125,7 @@ def temporal_tmax_combinefn(
     _disown(state2)
     result = _lib.temporal_tmax_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_tmin_combinefn(
@@ -13114,7 +13137,7 @@ def temporal_tmin_combinefn(
     _disown(state2)
     result = _lib.temporal_tmin_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_wcount_transfn(
@@ -13128,7 +13151,7 @@ def temporal_wcount_transfn(
     _disown(state)
     result = _lib.temporal_wcount_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_to_taggstate(
@@ -13137,7 +13160,7 @@ def temporal_to_taggstate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_to_taggstate(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tfloat_tmax_transfn(
@@ -13148,7 +13171,7 @@ def tfloat_tmax_transfn(
     _disown(state)
     result = _lib.tfloat_tmax_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tfloat_tmin_transfn(
@@ -13159,7 +13182,7 @@ def tfloat_tmin_transfn(
     _disown(state)
     result = _lib.tfloat_tmin_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tfloat_tsum_transfn(
@@ -13170,7 +13193,7 @@ def tfloat_tsum_transfn(
     _disown(state)
     result = _lib.tfloat_tsum_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tfloat_wmax_transfn(
@@ -13184,7 +13207,7 @@ def tfloat_wmax_transfn(
     _disown(state)
     result = _lib.tfloat_wmax_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tfloat_wmin_transfn(
@@ -13198,7 +13221,7 @@ def tfloat_wmin_transfn(
     _disown(state)
     result = _lib.tfloat_wmin_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tfloat_wsum_transfn(
@@ -13212,7 +13235,7 @@ def tfloat_wsum_transfn(
     _disown(state)
     result = _lib.tfloat_wsum_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def timestamptz_tcount_transfn(
@@ -13223,7 +13246,7 @@ def timestamptz_tcount_transfn(
     _disown(state)
     result = _lib.timestamptz_tcount_transfn(state_converted, t_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tint_tmax_transfn(
@@ -13234,7 +13257,7 @@ def tint_tmax_transfn(
     _disown(state)
     result = _lib.tint_tmax_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tint_tmin_transfn(
@@ -13245,7 +13268,7 @@ def tint_tmin_transfn(
     _disown(state)
     result = _lib.tint_tmin_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tint_tsum_transfn(
@@ -13256,7 +13279,7 @@ def tint_tsum_transfn(
     _disown(state)
     result = _lib.tint_tsum_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tint_wmax_transfn(
@@ -13270,7 +13293,7 @@ def tint_wmax_transfn(
     _disown(state)
     result = _lib.tint_wmax_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tint_wmin_transfn(
@@ -13284,7 +13307,7 @@ def tint_wmin_transfn(
     _disown(state)
     result = _lib.tint_wmin_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tint_wsum_transfn(
@@ -13298,7 +13321,7 @@ def tint_wsum_transfn(
     _disown(state)
     result = _lib.tint_wsum_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tbox_extent_transfn(
@@ -13327,6 +13350,7 @@ def tnumber_tavg_finalfn(
     state: Annotated[_ffi.CData, "struct SkipList *"] | None,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     state_converted = _ffi.cast("struct SkipList *", state) if state is not None else _ffi.NULL
+    _disown(state)
     result = _lib.tnumber_tavg_finalfn(state_converted)
     _check_error()
     return _own(result, _lib.free)
@@ -13340,7 +13364,7 @@ def tnumber_tavg_transfn(
     _disown(state)
     result = _lib.tnumber_tavg_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tnumber_tavg_combinefn(
@@ -13352,7 +13376,7 @@ def tnumber_tavg_combinefn(
     _disown(state2)
     result = _lib.tnumber_tavg_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tnumber_tsum_combinefn(
@@ -13364,7 +13388,7 @@ def tnumber_tsum_combinefn(
     _disown(state2)
     result = _lib.tnumber_tsum_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tnumber_wavg_transfn(
@@ -13378,7 +13402,7 @@ def tnumber_wavg_transfn(
     _disown(state)
     result = _lib.tnumber_wavg_transfn(state_converted, temp_converted, interv_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tstzset_tcount_transfn(
@@ -13389,7 +13413,7 @@ def tstzset_tcount_transfn(
     _disown(state)
     result = _lib.tstzset_tcount_transfn(state_converted, s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tstzspan_tcount_transfn(
@@ -13400,7 +13424,7 @@ def tstzspan_tcount_transfn(
     _disown(state)
     result = _lib.tstzspan_tcount_transfn(state_converted, s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tstzspanset_tcount_transfn(
@@ -13411,7 +13435,7 @@ def tstzspanset_tcount_transfn(
     _disown(state)
     result = _lib.tstzspanset_tcount_transfn(state_converted, ss_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_merge_transfn(
@@ -13422,7 +13446,7 @@ def temporal_merge_transfn(
     _disown(state)
     result = _lib.temporal_merge_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_merge_combinefn(
@@ -13434,7 +13458,7 @@ def temporal_merge_combinefn(
     _disown(state2)
     result = _lib.temporal_merge_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def ttext_tmax_transfn(
@@ -13445,7 +13469,7 @@ def ttext_tmax_transfn(
     _disown(state)
     result = _lib.ttext_tmax_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def ttext_tmin_transfn(
@@ -13456,7 +13480,7 @@ def ttext_tmin_transfn(
     _disown(state)
     result = _lib.ttext_tmin_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def temporal_simplify_dp(
@@ -19759,13 +19783,14 @@ def tpoint_tcentroid_combinefn(
     _disown(state2)
     result = _lib.tpoint_tcentroid_combinefn(state1_converted, state2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tpoint_tcentroid_finalfn(
     state: Annotated[_ffi.CData, "struct SkipList *"] | None,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     state_converted = _ffi.cast("struct SkipList *", state) if state is not None else _ffi.NULL
+    _disown(state)
     result = _lib.tpoint_tcentroid_finalfn(state_converted)
     _check_error()
     return _own(result, _lib.free)
@@ -19779,7 +19804,7 @@ def tpoint_tcentroid_transfn(
     _disown(state)
     result = _lib.tpoint_tcentroid_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def stbox_extent_transfn(
@@ -28142,7 +28167,7 @@ def tsequenceset_compact(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> A
 def temporal_skiplist_make() -> Annotated[_ffi.CData, "struct SkipList *"]:
     result = _lib.temporal_skiplist_make()
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def skiplist_make(
@@ -28157,7 +28182,7 @@ def skiplist_make(
     merge_fn_converted = _ffi.cast("void *(*)(void *, void *)", merge_fn)
     result = _lib.skiplist_make(key_size_converted, value_size_converted, comp_fn_converted, merge_fn_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def skiplist_search(
@@ -28171,12 +28196,6 @@ def skiplist_search(
     result = _lib.skiplist_search(list_converted, key_converted, value_converted)
     _check_error()
     return result if result != _ffi.NULL else None
-
-
-def skiplist_free(list: Annotated[_ffi.CData, "struct SkipList *"]) -> Annotated[None, "void"]:
-    list_converted = _ffi.cast("struct SkipList *", list)
-    _lib.skiplist_free(list_converted)
-    _check_error()
 
 
 def skiplist_splice(
@@ -33307,7 +33326,7 @@ def tnpoint_tcentroid_transfn(
     _disown(state)
     result = _lib.tnpoint_tcentroid_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def always_eq_npoint_tnpoint(
@@ -36822,7 +36841,7 @@ def tpcpatch_tdensity_transfn(
     _disown(state)
     result = _lib.tpcpatch_tdensity_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def tpcpatch_tnpoints_transfn(
@@ -36833,7 +36852,7 @@ def tpcpatch_tnpoints_transfn(
     _disown(state)
     result = _lib.tpcpatch_tnpoints_transfn(state_converted, temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.skiplist_free)
 
 
 def eintersects_tpcpoint_geo(

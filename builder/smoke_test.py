@@ -101,13 +101,30 @@ assert pymeos_cffi.pymeos_cffi_full_version() == (f"{pymeos_cffi.pymeos_cffi_ver
 # states: by its type's releaser, or by free when it is one allocation; an argument a call
 # frees or replaces is handed over first, so no value is released twice.
 assert "_own(result, _lib.free)" in inspect.getsource(f.tfloat_in), "tfloat_in does not release its result"
-# A pose is one allocation the installed headers declare opaque; a skip list holds pointers
+# A pose is one allocation the installed headers declare opaque; a skip list holds pointers,
+# released whole by skiplist_free, the release the catalog states for it
 assert "_own(result, _lib.free)" in inspect.getsource(f.pose_make_2d), "a pose is not released"
-assert "_own(" not in inspect.getsource(f.temporal_tcount_transfn), "a skip list is released by free"
+assert "_own(result, _lib.skiplist_free)" in inspect.getsource(f.temporal_tcount_transfn), (
+    "a skip list is not released by skiplist_free"
+)
 assert "_own(result, _lib.rtree_free)" in inspect.getsource(f.rtree_create_stbox), (
     "an RTree is not released by rtree_free"
 )
 assert "_disown(state)" in inspect.getsource(f.spanset_union_finalfn), "the final function's state is released twice"
+# A cursor reads the tree it walks until it is closed (params[].ownership borrowed), so its
+# result keeps the tree alive, and a tree dropped by the caller still answers the cursor
+assert "_keep(_own(result, _lib.rtree_nn_cursor_close), rtree)" in inspect.getsource(f.rtree_nn_cursor_open), (
+    "a cursor does not keep its tree"
+)
+_tree = f.rtree_create_intspan()
+for _i in range(3):
+    f.rtree_insert(_tree, f.intspan_in(f"[{_i}, {_i + 1})"), _i + 1)
+_cursor = f.rtree_nn_cursor_open(_tree, f.intspan_in("[0, 1)"))
+del _tree
+gc.collect()
+assert f.rtree_nn_cursor_next(_cursor)[1] == 1, "the cursor lost the tree it walks"
+del _cursor
+gc.collect()
 # A value seen as its subtype keeps its release, so it outlives the value it was cast from
 inst = f.as_tinstant(f.tfloat_in("1.5@2001-01-01"))
 gc.collect()
