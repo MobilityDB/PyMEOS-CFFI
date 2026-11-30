@@ -23125,12 +23125,32 @@ def ever_eq_h3indexset_th3index(
     return result if result != _ffi.NULL else None
 
 
+def always_eq_h3indexset_th3index(
+    cells: Annotated[_ffi.CData, "const Set *"], th3idx: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"]:
+    cells_converted = _ffi.cast("const Set *", cells)
+    th3idx_converted = _ffi.cast("const Temporal *", th3idx)
+    result = _lib.always_eq_h3indexset_th3index(cells_converted, th3idx_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def ever_eq_th3index_h3indexset(
     th3idx: Annotated[_ffi.CData, "const Temporal *"], cells: Annotated[_ffi.CData, "const Set *"]
 ) -> Annotated[int, "int"]:
     th3idx_converted = _ffi.cast("const Temporal *", th3idx)
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.ever_eq_th3index_h3indexset(th3idx_converted, cells_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def always_eq_th3index_h3indexset(
+    th3idx: Annotated[_ffi.CData, "const Temporal *"], cells: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[int, "int"]:
+    th3idx_converted = _ffi.cast("const Temporal *", th3idx)
+    cells_converted = _ffi.cast("const Set *", cells)
+    result = _lib.always_eq_th3index_h3indexset(th3idx_converted, cells_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -39596,12 +39616,32 @@ def ever_eq_quadbinset_tquadbin(
     return result if result != _ffi.NULL else None
 
 
+def always_eq_quadbinset_tquadbin(
+    cells: Annotated[_ffi.CData, "const Set *"], tqb: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"]:
+    cells_converted = _ffi.cast("const Set *", cells)
+    tqb_converted = _ffi.cast("const Temporal *", tqb)
+    result = _lib.always_eq_quadbinset_tquadbin(cells_converted, tqb_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def ever_eq_tquadbin_quadbinset(
     tqb: Annotated[_ffi.CData, "const Temporal *"], cells: Annotated[_ffi.CData, "const Set *"]
 ) -> Annotated[int, "int"]:
     tqb_converted = _ffi.cast("const Temporal *", tqb)
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.ever_eq_tquadbin_quadbinset(tqb_converted, cells_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def always_eq_tquadbin_quadbinset(
+    tqb: Annotated[_ffi.CData, "const Temporal *"], cells: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[int, "int"]:
+    tqb_converted = _ffi.cast("const Temporal *", tqb)
+    cells_converted = _ffi.cast("const Set *", cells)
+    result = _lib.always_eq_tquadbin_quadbinset(tqb_converted, cells_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -43577,12 +43617,32 @@ def ever_eq_s2cellset_ts2cell(
     return result if result != _ffi.NULL else None
 
 
+def always_eq_s2cellset_ts2cell(
+    cells: Annotated[_ffi.CData, "const Set *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"]:
+    cells_converted = _ffi.cast("const Set *", cells)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.always_eq_s2cellset_ts2cell(cells_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def ever_eq_ts2cell_s2cellset(
     temp: Annotated[_ffi.CData, "const Temporal *"], cells: Annotated[_ffi.CData, "const Set *"]
 ) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.ever_eq_ts2cell_s2cellset(temp_converted, cells_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def always_eq_ts2cell_s2cellset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], cells: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[int, "int"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    cells_converted = _ffi.cast("const Set *", cells)
+    result = _lib.always_eq_ts2cell_s2cellset(temp_converted, cells_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
