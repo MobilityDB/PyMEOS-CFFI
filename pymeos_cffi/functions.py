@@ -14884,11 +14884,11 @@ def gbox_out(bbox: Annotated[_ffi.CData, "const GBOX *"], maxdd: int) -> Annotat
     return result if result != _ffi.NULL else None
 
 
-def geo_as_ewkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], endian: str | None) -> bytes:
+def geo_as_ewkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int) -> bytes:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    endian_converted = endian.encode("utf-8") if endian is not None else _ffi.NULL
+    variant_converted = _ffi.cast("uint8_t", variant)
     size = _ffi.new("size_t *")
-    result = _lib.geo_as_ewkb(gs_converted, endian_converted, size)
+    result = _lib.geo_as_ewkb(gs_converted, variant_converted, size)
     _check_error()
     return _take_bytes(result, size[0])
 
@@ -14932,21 +14932,21 @@ def geo_as_geojson(
     return result if result != _ffi.NULL else None
 
 
-def geo_as_hexewkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], endian: str | None) -> Annotated[str, "char *"]:
+def geo_as_hexewkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int) -> Annotated[str, "char *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    endian_converted = endian.encode("utf-8") if endian is not None else _ffi.NULL
+    variant_converted = _ffi.cast("uint8_t", variant)
     size_out = _ffi.new("size_t *")
-    result = _lib.geo_as_hexewkb(gs_converted, endian_converted, size_out)
+    result = _lib.geo_as_hexewkb(gs_converted, variant_converted, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
-def geo_as_hexwkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], endian: str | None) -> Annotated[str, "char *"]:
+def geo_as_hexwkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int) -> Annotated[str, "char *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    endian_converted = endian.encode("utf-8") if endian is not None else _ffi.NULL
+    variant_converted = _ffi.cast("uint8_t", variant)
     size_out = _ffi.new("size_t *")
-    result = _lib.geo_as_hexwkb(gs_converted, endian_converted, size_out)
+    result = _lib.geo_as_hexwkb(gs_converted, variant_converted, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -14961,11 +14961,11 @@ def geo_as_text(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], precision: int
     return result if result != _ffi.NULL else None
 
 
-def geo_as_wkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], endian: str | None) -> bytes:
+def geo_as_wkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int) -> bytes:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    endian_converted = endian.encode("utf-8") if endian is not None else _ffi.NULL
+    variant_converted = _ffi.cast("uint8_t", variant)
     size = _ffi.new("size_t *")
-    result = _lib.geo_as_wkb(gs_converted, endian_converted, size)
+    result = _lib.geo_as_wkb(gs_converted, variant_converted, size)
     _check_error()
     return _take_bytes(result, size[0])
 
@@ -28407,7 +28407,7 @@ def tnumber_value_time_split(
 def meos_proj_get_context() -> Annotated[_ffi.CData, "struct pj_ctx *"]:
     result = _lib.meos_proj_get_context()
     _check_error()
-    return _own(result, _lib.free)
+    return result if result != _ffi.NULL else None
 
 
 def datum_geo_round(value: int, size: int) -> Annotated[int, "Datum"]:
@@ -30007,7 +30007,7 @@ def jsonb_to_numeric(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[_f
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_to_numeric(jb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def jsonb_to_text(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "text *"]:
@@ -33706,7 +33706,7 @@ def pcpoint_hex_in(string: str) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pcpoint_hex_in(string_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpoint_hex_out(pt: Annotated[_ffi.CData, "const struct Pcpoint *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -33741,14 +33741,14 @@ def pcpoint_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Pcpoint *"
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.pcpoint_from_hexwkb(hexwkb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpoint_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.pcpoint_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpoint_make(pcid: int, values: list[float]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
@@ -33756,14 +33756,14 @@ def pcpoint_make(pcid: int, values: list[float]) -> Annotated[_ffi.CData, "struc
     values_converted = values
     result = _lib.pcpoint_make(pcid_converted, values_converted, len(values))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpoint_copy(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.pcpoint_copy(pt_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpoint_get_pcid(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[int, "uint32_t"]:
@@ -33850,7 +33850,7 @@ def pcpoint_transform(
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.pcpoint_transform(pt_converted, pcid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def meos_pc_schema(pcid: int) -> Annotated[_ffi.CData, "struct PCSCHEMA *"]:
@@ -34038,7 +34038,7 @@ def pcpatch_hex_in(string: str) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pcpatch_hex_in(string_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_hex_out(pa: Annotated[_ffi.CData, "const struct Pcpatch *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -34073,21 +34073,21 @@ def pcpatch_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Pcpatch *"
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.pcpatch_from_hexwkb(hexwkb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.pcpatch_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_make(points: list[Annotated[_ffi.CData, "struct Pcpoint *"]]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     points_converted = [_ffi.cast("struct Pcpoint *", x) for x in points]
     result = _lib.pcpatch_make(points_converted, len(points))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_make_coords(pcid: int, values: list[float]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
@@ -34095,14 +34095,14 @@ def pcpatch_make_coords(pcid: int, values: list[float]) -> Annotated[_ffi.CData,
     values_converted = values
     result = _lib.pcpatch_make_coords(pcid_converted, values_converted, len(values))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_copy(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_copy(pa_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_get_pcid(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "uint32_t"]:
@@ -34125,7 +34125,7 @@ def pcpatch_point_n(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_point_n(pa_converted, n)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_points(
@@ -34181,7 +34181,7 @@ def pcpatch_transform(
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.pcpatch_transform(pa_converted, pcid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatch_cmp(
@@ -34279,14 +34279,14 @@ def pcpointset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpointset_start_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpointset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpointset_end_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpoint **"]:
@@ -34425,14 +34425,14 @@ def pcpatchset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpatchset_start_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatchset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpatchset_end_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pcpatchset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpatch **"]:
@@ -35386,21 +35386,21 @@ def tpcpoint_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_start_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpcpoint_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_end_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpcpoint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpcpoint_get_x(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -35575,21 +35575,21 @@ def tpcpatch_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_start_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpcpatch_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_end_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpcpatch_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpcpatch_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "struct Pcpatch **"]:
@@ -36934,28 +36934,28 @@ def pose_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Pose *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.pose_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.pose_from_hexwkb(hexwkb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_from_text(string: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pose_from_text(string_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_in(string: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pose_in(string_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_out(pose: Annotated[_ffi.CData, "const struct Pose *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -36971,7 +36971,7 @@ def pose_from_geopose(json: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     json_converted = json.encode("utf-8")
     result = _lib.pose_from_geopose(json_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_as_geopose(
@@ -37187,14 +37187,14 @@ def pose_copy(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_copy(pose_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_make_2d(x: float, y: float, theta: float, geodetic: bool, srid: int) -> Annotated[_ffi.CData, "struct Pose *"]:
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_make_2d(x, y, theta, geodetic, srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_make_3d(
@@ -37203,7 +37203,7 @@ def pose_make_3d(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_make_point2d(
@@ -37212,7 +37212,7 @@ def pose_make_point2d(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.pose_make_point2d(gs_converted, theta)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_make_point3d(
@@ -37221,7 +37221,7 @@ def pose_make_point3d(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.pose_make_point3d(gs_converted, W, X, Y, Z)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_make_point3d_ypr(
@@ -37230,7 +37230,7 @@ def pose_make_point3d_ypr(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.pose_make_point3d_ypr(gs_converted, yaw, pitch, roll)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_to_geog(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -37334,21 +37334,21 @@ def pose_compose(
     frame_converted = _ffi.cast("const struct Pose *", frame)
     result = _lib.pose_compose(body_converted, frame_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_inverse(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_inverse(pose_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_normalize(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_normalize(pose_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_round(
@@ -37357,7 +37357,7 @@ def pose_round(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_round(pose_converted, maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posearr_round(
@@ -37376,7 +37376,7 @@ def pose_set_srid(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_set_srid(pose_converted, srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_srid(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[int, "int32_t"]:
@@ -37393,7 +37393,7 @@ def pose_transform(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_transform(pose_converted, srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_transform_pipeline(
@@ -37404,7 +37404,7 @@ def pose_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_transform_pipeline(pose_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_tstzspan_to_stbox(
@@ -37552,14 +37552,14 @@ def poseset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.poseset_end_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def poseset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.poseset_start_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def poseset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pose **"]:
@@ -37784,7 +37784,7 @@ def tpose_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotate
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_end_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpose_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -37833,7 +37833,7 @@ def tpose_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annota
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_start_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpose_trajectory(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -37847,7 +37847,7 @@ def tpose_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_f
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tpose_value_at_timestamptz(
@@ -38328,7 +38328,7 @@ def posechain_in(string: str) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     string_converted = string.encode("utf-8")
     result = _lib.posechain_in(string_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_out(pc: Annotated[_ffi.CData, "const struct PoseChain *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -38422,21 +38422,21 @@ def posechain_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct PoseChain *"
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.posechain_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.posechain_from_hexwkb(hexwkb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_make(poses: list[Annotated[_ffi.CData, "struct Pose *"]]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     poses_converted = [_ffi.cast("struct Pose *", x) for x in poses]
     result = _lib.posechain_make(poses_converted, len(poses))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_copy(
@@ -38445,7 +38445,7 @@ def posechain_copy(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_copy(pc_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_append(
@@ -38455,7 +38455,7 @@ def posechain_append(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.posechain_append(pc_converted, pose_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def pose_to_posechain(
@@ -38464,14 +38464,14 @@ def pose_to_posechain(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_posechain(pose_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_to_pose(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_to_pose(pc_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_prefix_pose(
@@ -38480,7 +38480,7 @@ def posechain_prefix_pose(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_prefix_pose(pc_converted, n)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_to_point(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -38537,14 +38537,14 @@ def posechain_start_pose(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_start_pose(pc_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_end_pose(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_end_pose(pc_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_pose_n(
@@ -38553,7 +38553,7 @@ def posechain_pose_n(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_pose_n(pc_converted, n)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_poses(
@@ -38596,7 +38596,7 @@ def posechain_round(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_round(pc_converted, maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_srid(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[int, "int32_t"]:
@@ -38613,7 +38613,7 @@ def posechain_set_srid(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.posechain_set_srid(pc_converted, srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_transform(
@@ -38623,7 +38623,7 @@ def posechain_transform(
     srid_to_converted = _ffi.cast("int32_t", srid_to)
     result = _lib.posechain_transform(pc_converted, srid_to_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechain_transform_pipeline(
@@ -38634,7 +38634,7 @@ def posechain_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.posechain_transform_pipeline(pc_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tposechain_from_geopose(json: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -38789,14 +38789,14 @@ def posechainset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.posechainset_end_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechainset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.posechainset_start_value(s_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def posechainset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct PoseChain **"]:
@@ -39015,7 +39015,7 @@ def tposechain_end_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_end_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tposechain_num_poses(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -39031,14 +39031,14 @@ def tposechain_start_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_start_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tposechain_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def tposechain_value_at_timestamptz(
@@ -40480,7 +40480,7 @@ def raquet_in(string: str) -> Annotated[_ffi.CData, "struct Raquet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.raquet_in(string_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_out(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annotated[str, "char *"]:
@@ -40496,14 +40496,14 @@ def raquet_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Raquet *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.raquet_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Raquet *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.raquet_from_hexwkb(hexwkb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_as_wkb(rq: Annotated[_ffi.CData, "const struct Raquet *"], variant: int) -> bytes:
@@ -40559,14 +40559,14 @@ def raquet_make(
         len(pixels),
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_copy(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annotated[_ffi.CData, "struct Raquet *"]:
     rq_converted = _ffi.cast("const struct Raquet *", rq)
     result = _lib.raquet_copy(rq_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_read(path: str, quadbin: int) -> Annotated[_ffi.CData, "struct Raquet *"]:
@@ -40574,7 +40574,7 @@ def raquet_read(path: str, quadbin: int) -> Annotated[_ffi.CData, "struct Raquet
     quadbin_converted = _ffi.cast("Quadbin", quadbin)
     result = _lib.raquet_read(path_converted, quadbin_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_read_bytes(data: bytes, quadbin: int) -> Annotated[_ffi.CData, "struct Raquet *"]:
@@ -40582,7 +40582,7 @@ def raquet_read_bytes(data: bytes, quadbin: int) -> Annotated[_ffi.CData, "struc
     quadbin_converted = _ffi.cast("Quadbin", quadbin)
     result = _lib.raquet_read_bytes(data_converted, len(data), quadbin_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_from_row(block: int, data: bytes, metadata: str, band: int) -> Annotated[_ffi.CData, "struct Raquet *"]:
@@ -40591,7 +40591,7 @@ def raquet_from_row(block: int, data: bytes, metadata: str, band: int) -> Annota
     metadata_converted = metadata.encode("utf-8")
     result = _lib.raquet_from_row(block_converted, data_converted, len(data), metadata_converted, band)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def raquet_quadbin(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annotated[int, "Quadbin"]:
@@ -42459,7 +42459,7 @@ def trgeometry_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotat
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_value(temp_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def trgeometry_values(
@@ -44542,7 +44542,7 @@ def date_extract(date: int, units: str) -> Annotated[_ffi.CData, "struct Numeric
     units_converted = cstring_to_text(units)
     result = _lib.date_extract(date_converted, units_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def date_hash(date: int) -> Annotated[int, "uint32_t"]:
@@ -46834,7 +46834,7 @@ def interval_extract(
     units_converted = cstring_to_text(units)
     result = _lib.interval_extract(interv_converted, units_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def interval_ge(
@@ -47471,7 +47471,7 @@ def time_extract(time: int, units: str) -> Annotated[_ffi.CData, "struct Numeric
     units_converted = cstring_to_text(units)
     result = _lib.time_extract(time_converted, units_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def time_from_parts(us: int) -> Annotated[int, "TimeADT"]:
@@ -47661,7 +47661,7 @@ def timetz_extract(
     units_converted = cstring_to_text(units)
     result = _lib.timetz_extract(timetz_converted, units_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def timetz_ge(
@@ -48137,7 +48137,7 @@ def timestamp_extract(ts: int, units: str) -> Annotated[_ffi.CData, "struct Nume
     units_converted = cstring_to_text(units)
     result = _lib.timestamp_extract(ts_converted, units_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def timestamp_hash(ts: int) -> Annotated[int, "uint32_t"]:
@@ -48284,7 +48284,7 @@ def timestamptz_extract(tstz: int, units: str) -> Annotated[_ffi.CData, "struct 
     units_converted = cstring_to_text(units)
     result = _lib.timestamptz_extract(tstz_converted, units_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.free)
 
 
 def timestamptz_hash(tstz: int) -> Annotated[int, "uint32_t"]:
