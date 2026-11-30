@@ -97,10 +97,13 @@ assert f.meos_version().startswith("MEOS "), f"meos_version returned {f.meos_ver
 assert pymeos_cffi.pymeos_cffi_full_version() == (f"{pymeos_cffi.pymeos_cffi_version()}, {f.meos_full_version()}"), (
     f"pymeos_cffi_full_version returned {pymeos_cffi.pymeos_cffi_full_version()!r}"
 )
-# A value the caller owns is released when Python collects it, by its type's releaser
-# when the catalog names one (releasedBy), and an argument a call frees or replaces is
-# handed over first, so no value is released twice.
+# A value the caller owns is released when Python collects it, as the catalog's release
+# states: by its type's releaser, or by free when it is one allocation; an argument a call
+# frees or replaces is handed over first, so no value is released twice.
 assert "_own(result, _lib.free)" in inspect.getsource(f.tfloat_in), "tfloat_in does not release its result"
+# A pose is one allocation the installed headers declare opaque; a skip list holds pointers
+assert "_own(result, _lib.free)" in inspect.getsource(f.pose_make_2d), "a pose is not released"
+assert "_own(" not in inspect.getsource(f.temporal_tcount_transfn), "a skip list is released by free"
 assert "_own(result, _lib.rtree_free)" in inspect.getsource(f.rtree_create_stbox), (
     "an RTree is not released by rtree_free"
 )
