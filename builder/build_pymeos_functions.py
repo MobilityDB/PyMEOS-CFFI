@@ -196,6 +196,13 @@ def consumed_parameters(entry: dict) -> list[str]:
     return [p["name"] for p in entry.get("params") or [] if p.get("ownership") in ("freed", "replaced")]
 
 
+def borrowed_parameters(entry: dict) -> list[str]:
+    """The arguments the result reads until it is released (``params[].ownership`` borrowed,
+    the cursor of rtree_nn_cursor_open reads its tree), which Python keeps alive as long as the
+    result (_keep), the twin of #consumed_parameters"""
+    return [p["name"] for p in entry.get("params") or [] if p.get("ownership") == "borrowed"]
+
+
 def unreleased_types(idl: dict, declared: set[str]) -> dict[str, int]:
     """The result types the caller owns that no rule releases, with their count of functions"""
     result: dict[str, int] = {}
@@ -241,6 +248,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
                 params,
                 release=result_release(entry, declared),
                 consumed=consumed_parameters(entry),
+                kept=borrowed_parameters(entry),
             )
             file.write(function_string)
             file.write("\n\n\n")
@@ -471,6 +479,7 @@ def build_function_string(
     parameters: list[Parameter],
     release: str | None = None,
     consumed: list[str] | None = None,
+    kept: list[str] | None = None,
 ) -> str:
     # Check if there is a result param, i.e., output parameters that are the actual
     # product of the function, instead of whatever the function returns (typically
@@ -548,7 +557,13 @@ def build_function_string(
         function_return_type = result_param.get_ptype_without_pointers()
     # Otherwise, return the result normally (if needed)
     elif return_type.return_type != "None":
-        if release is not None and return_type.conversion is None:
+        # The arguments the result reads until it is released are kept alive with it
+        held = [name for name in kept or [] if any(p.name == name for p in parameters)]
+        if release is not None and return_type.conversion is None and held:
+            result_manipulation = (result_manipulation or "") + (
+                f"    return _keep(_own(result, _lib.{release}), {', '.join(held)})"
+            )
+        elif release is not None and return_type.conversion is None:
             result_manipulation = (result_manipulation or "") + f"    return _own(result, _lib.{release})"
         else:
             result_manipulation = (result_manipulation or "") + "    return result if result != _ffi.NULL else None"

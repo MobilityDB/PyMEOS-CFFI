@@ -1,6 +1,7 @@
 import contextlib
 import logging
 import os
+import weakref
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Any
 
@@ -69,6 +70,20 @@ def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
     """A value the caller owns, released by ``release`` when Python collects it, as the
     catalog's ownership and releasedBy state (MEOS-API parser/ownership.py)"""
     return _ffi.gc(ptr, release) if ptr != _ffi.NULL else None
+
+
+def _keep(value: "_ffi.CData | None", *kept: "Any") -> "_ffi.CData | None":
+    """The result of a call that reads ``kept`` until it is released (``params[].ownership``
+    borrowed, the cursor rtree_nn_cursor_open answers reads its tree): a finalizer of the
+    result holds them, so Python releases none of them before the result, as #_own releases
+    the result itself"""
+    if value is not None and kept:
+        weakref.finalize(value, _release_kept, kept)
+    return value
+
+
+def _release_kept(kept: tuple) -> None:
+    """Drops the values a result held (#_keep) once the result is collected"""
 
 
 def _disown(value: "Any") -> None:
@@ -763,7 +778,7 @@ def rtree_nn_cursor_open(
     query_converted = _ffi.cast("const void *", query)
     result = _lib.rtree_nn_cursor_open(rtree_converted, query_converted)
     _check_error()
-    return _own(result, _lib.rtree_nn_cursor_close)
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
 
 
 def rtree_nn_cursor_next(
@@ -987,7 +1002,7 @@ def sptree_nn_cursor_open(
     query_converted = _ffi.cast("const void *", query)
     result = _lib.sptree_nn_cursor_open(sptree_converted, query_converted)
     _check_error()
-    return _own(result, _lib.sptree_nn_cursor_close)
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
 
 
 def sptree_nn_cursor_next(
