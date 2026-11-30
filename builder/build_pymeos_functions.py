@@ -174,6 +174,83 @@ def check_modifiers(functions: list[str]) -> None:
             print(f"Nullable Parameter defined for non-existent function {func} ({param})")
 
 
+# Who releases a value is the catalog's (MEOS-API parser/ownership.py): ``ownership`` of a
+# function's result, ``releasedBy`` naming the function releasing its type, and
+# ``params[].ownership`` of an argument the call frees ("freed") or replaces by its result
+# ("replaced"). A result the caller owns is released by its releasedBy, and by free when its
+# type is one allocation: a type the catalog states no struct for (a scalar, a PostgreSQL
+# typedef) or a struct none of whose fields is a pointer. A struct holding pointers, or one
+# whose fields the catalog does not state, with no releasedBy, is not released, since free
+# would leave what it points to (#unreleased_types reports them). A string or a byte buffer
+# is copied and freed already (_take_string, _take_bytes), and an array, of pointers or the
+# catalog's shape.arrayReturn, is released with its elements by a later rule.
+def one_allocation_structs(idl: dict) -> dict[str, bool]:
+    """Every struct the catalog states, and whether it is one allocation"""
+    result = {}
+    for s in idl["structs"]:
+        fields = s.get("fields") or []
+        result[s["name"]] = bool(fields) and not any("*" in f.get("canonical", "") for f in fields)
+    return result
+
+
+def parameter_counts(idl: dict) -> dict[str, int]:
+    """The number of parameters of every function, which a releaser must take one of"""
+    return {f["name"]: len(f.get("params") or []) for f in idl["functions"]}
+
+
+def _bare_type(canonical: str) -> str:
+    return " ".join(canonical.replace("const ", "").replace("struct ", "").replace("*", "").split())
+
+
+def result_release(
+    entry: dict, structs: dict[str, bool], declared: set[str], releaser_arity: dict[str, int]
+) -> str | None:
+    """The function releasing the result of ``entry`` when Python collects it, or None"""
+    if entry.get("ownership") != "caller":
+        return None
+    canonical = " ".join(entry["returnType"]["canonical"].split())
+    if canonical.count("*") != 1 or canonical.replace(" ", "") in ("char*", "uint8_t*", "void*"):
+        return None
+    # An array the catalog states (shape.arrayReturn) is read element by element as views
+    # into it, so it is released with its elements by a later rule, as an array of pointers
+    if entry.get("shape", {}).get("arrayReturn"):
+        return None
+    released_by = entry.get("releasedBy")
+    if released_by:
+        # A destructor receives the pointer alone: a releaser taking a count beside it
+        # (geomval_arr_free) is released with its count by a later rule
+        if released_by not in declared or releaser_arity.get(released_by, 1) != 1:
+            return None
+        return released_by
+    base = _bare_type(canonical)
+    if base in structs and not structs[base]:
+        return None
+    return "free"
+
+
+def consumed_parameters(entry: dict) -> list[str]:
+    """The arguments the call frees or replaces by its result, which Python stops releasing"""
+    return [p["name"] for p in entry.get("params") or [] if p.get("ownership") in ("freed", "replaced")]
+
+
+def unreleased_types(idl: dict, declared: set[str]) -> dict[str, int]:
+    """The result types the caller owns that no rule releases, with their count of functions"""
+    structs = one_allocation_structs(idl)
+    arity = parameter_counts(idl)
+    result: dict[str, int] = {}
+    for entry in idl["functions"]:
+        if entry["name"] not in declared or entry.get("ownership") != "caller":
+            continue
+        canonical = " ".join(entry["returnType"]["canonical"].split())
+        if (
+            canonical.count("*") == 1
+            and result_release(entry, structs, declared, arity) is None
+            and canonical.replace(" ", "") not in ("char*", "uint8_t*")
+        ):
+            result[canonical] = result.get(canonical, 0) + 1
+    return result
+
+
 def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builder/meos.h"):
     with open(idl_path) as f:
         idl = json.load(f)
@@ -191,6 +268,8 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
     init_path = os.path.join(file_path, "../pymeos_cffi/__init__.py")
 
     declared = cdef_functions(header_path)
+    structs = one_allocation_structs(idl)
+    arity = parameter_counts(idl)
     with open(functions_path, "w+") as file:
         file.write(base)
         for entry in idl["functions"]:
@@ -201,7 +280,13 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
             params = get_params(function, entry["params"], types)
             if entry["api"] == "public":
                 apply_input_arrays(function, params, entry.get("shape", {}).get("inputArrays", []), types)
-            function_string = build_function_string(function, return_type, params)
+            function_string = build_function_string(
+                function,
+                return_type,
+                params,
+                release=result_release(entry, structs, declared, arity),
+                consumed=consumed_parameters(entry),
+            )
             file.write(function_string)
             file.write("\n\n\n")
 
@@ -224,6 +309,8 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
 
     format_generated([functions_path, init_path])
     check_modifiers(functions)
+    for ctype, count in sorted(unreleased_types(idl, declared).items()):
+        print(f"Not released: {count} result(s) of {ctype}", file=sys.stderr)
 
 
 def format_generated(paths: list[str]) -> None:
@@ -423,7 +510,13 @@ def get_return_type(inner_return_type: str, types: CatalogTypes) -> ReturnType:
     return ReturnType(inner_return_type, "_ffi.CData", None)
 
 
-def build_function_string(function_name: str, return_type: ReturnType, parameters: list[Parameter]) -> str:
+def build_function_string(
+    function_name: str,
+    return_type: ReturnType,
+    parameters: list[Parameter],
+    release: str | None = None,
+    consumed: list[str] | None = None,
+) -> str:
     # Check if there is a result param, i.e., output parameters that are the actual
     # product of the function, instead of whatever the function returns (typically
     # void or bool/int indicating the success or failure of the function)
@@ -500,7 +593,10 @@ def build_function_string(function_name: str, return_type: ReturnType, parameter
         function_return_type = result_param.get_ptype_without_pointers()
     # Otherwise, return the result normally (if needed)
     elif return_type.return_type != "None":
-        result_manipulation = (result_manipulation or "") + "    return result if result != _ffi.NULL else None"
+        if release is not None and return_type.conversion is None:
+            result_manipulation = (result_manipulation or "") + f"    return _own(result, _lib.{release})"
+        else:
+            result_manipulation = (result_manipulation or "") + "    return result if result != _ffi.NULL else None"
 
     # For each output param, create the CFFI object to hold it
     for out_param in out_params:
@@ -543,6 +639,12 @@ def build_function_string(function_name: str, return_type: ReturnType, parameter
         # from their types if necessary
         function_return_type = f"tuple[{', '.join([function_return_type] + out_types)}]"
         result_manipulation += "".join(f", {value}" for value in out_values)
+
+    # An argument the call frees or replaces is handed over before the call
+    wrapped = {p.name for p in parameters if p not in out_params and not p.derived}
+    for name in consumed or []:
+        if name in wrapped:
+            param_conversions += f"\n    _disown({name})"
 
     # Add padding to param conversions; a function converting no input starts them
     # with the line of its first output
