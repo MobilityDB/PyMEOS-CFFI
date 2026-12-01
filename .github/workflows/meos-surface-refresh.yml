@@ -9,10 +9,10 @@
 # catalog alone, which provision-meos derives from the same MobilityDB commit it
 # builds libmeos from.
 #
-# On a schedule (and on demand) this re-derives the surface and
-# peter-evans/create-pull-request opens a PR only when it actually drifted (it
-# no-ops on a clean tree). The normal build + ruff CI then gates the refresh PR
-# like any other change.
+# On a schedule (and on demand) MEOS-API's refresh-binding action re-derives the
+# surface by tools/refresh.conf's GEN_CMD and opens a PR adding GEN_PATHS only when
+# it actually drifted. The normal build + ruff CI then gates the refresh PR like any
+# other change.
 #
 name: Refresh the CFFI surface from MobilityDB master
 
@@ -40,50 +40,24 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      # Keep this ref in step with pymeos_cffi/__init__.py __version__ (1.4.0a1, with no
-      # stable-1.4 => master). The cdef covers every optional family.
-      - name: Provision libmeos + catalog at master
-        id: provision
-        uses: MobilityDB/MEOS-API/.github/actions/provision-meos@master
-        with:
-          mobilitydb-ref: master
-          build-libmeos: "true"
-          families: "-DALL=ON"
+      # GEN_CMD formats the regenerated module with ruff.
+      - name: Install ruff
+        run: python3 -m pip install --upgrade pip ruff
 
-      - name: Regenerate the CFFI surface from the provisioned MEOS
-        run: |
-          python3 -m pip install --upgrade pip ruff
-          PREFIX="${{ steps.provision.outputs.libmeos-prefix }}"
-          cp "${{ steps.provision.outputs.catalog-path }}" builder/meos-idl.json
-          python3 builder/build_header.py builder/meos-idl.json builder/meos.h
-          python3 builder/build_pymeos_functions.py
-          ruff format pymeos_cffi
-
-      # Opens a PR only if the surface drifted, pushed with the PAT in the
-      # MEOS_AUTOBUMP_TOKEN secret, whose pull_request runs start on their own. With
-      # the secret empty it is pushed with GITHUB_TOKEN, whose pull_request runs wait
-      # for a maintainer's approval, and the next step runs the checks instead.
-      - name: Open a refresh PR if the surface drifted
+      - name: Refresh from MobilityDB master
         id: cpr
-        uses: peter-evans/create-pull-request@v8
+        uses: MobilityDB/MEOS-API/.github/actions/refresh-binding@master
         with:
           token: ${{ secrets.MEOS_AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
           branch: tooling/refresh-cffi-surface
           base: master
-          add-paths: |
-            pymeos_cffi/functions.py
-            pymeos_cffi/__init__.py
-          commit-message: "Regenerate the CFFI surface from MobilityDB master"
-          title: "Regenerate the CFFI surface from MobilityDB master"
+          title: Regenerate the CFFI surface from MobilityDB master
           body: |
             The committed CFFI surface drifted from a fresh derivation against the
             MobilityDB master line this package pins; this regenerates it.
 
             Opened by the `Refresh the CFFI surface from MobilityDB master` workflow.
-          delete-branch: true
 
-      # A run started by workflow_dispatch needs no approval, so without the PAT the
-      # checks of the refresh PR are dispatched on its branch, against its head
       - name: Run the checks of the refresh PR without the PAT
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
