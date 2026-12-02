@@ -28249,6 +28249,15 @@ def skiplist_keys_values(
     return result if result != _ffi.NULL else None
 
 
+def skiplist_copy(
+    list: Annotated[_ffi.CData, "const struct SkipList *"] | None,
+) -> Annotated[_ffi.CData, "struct SkipList *"]:
+    list_converted = _ffi.cast("const struct SkipList *", list) if list is not None else _ffi.NULL
+    result = _lib.skiplist_copy(list_converted)
+    _check_error()
+    return _own(result, _lib.skiplist_free)
+
+
 def span_bins(
     s: Annotated[_ffi.CData, "const Span *"], vsize: int, vorigin: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:

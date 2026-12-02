@@ -3177,6 +3177,7 @@ __all__ = [
     "temporal_skiplist_splice",
     "skiplist_values",
     "skiplist_keys_values",
+    "skiplist_copy",
     "span_bins",
     "spanset_bins",
     "temporal_time_bins_intl",
