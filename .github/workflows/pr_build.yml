@@ -101,6 +101,30 @@ jobs:
       - name: Project the CFFI cdef header from the catalog
         run: python builder/build_header.py builder/meos-idl.json builder/meos.h
 
+      # The committed module is what the catalog of the resolved MobilityDB commit
+      # declares. tools/refresh.conf states the regeneration (GEN_CMD, which formats
+      # with ruff, installed as meos-surface-refresh.yml installs it) and the paths it
+      # writes (GEN_PATHS), as MEOS-API's refresh-binding action reads them. A
+      # difference fails: meos-surface-refresh.yml opens the pull request that
+      # regenerates the module each day MobilityDB moves.
+      - name: Install ruff, which formats the generated module
+        run: python -m pip install ruff
+
+      - name: The committed module is what the catalog declares
+        env:
+          MEOS_BRANCH: ${{ needs.resolve.outputs.meos_branch }}
+        run: |
+          BINDING="$GITHUB_WORKSPACE"
+          . tools/refresh.conf
+          eval "$GEN_CMD"
+          if [ -n "$(git status --porcelain -- $GEN_PATHS)" ]; then
+            echo "::error::the committed module is not what the catalog of MobilityDB $MEOS_BRANCH declares. Regenerate it: tools/refresh-from-master.sh"
+            git status --short -- $GEN_PATHS
+            git --no-pager diff --stat -- $GEN_PATHS
+            exit 1
+          fi
+          echo "the committed module is what the catalog of MobilityDB $MEOS_BRANCH declares"
+
       - name: Build sdist
         run: |
           python -m build -s
