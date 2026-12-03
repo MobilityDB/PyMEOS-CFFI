@@ -1596,6 +1596,13 @@ def datespan_to_tstzspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[
     return _own(result, _lib.free)
 
 
+def datespan_weekdays(s: Annotated[_ffi.CData, "const Span *"], weekdays: int) -> Annotated[_ffi.CData, "Set *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.datespan_weekdays(s_converted, weekdays)
+    _check_error()
+    return _own(result, _lib.free)
+
+
 def datespanset_to_tstzspanset(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_to_tstzspanset(ss_converted)
@@ -8646,15 +8653,22 @@ def temporal_num_timestamps(temp: Annotated[_ffi.CData, "const Temporal *"]) -> 
     return result if result != _ffi.NULL else None
 
 
-def temporal_segm_duration(
-    temp: Annotated[_ffi.CData, "const Temporal *"],
-    duration: Annotated[_ffi.CData, "const Interval *"],
-    atleast: bool,
-    strict: bool,
+def temporal_segment_max_duration(
+    temp: Annotated[_ffi.CData, "const Temporal *"], duration: Annotated[_ffi.CData, "const Interval *"], strict: bool
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
-    result = _lib.temporal_segm_duration(temp_converted, duration_converted, atleast, strict)
+    result = _lib.temporal_segment_max_duration(temp_converted, duration_converted, strict)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def temporal_segment_min_duration(
+    temp: Annotated[_ffi.CData, "const Temporal *"], duration: Annotated[_ffi.CData, "const Interval *"], strict: bool
+) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    duration_converted = _ffi.cast("const Interval *", duration)
+    result = _lib.temporal_segment_min_duration(temp_converted, duration_converted, strict)
     _check_error()
     return _own(result, _lib.free)
 
@@ -9197,6 +9211,15 @@ def temporal_occurrences(
     )
     _check_error()
     return result if result != _ffi.NULL else None, occ_origins[0], count[0]
+
+
+def temporal_occurrences_rows(
+    origins: float, origins_length: float, duration: float, s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[float, "double"]:
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.temporal_occurrences_rows(origins, origins_length, duration, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
 
 
 def temporal_round(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13483,39 +13506,39 @@ def ttext_tmin_transfn(
     return _own(result, _lib.skiplist_free)
 
 
-def temporal_simplify_dp(
+def temporal_douglas_peucker_simplify(
     temp: Annotated[_ffi.CData, "const Temporal *"], dist: float, syncdist: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.temporal_simplify_dp(temp_converted, dist, syncdist)
+    result = _lib.temporal_douglas_peucker_simplify(temp_converted, dist, syncdist)
     _check_error()
     return _own(result, _lib.free)
 
 
-def temporal_simplify_max_dist(
+def temporal_max_dist_simplify(
     temp: Annotated[_ffi.CData, "const Temporal *"], dist: float, syncdist: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.temporal_simplify_max_dist(temp_converted, dist, syncdist)
+    result = _lib.temporal_max_dist_simplify(temp_converted, dist, syncdist)
     _check_error()
     return _own(result, _lib.free)
 
 
-def temporal_simplify_min_dist(
+def temporal_min_dist_simplify(
     temp: Annotated[_ffi.CData, "const Temporal *"], dist: float
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.temporal_simplify_min_dist(temp_converted, dist)
+    result = _lib.temporal_min_dist_simplify(temp_converted, dist)
     _check_error()
     return _own(result, _lib.free)
 
 
-def temporal_simplify_min_tdelta(
+def temporal_min_time_delta_simplify(
     temp: Annotated[_ffi.CData, "const Temporal *"], mint: Annotated[_ffi.CData, "const Interval *"]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     mint_converted = _ffi.cast("const Interval *", mint)
-    result = _lib.temporal_simplify_min_tdelta(temp_converted, mint_converted)
+    result = _lib.temporal_min_time_delta_simplify(temp_converted, mint_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13545,23 +13568,23 @@ def temporal_tsample(
     return _own(result, _lib.free)
 
 
-def temporal_dyntimewarp_distance(
+def temporal_dyn_time_warp_distance(
     temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"], spheroid: bool
 ) -> Annotated[float, "double"]:
     temp1_converted = _ffi.cast("const Temporal *", temp1)
     temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.temporal_dyntimewarp_distance(temp1_converted, temp2_converted, spheroid)
+    result = _lib.temporal_dyn_time_warp_distance(temp1_converted, temp2_converted, spheroid)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def temporal_dyntimewarp_path(
+def temporal_dyn_time_warp_path(
     temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"], spheroid: bool
 ) -> tuple[Annotated[_ffi.CData, "Match *"], Annotated[_ffi.CData, "int"]]:
     temp1_converted = _ffi.cast("const Temporal *", temp1)
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     count = _ffi.new("int *")
-    result = _lib.temporal_dyntimewarp_path(temp1_converted, temp2_converted, spheroid, count)
+    result = _lib.temporal_dyn_time_warp_path(temp1_converted, temp2_converted, spheroid, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -13576,13 +13599,13 @@ def temporal_frechet_distance(
     return result if result != _ffi.NULL else None
 
 
-def temporal_frechet_path(
+def temporal_frechet_distance_path(
     temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"], spheroid: bool
 ) -> tuple[Annotated[_ffi.CData, "Match *"], Annotated[_ffi.CData, "int"]]:
     temp1_converted = _ffi.cast("const Temporal *", temp1)
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     count = _ffi.new("int *")
-    result = _lib.temporal_frechet_path(temp1_converted, temp2_converted, spheroid, count)
+    result = _lib.temporal_frechet_distance_path(temp1_converted, temp2_converted, spheroid, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -13620,11 +13643,11 @@ def temporal_lcss_distance(
     return result if result != _ffi.NULL else None
 
 
-def temporal_ext_kalman_filter(
+def temporal_extended_kalman_filter(
     temp: Annotated[_ffi.CData, "const Temporal *"], gate: float, q: float, variance: float, to_drop: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.temporal_ext_kalman_filter(temp_converted, gate, q, variance, to_drop)
+    result = _lib.temporal_extended_kalman_filter(temp_converted, gate, q, variance, to_drop)
     _check_error()
     return _own(result, _lib.free)
 
@@ -15204,9 +15227,9 @@ def geom_azimuth(
     return None
 
 
-def line_numpoints(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int, "int"]:
+def line_num_points(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int, "int"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    result = _lib.line_numpoints(gs_converted)
+    result = _lib.line_num_points(gs_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -15255,12 +15278,12 @@ def geo_rotate(
     return _own(result, _lib.free)
 
 
-def geo_rotate_geo(
+def geo_rotate_origin(
     gs: Annotated[_ffi.CData, "const GSERIALIZED *"], angle: float, origin: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     origin_converted = _ffi.cast("const GSERIALIZED *", origin)
-    result = _lib.geo_rotate_geo(gs_converted, angle, origin_converted)
+    result = _lib.geo_rotate_origin(gs_converted, angle, origin_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -15415,16 +15438,18 @@ def geo_num_points(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotate
     return result if result != _ffi.NULL else None
 
 
-def geo_num_geos(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int, "int"]:
+def geo_num_geometries(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int, "int"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    result = _lib.geo_num_geos(gs_converted)
+    result = _lib.geo_num_geometries(gs_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geo_geo_n(geom: Annotated[_ffi.CData, "const GSERIALIZED *"], n: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+def geo_geometry_n(
+    geom: Annotated[_ffi.CData, "const GSERIALIZED *"], n: int
+) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     geom_converted = _ffi.cast("const GSERIALIZED *", geom)
-    result = _lib.geo_geo_n(geom_converted, n)
+    result = _lib.geo_geometry_n(geom_converted, n)
     _check_error()
     return _own(result, _lib.free)
 
@@ -17637,12 +17662,12 @@ def tgeo_rotate(
     return _own(result, _lib.free)
 
 
-def tgeo_rotate_geo(
+def tgeo_rotate_origin(
     temp: Annotated[_ffi.CData, "const Temporal *"], angle: float, origin: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     origin_converted = _ffi.cast("const GSERIALIZED *", origin)
-    result = _lib.tgeo_rotate_geo(temp_converted, angle, origin_converted)
+    result = _lib.tgeo_rotate_origin(temp_converted, angle, origin_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -34140,9 +34165,9 @@ def pcpatch_get_pcid(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Ann
     return result if result != _ffi.NULL else None
 
 
-def pcpatch_npoints(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "uint32_t"]:
+def pcpatch_num_points(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "uint32_t"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
-    result = _lib.pcpatch_npoints(pa_converted)
+    result = _lib.pcpatch_num_points(pa_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -35729,23 +35754,23 @@ def tpcpatch_pcid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[
     return result if result != _ffi.NULL else None
 
 
-def tpcpatch_start_npoints(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
+def tpcpatch_start_num_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tpcpatch_start_npoints(temp_converted)
+    result = _lib.tpcpatch_start_num_points(temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def tpcpatch_end_npoints(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
+def tpcpatch_end_num_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tpcpatch_end_npoints(temp_converted)
+    result = _lib.tpcpatch_end_num_points(temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def tpcpatch_npoints(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int64_t"]:
+def tpcpatch_num_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int64_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tpcpatch_npoints(temp_converted)
+    result = _lib.tpcpatch_num_points(temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -36853,13 +36878,13 @@ def tpcpatch_tdensity_transfn(
     return _own(result, _lib.skiplist_free)
 
 
-def tpcpatch_tnpoints_transfn(
+def tpcpatch_tnum_points_transfn(
     state: Annotated[_ffi.CData, "struct SkipList *"] | None, temp: Annotated[_ffi.CData, "const Temporal *"] | None
 ) -> Annotated[_ffi.CData, "struct SkipList *"]:
     state_converted = _ffi.cast("struct SkipList *", state) if state is not None else _ffi.NULL
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     _disown(state)
-    result = _lib.tpcpatch_tnpoints_transfn(state_converted, temp_converted)
+    result = _lib.tpcpatch_tnum_points_transfn(state_converted, temp_converted)
     _check_error()
     return _own(result, _lib.skiplist_free)
 
