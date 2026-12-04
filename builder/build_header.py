@@ -188,6 +188,11 @@ class Emitter:
             for i, p in enumerate(fn["params"]):
                 name = p.get("name") or f"arg{i + 1}"
                 params.append(_member_decl(self._spell(p, f"parameter {name} of {fn['name']}"), name))
+            # A variadic function keeps its ``...``: declared without it, CFFI compiles a
+            # direct call whose format argument is not a literal, which
+            # -Werror=format-security refuses for meos_error
+            if fn.get("variadic"):
+                params.append("...")
             args = ", ".join(params) if params else "void"
             out.append(f"extern {ret} {fn['name']}({args});")
         return "\n".join(out)
