@@ -135,5 +135,15 @@ union = f.spanset_union_finalfn(state)
 del state
 gc.collect()
 assert f.spanset_out(union, 0) == "{[1, 4)}", f"spanset_union_finalfn returned {f.spanset_out(union, 0)!r}"
+# A struct's pointer field to a scalar is declared, so a caller fills it: the name and
+# the interpretation of each dimension of a point cloud schema, without which
+# meos_pc_schema_register_dims refuses the schema.
+_names = [f._ffi.new("char[]", n) for n in (b"X", b"Y", b"Z", b"double")]
+dims = f._ffi.new("PCDimensionSpec[3]")
+for i in range(3):
+    dims[i].name, dims[i].interpretation = _names[i], _names[3]
+    dims[i].position, dims[i].scale, dims[i].offset, dims[i].active = i + 1, 1.0, 0.0, True
+assert f.meos_pc_schema_register_dims(1, 4326, "none", dims), "the schema was not registered"
+assert f.pcpoint_get_x(f.pcpoint_make(1, [1.0, 2.0, 3.0])) == (True, 1.0), "the point lost its X"
 meos_finalize()
 print(f"PyMEOS CFFI build + shape smoke test OK on {label}")
