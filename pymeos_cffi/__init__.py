@@ -5397,6 +5397,7 @@ __all__ = [
     "timestamptz_trunc",
     "timestamptz_trunc_zone",
     "timestamptz_zone",
+    "meos_pc_point_ensure_finite",
     "meos_pc_point_serialize",
     "meos_pc_point_deserialize",
     "meos_pc_patch_serialized_size",
