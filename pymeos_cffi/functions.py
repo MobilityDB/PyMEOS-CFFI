@@ -13824,7 +13824,7 @@ def tbigint_value_boxes(
 
 def tbigint_value_split(
     temp: Annotated[_ffi.CData, "const Temporal *"], vsize: int, vorigin: int, border_inc: bool
-) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "int64_t *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "int64_t *"] | None, Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     vsize_converted = _ffi.cast("int64_t", vsize)
     vorigin_converted = _ffi.cast("int64_t", vorigin)
