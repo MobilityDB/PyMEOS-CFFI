@@ -48456,6 +48456,13 @@ def timestamptz_zone(tstz: int, zone: str) -> Annotated[int, "Timestamp"]:
     return result if result != _ffi.NULL else None
 
 
+def meos_pc_point_ensure_finite(pcpt: Annotated[_ffi.CData, "const PCPOINT *"]) -> Annotated[bool, "bool"]:
+    pcpt_converted = _ffi.cast("const PCPOINT *", pcpt)
+    result = _lib.meos_pc_point_ensure_finite(pcpt_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def meos_pc_point_serialize(
     pcpt: Annotated[_ffi.CData, "const PCPOINT *"],
 ) -> Annotated[_ffi.CData, "SERIALIZED_POINT *"]:
