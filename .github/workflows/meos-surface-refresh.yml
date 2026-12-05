@@ -53,8 +53,7 @@ jobs:
           base: master
           title: Regenerate the CFFI surface from MobilityDB master
           body: |
-            The committed CFFI surface drifted from a fresh derivation against the
-            MobilityDB master line this package pins; this regenerates it.
+            The committed CFFI surface drifted from a fresh derivation against the MobilityDB master line this package pins; this regenerates it.
 
             Opened by the `Refresh the CFFI surface from MobilityDB master` workflow.
 
