@@ -26,19 +26,6 @@ def remove_error_check_modifier(function: str) -> str:
     return function.replace("    _check_error()\n", "")
 
 
-def cstring_to_text_modifier(_: str) -> str:
-    return """def cstring_to_text(cstring: str) -> 'text *':
-    cstring_converted = cstring.encode('utf-8')
-    result = _lib.cstring_to_text(cstring_converted)
-    return result"""
-
-
-def text_to_cstring_modifier(_: str) -> str:
-    return """def text_to_cstring(textptr: 'text *') -> str:
-    result = _lib.text_to_cstring(textptr)
-    return _take_string(result)"""
-
-
 def mi_span_span_modifier(function: str) -> str:
     return (
         function.replace(
