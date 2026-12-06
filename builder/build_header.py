@@ -83,14 +83,22 @@ class Emitter:
     # layout from the headers ``set_source`` ``#include``s and Python reads the
     # fields (``temptype``, ``Interval.day``, ``STBox.srid`` …) by name. A field
     # is declared when its type is a scalar, an enum, or a MEOS struct already
-    # declared by value; pointer, flexible-array and function-pointer fields stay
-    # behind the ``...;``, which CFFI allows to cover any undeclared member.
-    def _field_declarable(self, spelling: str, laid_out: set[str]) -> bool:
-        if "*" in spelling or "(" in spelling or "[]" in spelling:
+    # declared by value, and a pointer field when it points to a scalar, an
+    # enum, void, or a struct #emit_structs has already declared, laid out or
+    # opaque, as a function's pointer parameter names one
+    # (``PCDimensionSpec.name``, without which a caller cannot register a
+    # schema); flexible-array and function-pointer fields stay behind the
+    # ``...;``, which CFFI allows to cover any undeclared member.
+    def _field_declarable(self, spelling: str, laid_out: set[str], declared: set[str]) -> bool:
+        if "(" in spelling or "[]" in spelling:
             return False
         base = base_name(spelling)
         kind = self.types.kind(base)
-        return kind in ("int", "float", "bool", "enum") or base.removeprefix("struct ") in laid_out
+        if kind in ("int", "float", "bool", "enum"):
+            return True
+        if "*" in spelling:
+            return base == "void" or base.removeprefix("struct ") in declared
+        return base.removeprefix("struct ") in laid_out
 
     def _struct_order(self) -> list[dict]:
         # A struct embedding another by value (TBox holds two Span) comes after
@@ -129,6 +137,7 @@ class Emitter:
         # C it compiles, and the headers give some tags no typedef of their name
         out = []
         laid_out: set[str] = set()
+        declared: set[str] = set()
         tags = self._tags()
         for s in self._struct_order():
             name = s["name"]
@@ -136,7 +145,7 @@ class Emitter:
                 fields = [
                     f"  {_member_decl(spelling, field)};"
                     for field, spelling in self.fields[name]
-                    if field and self._field_declarable(spelling, laid_out)
+                    if field and self._field_declarable(spelling, laid_out, declared)
                 ]
                 body = "\n".join(fields + ["  ...;"])
                 if name in tags:
@@ -151,6 +160,7 @@ class Emitter:
                 # ABI struct from a non-MEOS header: fully opaque, used only through
                 # a pointer, so CFFI needs no layout.
                 out.append(f"typedef ... {name};")
+            declared.add(name)
         return "\n".join(out)
 
     def emit_enums(self) -> str:
