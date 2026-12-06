@@ -6,8 +6,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Any
 
 import _meos_cffi
-import shapely.geometry as spg
-from shapely import get_srid, set_srid, wkt
+from shapely import get_srid, wkt
 from shapely.geometry.base import BaseGeometry
 
 from .enums import InterpolationType
@@ -201,24 +200,6 @@ def geography_to_gserialized(geom: BaseGeometry) -> Annotated[_ffi.CData, "GSERI
         text = f"SRID={get_srid(geom)};{text}"
     gs = geog_in(text, -1)
     return gs
-
-
-def gserialized_to_shapely_point(geom: "const GSERIALIZED *", precision: int = 15) -> spg.Point:
-    text = geo_as_text(geom, precision)
-    geometry = wkt.loads(text)
-    srid = geo_srid(geom)
-    if srid > 0:
-        geometry = set_srid(geometry, srid)
-    return geometry
-
-
-def gserialized_to_shapely_geometry(geom: "const GSERIALIZED *", precision: int = 15) -> BaseGeometry:
-    text = geo_as_text(geom, precision)
-    geometry = wkt.loads(text)
-    srid = geo_srid(geom)
-    if srid > 0:
-        geometry = set_srid(geometry, srid)
-    return geometry
 
 
 def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
