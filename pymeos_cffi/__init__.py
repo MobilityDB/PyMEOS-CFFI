@@ -56,8 +56,6 @@ __all__ = [
     "geo_to_gserialized",
     "geometry_to_gserialized",
     "geography_to_gserialized",
-    "gserialized_to_shapely_point",
-    "gserialized_to_shapely_geometry",
     "as_tinstant",
     "as_tsequence",
     "as_tsequenceset",
