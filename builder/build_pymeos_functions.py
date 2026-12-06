@@ -76,8 +76,6 @@ function_notes = {}
 function_modifiers = {
     "meos_initialize": meos_initialize_modifier,
     "meos_finalize": remove_error_check_modifier,
-    "cstring_to_text": cstring_to_text_modifier,
-    "text_to_cstring": text_to_cstring_modifier,
     "mi_span_span": mi_span_span_modifier,
 }
 
@@ -238,7 +236,9 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
             function = entry["name"]
             if function not in declared or function in skipped_functions:
                 continue
-            return_type = get_return_type(types.spell(entry["returnType"], f"the return of {function}"), types)
+            return_type = get_return_type(
+                function, types.spell(entry["returnType"], f"the return of {function}"), types
+            )
             params = get_params(function, entry["params"], types)
             if entry["api"] == "public":
                 apply_input_arrays(function, params, entry.get("shape", {}).get("inputArrays", []), types)
@@ -377,7 +377,7 @@ def get_param(function: str, entry: dict, types: CatalogTypes) -> Parameter | No
         return None
 
     # Get the type conversion
-    conversion = get_param_conversion(param_type, types)
+    conversion = get_param_conversion(param_type, types, function)
 
     # Check if parameter is nullable
     nullable = is_nullable_parameter(function, param_name)
@@ -430,10 +430,21 @@ def scalar_conversion(spelling: str, types: CatalogTypes) -> Conversion | None:
     return None
 
 
+def converts_with(conversion: Conversion | None, function: str) -> bool:
+    """Whether a conversion calls the function, as the conversion of text * calls
+    cstring_to_text and text_to_cstring: within that function the conversion does not
+    apply, since it would call the function itself, so the function crosses the type as
+    the pointer the cdef declares"""
+    if conversion is None:
+        return False
+    calls = [convert("x") for convert in (conversion.p_to_c, conversion.c_to_p) if convert]
+    return any(call.startswith(f"{function}(") for call in calls)
+
+
 # Returns a conversion for a type
-def get_param_conversion(param_type: str, types: CatalogTypes) -> Conversion:
+def get_param_conversion(param_type: str, types: CatalogTypes, function: str | None = None) -> Conversion:
     # Check if the type is known
-    if param_type in conversion_map:
+    if param_type in conversion_map and not converts_with(conversion_map[param_type], function or ""):
         return conversion_map[param_type]
     conversion = scalar_conversion(param_type, types)
     if conversion is not None:
@@ -460,9 +471,11 @@ def get_param_conversion(param_type: str, types: CatalogTypes) -> Conversion:
 
 
 # Creates a ReturnType object from the function return type
-def get_return_type(inner_return_type: str, types: CatalogTypes) -> ReturnType:
+def get_return_type(function: str, inner_return_type: str, types: CatalogTypes) -> ReturnType:
     # Check if a conversion is known
     conversion = conversion_map.get(inner_return_type) or scalar_conversion(inner_return_type, types)
+    if converts_with(conversion, function):
+        return ReturnType(inner_return_type, "_ffi.CData", None)
     if conversion is not None:
         return ReturnType(
             conversion.c_type,

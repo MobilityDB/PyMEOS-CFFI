@@ -403,15 +403,19 @@ def timestamptz_out(tstz: int) -> Annotated[str, "char *"]:
     return result if result != _ffi.NULL else None
 
 
-def cstring_to_text(cstring: str) -> "text *":
-    cstring_converted = cstring.encode("utf-8")
-    result = _lib.cstring_to_text(cstring_converted)
-    return result
+def cstring_to_text(string: str) -> Annotated[_ffi.CData, "text *"]:
+    string_converted = string.encode("utf-8")
+    result = _lib.cstring_to_text(string_converted)
+    _check_error()
+    return _own(result, _lib.free)
 
 
-def text_to_cstring(textptr: "text *") -> str:
-    result = _lib.text_to_cstring(textptr)
-    return _take_string(result)
+def text_to_cstring(txt: Annotated[_ffi.CData, "const text *"]) -> Annotated[str, "char *"]:
+    txt_converted = _ffi.cast("const text *", txt)
+    result = _lib.text_to_cstring(txt_converted)
+    _check_error()
+    result = _take_string(result)
+    return result if result != _ffi.NULL else None
 
 
 def text_in(string: str) -> Annotated[str, "text *"]:
