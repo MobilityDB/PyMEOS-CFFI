@@ -2352,7 +2352,7 @@ def tstzset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> int:
 
 def tstzset_values(
     s: Annotated[_ffi.CData, "const Set *"],
-) -> tuple[Annotated[int, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
     s_converted = _ffi.cast("const Set *", s)
     count = _ffi.new("int *")
     result = _lib.tstzset_values(s_converted, count)
@@ -8706,7 +8706,7 @@ def temporal_time(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[
 
 def temporal_timestamps(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> tuple[Annotated[int, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     count = _ffi.new("int *")
     result = _lib.temporal_timestamps(temp_converted, count)
@@ -26241,7 +26241,7 @@ def tinstant_time(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[
 
 def tinstant_timestamps(
     inst: Annotated[_ffi.CData, "const TInstant *"],
-) -> tuple[Annotated[int, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
     inst_converted = _ffi.cast("const TInstant *", inst)
     count = _ffi.new("int *")
     result = _lib.tinstant_timestamps(inst_converted, count)
@@ -26432,7 +26432,7 @@ def tsequence_time(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated
 
 def tsequence_timestamps(
     seq: Annotated[_ffi.CData, "const TSequence *"],
-) -> tuple[Annotated[int, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     count = _ffi.new("int *")
     result = _lib.tsequence_timestamps(seq_converted, count)
@@ -26606,7 +26606,7 @@ def tsequenceset_timestamptz_n(ss: Annotated[_ffi.CData, "const TSequenceSet *"]
 
 def tsequenceset_timestamps(
     ss: Annotated[_ffi.CData, "const TSequenceSet *"],
-) -> tuple[Annotated[int, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     count = _ffi.new("int *")
     result = _lib.tsequenceset_timestamps(ss_converted, count)
