@@ -1062,7 +1062,7 @@ def meos_set_ways_csv(path: str) -> Annotated[None, "void"]:
     _check_error()
 
 
-def meos_initialize(tz_str: str | None) -> None:
+def meos_initialize(tz_str: str | None) -> Annotated[None, "void"]:
     if "PROJ_DATA" not in os.environ and "PROJ_LIB" not in os.environ:
         proj_dir = os.path.join(os.path.dirname(__file__), "proj_data")
         if os.path.exists(proj_dir):
