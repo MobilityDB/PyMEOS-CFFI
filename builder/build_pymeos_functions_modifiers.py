@@ -1,5 +1,5 @@
 def meos_initialize_modifier(_: str) -> str:
-    return """def meos_initialize(tz_str: str | None) -> None:
+    return """def meos_initialize(tz_str: str | None) -> Annotated[None, 'void']:
     if "PROJ_DATA" not in os.environ and "PROJ_LIB" not in os.environ:
         proj_dir = os.path.join(os.path.dirname(__file__), "proj_data")
         if os.path.exists(proj_dir):
