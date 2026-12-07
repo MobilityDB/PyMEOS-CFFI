@@ -476,6 +476,10 @@ def get_return_type(function: str, inner_return_type: str, types: CatalogTypes) 
     conversion = conversion_map.get(inner_return_type) or scalar_conversion(inner_return_type, types)
     if converts_with(conversion, function):
         return ReturnType(inner_return_type, "_ffi.CData", None)
+    # A pointer a conversion has no reader for crosses untouched, as an answer
+    # without a conversion does: the Python type of its parameters is not its own
+    if conversion is not None and conversion.c_to_p is None and conversion.c_type.endswith("*"):
+        return ReturnType(inner_return_type, "_ffi.CData", None)
     if conversion is not None:
         return ReturnType(
             conversion.c_type,
