@@ -249,6 +249,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
                 release=result_release(entry, declared),
                 consumed=consumed_parameters(entry),
                 kept=borrowed_parameters(entry),
+                types=types,
             )
             file.write(function_string)
             file.write("\n\n\n")
@@ -471,7 +472,9 @@ def get_param_conversion(param_type: str, types: CatalogTypes, function: str | N
 
 
 # Creates a ReturnType object from the function return type
-def get_return_type(function: str, inner_return_type: str, types: CatalogTypes) -> ReturnType:
+def get_return_type(function: str, inner_return_type: str, types: CatalogTypes, value: str = "result") -> ReturnType:
+    # The answer is read from `value`: the result of the call, or the out-parameter a
+    # result parameter writes (#build_function_string), read as an answer of its type is
     # Check if a conversion is known
     conversion = conversion_map.get(inner_return_type) or scalar_conversion(inner_return_type, types)
     if converts_with(conversion, function):
@@ -484,7 +487,7 @@ def get_return_type(function: str, inner_return_type: str, types: CatalogTypes) 
         return ReturnType(
             conversion.c_type,
             conversion.p_type,
-            conversion.c_to_p("result") if conversion.c_to_p else None,
+            conversion.c_to_p(value) if conversion.c_to_p else None,
         )
     # Otherwise, don't transform anything
     return ReturnType(inner_return_type, "_ffi.CData", None)
@@ -497,6 +500,7 @@ def build_function_string(
     release: str | None = None,
     consumed: list[str] | None = None,
     kept: list[str] | None = None,
+    types: CatalogTypes | None = None,
 ) -> str:
     # Check if there is a result param, i.e., output parameters that are the actual
     # product of the function, instead of whatever the function returns (typically
@@ -551,12 +555,26 @@ def build_function_string(
 
         # If result is interoperable, remove pointer, otherwise, keep pointer
         returning_object = "out_result"
+        read = None
         if result_param.is_interoperable():
             returning_object += "[0]"
+            if types is not None:
+                # The value written is read as an answer of its type is (#get_return_type):
+                # a double is a float, a DateADT a date
+                pointee = re.sub(r"\s*\*\s*$", "", result_param.ctype)
+                read = get_return_type(function_name, pointee, types, returning_object)
 
+        if read is not None:
+            value = read.conversion or returning_object
+            optional = return_type.return_type == "bool"
+            # A bool the C function returns says whether it wrote the value: None when not
+            result_manipulation = (result_manipulation or "") + (
+                f"    if result:\n        return {value}\n    return None" if optional else f"    return {value}"
+            )
+            function_return_type = f"Annotated[{read.return_type}, '{read.ctype}']" + (" | None" if optional else "")
         # If original C function returned bool, use it to return it when result is True,
         # or return None otherwise.
-        if return_type.return_type == "bool":
+        elif return_type.return_type == "bool":
             boll_guard = (
                 "    if result:\n"
                 f"        return {returning_object} if {returning_object} != "
@@ -570,8 +588,9 @@ def build_function_string(
                 result_manipulation or ""
             ) + f"    return {returning_object} if {returning_object}!= _ffi.NULL else None\n"
         # Set the return type as the Python type, removing the pointer modifier if
-        # necessary
-        function_return_type = result_param.get_ptype_without_pointers()
+        # necessary, unless the value is read as an answer of its type
+        if read is None:
+            function_return_type = result_param.get_ptype_without_pointers()
     # Otherwise, return the result normally (if needed)
     elif return_type.return_type != "None":
         # The arguments the result reads until it is released are kept alive with it
