@@ -7955,12 +7955,12 @@ def temporal_as_hexwkb(temp: Annotated[_ffi.CData, "const Temporal *"], variant:
 
 
 def temporal_as_mfjson(
-    temp: Annotated[_ffi.CData, "const Temporal *"], option: int, flags: int, precision: int, srs: str | None
+    temp: Annotated[_ffi.CData, "const Temporal *"], option: int, flags: int, maxdd: int, srs: str | None
 ) -> Annotated[str, "char *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     srs_converted = srs.encode("utf-8") if srs is not None else _ffi.NULL
     size_out = _ffi.new("size_t *")
-    result = _lib.temporal_as_mfjson(temp_converted, option, flags, precision, srs_converted, size_out)
+    result = _lib.temporal_as_mfjson(temp_converted, option, flags, maxdd, srs_converted, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -14887,39 +14887,39 @@ def geo_as_ewkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int) 
 
 
 def geoarr_as_ewkt(
-    geoarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]], precision: int
+    geoarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]], maxdd: int
 ) -> Annotated[_ffi.CData, "char **"]:
     geoarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in geoarr]
-    result = _lib.geoarr_as_ewkt(geoarr_converted, len(geoarr), precision)
+    result = _lib.geoarr_as_ewkt(geoarr_converted, len(geoarr), maxdd)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
 def geoarr_as_text(
-    geoarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]], precision: int
+    geoarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]], maxdd: int
 ) -> Annotated[_ffi.CData, "char **"]:
     geoarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in geoarr]
-    result = _lib.geoarr_as_text(geoarr_converted, len(geoarr), precision)
+    result = _lib.geoarr_as_text(geoarr_converted, len(geoarr), maxdd)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geo_as_ewkt(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], precision: int) -> Annotated[str, "char *"]:
+def geo_as_ewkt(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], maxdd: int) -> Annotated[str, "char *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     size_out = _ffi.new("size_t *")
-    result = _lib.geo_as_ewkt(gs_converted, precision, size_out)
+    result = _lib.geo_as_ewkt(gs_converted, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
 def geo_as_geojson(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], option: int, precision: int, srs: str | None
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], option: int, maxdd: int, srs: str | None
 ) -> Annotated[str, "char *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     srs_converted = srs.encode("utf-8") if srs is not None else _ffi.NULL
     size_out = _ffi.new("size_t *")
-    result = _lib.geo_as_geojson(gs_converted, option, precision, srs_converted, size_out)
+    result = _lib.geo_as_geojson(gs_converted, option, maxdd, srs_converted, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -14945,10 +14945,10 @@ def geo_as_hexwkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int
     return result if result != _ffi.NULL else None
 
 
-def geo_as_text(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], precision: int) -> Annotated[str, "char *"]:
+def geo_as_text(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], maxdd: int) -> Annotated[str, "char *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     size_out = _ffi.new("size_t *")
-    result = _lib.geo_as_text(gs_converted, precision, size_out)
+    result = _lib.geo_as_text(gs_converted, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -22408,9 +22408,9 @@ def h3_grid_disk(origin: int, k: int) -> Annotated[_ffi.CData, "Set *"]:
     return _own(result, _lib.free)
 
 
-def h3_cell_to_children(origin: int, childRes: int) -> Annotated[_ffi.CData, "Set *"]:
+def h3_cell_to_children(origin: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("H3Index", origin)
-    result = _lib.h3_cell_to_children(origin_converted, childRes)
+    result = _lib.h3_cell_to_children(origin_converted, resolution)
     _check_error()
     return _own(result, _lib.free)
 
@@ -22422,9 +22422,9 @@ def h3_compact_cells(cells: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_
     return _own(result, _lib.free)
 
 
-def h3_uncompact_cells(cells: Annotated[_ffi.CData, "const Set *"], res: int) -> Annotated[_ffi.CData, "Set *"]:
+def h3_uncompact_cells(cells: Annotated[_ffi.CData, "const Set *"], resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
-    result = _lib.h3_uncompact_cells(cells_converted, res)
+    result = _lib.h3_uncompact_cells(cells_converted, resolution)
     _check_error()
     return _own(result, _lib.free)
 
@@ -22505,10 +22505,10 @@ def h3index_get_resolution(cell: int) -> Annotated[int, "uint32_t"]:
     return result if result != _ffi.NULL else None
 
 
-def h3index_cell_to_parent(cell: int, parent_resolution: int) -> Annotated[int, "H3Index"]:
+def h3index_cell_to_parent(cell: int, resolution: int) -> Annotated[int, "H3Index"]:
     cell_converted = _ffi.cast("H3Index", cell)
-    parent_resolution_converted = _ffi.cast("uint32_t", parent_resolution)
-    result = _lib.h3index_cell_to_parent(cell_converted, parent_resolution_converted)
+    resolution_converted = _ffi.cast("uint32_t", resolution)
+    result = _lib.h3index_cell_to_parent(cell_converted, resolution_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -22953,11 +22953,11 @@ def th3index_cell_to_center_child_next(
 
 
 def th3index_cell_to_child_pos(
-    temp: Annotated[_ffi.CData, "const Temporal *"], parent_res: int
+    temp: Annotated[_ffi.CData, "const Temporal *"], resolution: int
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    parent_res_converted = _ffi.cast("int32_t", parent_res)
-    result = _lib.th3index_cell_to_child_pos(temp_converted, parent_res_converted)
+    resolution_converted = _ffi.cast("int32_t", resolution)
+    result = _lib.th3index_cell_to_child_pos(temp_converted, resolution_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -22965,12 +22965,12 @@ def th3index_cell_to_child_pos(
 def th3index_child_pos_to_cell(
     child_pos: Annotated[_ffi.CData, "const Temporal *"],
     parent: Annotated[_ffi.CData, "const Temporal *"],
-    child_res: int,
+    resolution: int,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     child_pos_converted = _ffi.cast("const Temporal *", child_pos)
     parent_converted = _ffi.cast("const Temporal *", parent)
-    child_res_converted = _ffi.cast("int32_t", child_res)
-    result = _lib.th3index_child_pos_to_cell(child_pos_converted, parent_converted, child_res_converted)
+    resolution_converted = _ffi.cast("int32_t", resolution)
+    result = _lib.th3index_child_pos_to_cell(child_pos_converted, parent_converted, resolution_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -32382,11 +32382,18 @@ def nsegment_make(rid: int, pos1: float, pos2: float) -> Annotated[_ffi.CData, "
     return _own(result, _lib.free)
 
 
-def geompoint_to_npoint(
+def geompoint_to_npoint(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "Npoint *"]:
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs)
+    result = _lib.geompoint_to_npoint(gs_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def geompoint_to_npoint_tolerance(
     gs: Annotated[_ffi.CData, "const GSERIALIZED *"], tolerance: float
 ) -> Annotated[_ffi.CData, "Npoint *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    result = _lib.geompoint_to_npoint(gs_converted, tolerance)
+    result = _lib.geompoint_to_npoint_tolerance(gs_converted, tolerance)
     _check_error()
     return _own(result, _lib.free)
 
@@ -32678,6 +32685,21 @@ def nsegment_gt(
     ns1_converted = _ffi.cast("const Nsegment *", ns1)
     ns2_converted = _ffi.cast("const Nsegment *", ns2)
     result = _lib.nsegment_gt(ns1_converted, ns2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def nsegment_hash(ns: Annotated[_ffi.CData, "const Nsegment *"]) -> Annotated[int, "uint32_t"]:
+    ns_converted = _ffi.cast("const Nsegment *", ns)
+    result = _lib.nsegment_hash(ns_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def nsegment_hash_extended(ns: Annotated[_ffi.CData, "const Nsegment *"], seed: int) -> Annotated[int, "uint64_t"]:
+    ns_converted = _ffi.cast("const Nsegment *", ns)
+    seed_converted = _ffi.cast("uint64_t", seed)
+    result = _lib.nsegment_hash_extended(ns_converted, seed_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -36974,11 +36996,11 @@ def pose_from_geopose(json: str) -> Annotated[_ffi.CData, "struct Pose *"]:
 
 
 def pose_as_geopose(
-    pose: Annotated[_ffi.CData, "const struct Pose *"], conformance: int, precision: int
+    pose: Annotated[_ffi.CData, "const struct Pose *"], conformance: int, maxdd: int
 ) -> Annotated[str, "char *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     size_out = _ffi.new("size_t *")
-    result = _lib.pose_as_geopose(pose_converted, conformance, precision, size_out)
+    result = _lib.pose_as_geopose(pose_converted, conformance, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -36992,45 +37014,43 @@ def tpose_from_geopose(json: str) -> Annotated[_ffi.CData, "Temporal *"]:
 
 
 def tpose_as_geopose(
-    temp: Annotated[_ffi.CData, "const Temporal *"], conformance: int, precision: int
+    temp: Annotated[_ffi.CData, "const Temporal *"], conformance: int, maxdd: int
 ) -> Annotated[str, "char *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     size_out = _ffi.new("size_t *")
-    result = _lib.tpose_as_geopose(temp_converted, conformance, precision, size_out)
+    result = _lib.tpose_as_geopose(temp_converted, conformance, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
 def tpose_as_geopose_stream_header(
-    temp: Annotated[_ffi.CData, "const Temporal *"], precision: int
+    temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int
 ) -> Annotated[str, "char *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     size_out = _ffi.new("size_t *")
-    result = _lib.tpose_as_geopose_stream_header(temp_converted, precision, size_out)
+    result = _lib.tpose_as_geopose_stream_header(temp_converted, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
 def tpose_as_geopose_stream_element(
-    temp: Annotated[_ffi.CData, "const Temporal *"], inst: Annotated[_ffi.CData, "const TInstant *"], precision: int
+    temp: Annotated[_ffi.CData, "const Temporal *"], inst: Annotated[_ffi.CData, "const TInstant *"], maxdd: int
 ) -> Annotated[str, "char *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     inst_converted = _ffi.cast("const TInstant *", inst)
     size_out = _ffi.new("size_t *")
-    result = _lib.tpose_as_geopose_stream_element(temp_converted, inst_converted, precision, size_out)
+    result = _lib.tpose_as_geopose_stream_element(temp_converted, inst_converted, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
-def tpose_as_geopose_stream(
-    temp: Annotated[_ffi.CData, "const Temporal *"], precision: int
-) -> Annotated[str, "char *"]:
+def tpose_as_geopose_stream(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) -> Annotated[str, "char *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     size_out = _ffi.new("size_t *")
-    result = _lib.tpose_as_geopose_stream(temp_converted, precision, size_out)
+    result = _lib.tpose_as_geopose_stream(temp_converted, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -38643,21 +38663,21 @@ def tposechain_from_geopose(json: str) -> Annotated[_ffi.CData, "Temporal *"]:
     return _own(result, _lib.free)
 
 
-def tposechain_as_geopose(temp: Annotated[_ffi.CData, "const Temporal *"], precision: int) -> Annotated[str, "char *"]:
+def tposechain_as_geopose(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) -> Annotated[str, "char *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     size_out = _ffi.new("size_t *")
-    result = _lib.tposechain_as_geopose(temp_converted, precision, size_out)
+    result = _lib.tposechain_as_geopose(temp_converted, maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
 def tposechainarr_as_geopose(
-    temparr: list[Annotated[_ffi.CData, "Temporal *"]], precision: int
+    temparr: list[Annotated[_ffi.CData, "Temporal *"]], maxdd: int
 ) -> Annotated[str, "char *"]:
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     size_out = _ffi.new("size_t *")
-    result = _lib.tposechainarr_as_geopose(temparr_converted, len(temparr), precision, size_out)
+    result = _lib.tposechainarr_as_geopose(temparr_converted, len(temparr), maxdd, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
@@ -39666,21 +39686,21 @@ def quadbin_get_resolution(cell: int) -> Annotated[int, "uint32_t"]:
     return result if result != _ffi.NULL else None
 
 
-def quadbin_cell_to_parent(cell: int, parent_resolution: int) -> Annotated[int, "Quadbin"]:
+def quadbin_cell_to_parent(cell: int, resolution: int) -> Annotated[int, "Quadbin"]:
     cell_converted = _ffi.cast("Quadbin", cell)
-    parent_resolution_converted = _ffi.cast("uint32_t", parent_resolution)
-    result = _lib.quadbin_cell_to_parent(cell_converted, parent_resolution_converted)
+    resolution_converted = _ffi.cast("uint32_t", resolution)
+    result = _lib.quadbin_cell_to_parent(cell_converted, resolution_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
 def quadbin_cell_to_children(
-    cell: int, children_resolution: int
+    cell: int, resolution: int
 ) -> tuple[Annotated[_ffi.CData, "Quadbin *"], Annotated[_ffi.CData, "int"]]:
     cell_converted = _ffi.cast("Quadbin", cell)
-    children_resolution_converted = _ffi.cast("uint32_t", children_resolution)
+    resolution_converted = _ffi.cast("uint32_t", resolution)
     count = _ffi.new("int *")
-    result = _lib.quadbin_cell_to_children(cell_converted, children_resolution_converted, count)
+    result = _lib.quadbin_cell_to_children(cell_converted, resolution_converted, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -39851,9 +39871,9 @@ def quadbinset_grid_disk(cells: Annotated[_ffi.CData, "const Set *"], k: int) ->
     return _own(result, _lib.free)
 
 
-def quadbin_cell_to_children_set(origin: int, children_resolution: int) -> Annotated[_ffi.CData, "Set *"]:
+def quadbin_cell_to_children_set(origin: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("Quadbin", origin)
-    result = _lib.quadbin_cell_to_children_set(origin_converted, children_resolution)
+    result = _lib.quadbin_cell_to_children_set(origin_converted, resolution)
     _check_error()
     return _own(result, _lib.free)
 
@@ -43636,30 +43656,30 @@ def s2cell_get_face(cell: int) -> Annotated[int, "uint32_t"]:
     return result if result != _ffi.NULL else None
 
 
-def s2cell_cell_to_parent(cell: int, level: int) -> Annotated[int, "S2CellId"]:
+def s2cell_cell_to_parent(cell: int, resolution: int) -> Annotated[int, "S2CellId"]:
     cell_converted = _ffi.cast("S2CellId", cell)
-    level_converted = _ffi.cast("uint32_t", level)
-    result = _lib.s2cell_cell_to_parent(cell_converted, level_converted)
+    resolution_converted = _ffi.cast("uint32_t", resolution)
+    result = _lib.s2cell_cell_to_parent(cell_converted, resolution_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def s2cell_cell_to_child(cell: int, level: int, position: int) -> Annotated[int, "S2CellId"]:
+def s2cell_cell_to_child(cell: int, resolution: int, position: int) -> Annotated[int, "S2CellId"]:
     cell_converted = _ffi.cast("S2CellId", cell)
-    level_converted = _ffi.cast("uint32_t", level)
+    resolution_converted = _ffi.cast("uint32_t", resolution)
     position_converted = _ffi.cast("uint32_t", position)
-    result = _lib.s2cell_cell_to_child(cell_converted, level_converted, position_converted)
+    result = _lib.s2cell_cell_to_child(cell_converted, resolution_converted, position_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
 def s2cell_cell_to_children(
-    cell: int, level: int
+    cell: int, resolution: int
 ) -> tuple[Annotated[_ffi.CData, "S2CellId *"], Annotated[_ffi.CData, "int"]]:
     cell_converted = _ffi.cast("S2CellId", cell)
-    level_converted = _ffi.cast("uint32_t", level)
+    resolution_converted = _ffi.cast("uint32_t", resolution)
     count = _ffi.new("int *")
-    result = _lib.s2cell_cell_to_children(cell_converted, level_converted, count)
+    result = _lib.s2cell_cell_to_children(cell_converted, resolution_converted, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -43702,9 +43722,9 @@ def s2cell_edge_neighbors(cell: int) -> tuple[Annotated[_ffi.CData, "S2CellId *"
     return result if result != _ffi.NULL else None, count[0]
 
 
-def s2cell_point_to_cell(longitude: float, latitude: float, level: int) -> Annotated[int, "S2CellId"]:
-    level_converted = _ffi.cast("uint32_t", level)
-    result = _lib.s2cell_point_to_cell(longitude, latitude, level_converted)
+def s2cell_point_to_cell(longitude: float, latitude: float, resolution: int) -> Annotated[int, "S2CellId"]:
+    resolution_converted = _ffi.cast("uint32_t", resolution)
+    result = _lib.s2cell_point_to_cell(longitude, latitude, resolution_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -43724,18 +43744,22 @@ def s2cell_edge_length(cell: int, edge: int) -> Annotated[float, "double"]:
     return result if result != _ffi.NULL else None
 
 
-def geo_to_s2cell_cell(point: Annotated[_ffi.CData, "const GSERIALIZED *"], level: int) -> Annotated[int, "S2CellId"]:
+def geo_to_s2cell_cell(
+    point: Annotated[_ffi.CData, "const GSERIALIZED *"], resolution: int
+) -> Annotated[int, "S2CellId"]:
     point_converted = _ffi.cast("const GSERIALIZED *", point)
-    level_converted = _ffi.cast("int32_t", level)
-    result = _lib.geo_to_s2cell_cell(point_converted, level_converted)
+    resolution_converted = _ffi.cast("int32_t", resolution)
+    result = _lib.geo_to_s2cell_cell(point_converted, resolution_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geo_to_s2cell_set(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], level: int) -> Annotated[_ffi.CData, "Set *"]:
+def geo_to_s2cell_set(
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], resolution: int
+) -> Annotated[_ffi.CData, "Set *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    level_converted = _ffi.cast("int32_t", level)
-    result = _lib.geo_to_s2cell_set(gs_converted, level_converted)
+    resolution_converted = _ffi.cast("int32_t", resolution)
+    result = _lib.geo_to_s2cell_set(gs_converted, resolution_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -43824,9 +43848,9 @@ def s2cell_edge_neighbors_set(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     return _own(result, _lib.free)
 
 
-def s2cell_cell_to_children_set(cell: int, children_level: int) -> Annotated[_ffi.CData, "Set *"]:
+def s2cell_cell_to_children_set(cell: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
-    result = _lib.s2cell_cell_to_children_set(cell_converted, children_level)
+    result = _lib.s2cell_cell_to_children_set(cell_converted, resolution)
     _check_error()
     return _own(result, _lib.free)
 
@@ -44182,45 +44206,45 @@ def ts2cell_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> An
 
 
 def tgeogpoint_to_ts2cell(
-    temp: Annotated[_ffi.CData, "const Temporal *"], level: int, border_inc: bool
+    temp: Annotated[_ffi.CData, "const Temporal *"], resolution: int, border_inc: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    level_converted = _ffi.cast("int32_t", level)
-    result = _lib.tgeogpoint_to_ts2cell(temp_converted, level_converted, border_inc)
+    resolution_converted = _ffi.cast("int32_t", resolution)
+    result = _lib.tgeogpoint_to_ts2cell(temp_converted, resolution_converted, border_inc)
     _check_error()
     return _own(result, _lib.free)
 
 
 def tgeompoint_to_ts2cell(
-    temp: Annotated[_ffi.CData, "const Temporal *"], level: int, border_inc: bool
+    temp: Annotated[_ffi.CData, "const Temporal *"], resolution: int, border_inc: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    level_converted = _ffi.cast("int32_t", level)
-    result = _lib.tgeompoint_to_ts2cell(temp_converted, level_converted, border_inc)
+    resolution_converted = _ffi.cast("int32_t", resolution)
+    result = _lib.tgeompoint_to_ts2cell(temp_converted, resolution_converted, border_inc)
     _check_error()
     return _own(result, _lib.free)
 
 
 def tgeogpoint_s2cell_split(
-    temp: Annotated[_ffi.CData, "const Temporal *"], level: int, border_inc: bool
+    temp: Annotated[_ffi.CData, "const Temporal *"], resolution: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "S2CellId *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    level_converted = _ffi.cast("int32_t", level)
+    resolution_converted = _ffi.cast("int32_t", resolution)
     cells = _ffi.new("S2CellId **")
     count = _ffi.new("int *")
-    result = _lib.tgeogpoint_s2cell_split(temp_converted, level_converted, border_inc, cells, count)
+    result = _lib.tgeogpoint_s2cell_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
     return result if result != _ffi.NULL else None, cells[0], count[0]
 
 
 def tgeompoint_s2cell_split(
-    temp: Annotated[_ffi.CData, "const Temporal *"], level: int, border_inc: bool
+    temp: Annotated[_ffi.CData, "const Temporal *"], resolution: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "S2CellId *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    level_converted = _ffi.cast("int32_t", level)
+    resolution_converted = _ffi.cast("int32_t", resolution)
     cells = _ffi.new("S2CellId **")
     count = _ffi.new("int *")
-    result = _lib.tgeompoint_s2cell_split(temp_converted, level_converted, border_inc, cells, count)
+    result = _lib.tgeompoint_s2cell_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
     return result if result != _ffi.NULL else None, cells[0], count[0]
 
