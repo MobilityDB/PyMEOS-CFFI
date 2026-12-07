@@ -332,7 +332,12 @@ def apply_input_arrays(function: str, params: list[Parameter], input_arrays: lis
                 item = None
             elif conversion is not None:
                 item_type = conversion.p_type
-                item = conversion.p_to_c("x") if conversion.p_to_c else None
+                # An integer element is the Python int as it is: CFFI converts each one,
+                # checking its range, as it builds the C array of the element type, so a
+                # cast per element only doubles the work (dateset_make 5.0 times slower
+                # at 1000 dates); a char is no integer to CFFI and keeps its conversion
+                integer = types.kind(base_name(element)) == "int" and base_name(element) != "char"
+                item = conversion.p_to_c("x") if conversion.p_to_c and not integer else None
             else:
                 item_type = f"Annotated[int, '{element}']"
                 item = None

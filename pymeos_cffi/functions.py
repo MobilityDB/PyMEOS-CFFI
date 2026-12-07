@@ -629,7 +629,7 @@ def rtree_load(
 ) -> Annotated[bool, "bool"]:
     rtree_converted = _ffi.cast("struct RTree *", rtree)
     boxes_converted = _ffi.cast("const void *", boxes)
-    ids_converted = [_ffi.cast("int64_t", x) for x in ids]
+    ids_converted = ids
     result = _lib.rtree_load(rtree_converted, boxes_converted, ids_converted, len(ids))
     _check_error()
     return result if result != _ffi.NULL else None
@@ -853,7 +853,7 @@ def sptree_load(
 ) -> Annotated[bool, "bool"]:
     sptree_converted = _ffi.cast("struct SPTree *", sptree)
     boxes_converted = _ffi.cast("const void *", boxes)
-    ids_converted = [_ffi.cast("int64_t", x) for x in ids]
+    ids_converted = ids
     result = _lib.sptree_load(sptree_converted, boxes_converted, ids_converted, len(ids))
     _check_error()
     return result if result != _ffi.NULL else None
@@ -1366,7 +1366,7 @@ def tstzspanset_in(string: str) -> Annotated[_ffi.CData, "SpanSet *"]:
 
 
 def bigintset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
-    values_converted = [_ffi.cast("int64_t", x) for x in values]
+    values_converted = values
     result = _lib.bigintset_make(values_converted, len(values))
     _check_error()
     return _own(result, _lib.free)
@@ -1381,7 +1381,7 @@ def bigintspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) ->
 
 
 def dateset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
-    values_converted = [_ffi.cast("DateADT", x) for x in values]
+    values_converted = values
     result = _lib.dateset_make(values_converted, len(values))
     _check_error()
     return _own(result, _lib.free)
@@ -1457,7 +1457,7 @@ def textset_make(values: list[str]) -> Annotated[_ffi.CData, "Set *"]:
 
 
 def tstzset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
-    values_converted = [_ffi.cast("TimestampTz", x) for x in values]
+    values_converted = values
     result = _lib.tstzset_make(values_converted, len(values))
     _check_error()
     return _own(result, _lib.free)
@@ -17155,7 +17155,7 @@ def tpointseq_make_coords(
     zcoords_converted = zcoords if zcoords is not None else _ffi.NULL
     if len(times) != len(xcoords):
         raise ValueError("times and xcoords must have the same length")
-    times_converted = [_ffi.cast("TimestampTz", x) for x in times]
+    times_converted = times
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tpointseq_make_coords(
         xcoords_converted,
@@ -22624,10 +22624,10 @@ def th3indexseqset_from_base_tstzspanset(
 def th3indexseq_make(
     values: list[int], times: list[int], lower_inc: bool, upper_inc: bool
 ) -> Annotated[_ffi.CData, "TSequence *"]:
-    values_converted = [_ffi.cast("uint64_t", x) for x in values]
+    values_converted = values
     if len(times) != len(values):
         raise ValueError("times and values must have the same length")
-    times_converted = [_ffi.cast("TimestampTz", x) for x in times]
+    times_converted = times
     result = _lib.th3indexseq_make(values_converted, times_converted, len(values), lower_inc, upper_inc)
     _check_error()
     return _own(result, _lib.free)
@@ -23052,7 +23052,7 @@ def h3indexset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
 
 
 def h3indexset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
-    values_converted = [_ffi.cast("uint64_t", x) for x in values]
+    values_converted = values
     result = _lib.h3indexset_make(values_converted, len(values))
     _check_error()
     return _own(result, _lib.free)
@@ -39924,7 +39924,7 @@ def quadbinset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
 
 
 def quadbinset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
-    values_converted = [_ffi.cast("uint64_t", x) for x in values]
+    values_converted = values
     result = _lib.quadbinset_make(values_converted, len(values))
     _check_error()
     return _own(result, _lib.free)
@@ -40123,10 +40123,10 @@ def tquadbinseqset_from_base_tstzspanset(
 def tquadbinseq_make(
     values: list[int], times: list[int], lower_inc: bool, upper_inc: bool
 ) -> Annotated[_ffi.CData, "TSequence *"]:
-    values_converted = [_ffi.cast("uint64_t", x) for x in values]
+    values_converted = values
     if len(times) != len(values):
         raise ValueError("times and values must have the same length")
-    times_converted = [_ffi.cast("TimestampTz", x) for x in times]
+    times_converted = times
     result = _lib.tquadbinseq_make(values_converted, times_converted, len(values), lower_inc, upper_inc)
     _check_error()
     return _own(result, _lib.free)
@@ -43901,7 +43901,7 @@ def s2cellset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
 
 
 def s2cellset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
-    values_converted = [_ffi.cast("uint64_t", x) for x in values]
+    values_converted = values
     result = _lib.s2cellset_make(values_converted, len(values))
     _check_error()
     return _own(result, _lib.free)
@@ -44100,10 +44100,10 @@ def ts2cellseqset_from_base_tstzspanset(
 def ts2cellseq_make(
     values: list[int], times: list[int], lower_inc: bool, upper_inc: bool
 ) -> Annotated[_ffi.CData, "TSequence *"]:
-    values_converted = [_ffi.cast("uint64_t", x) for x in values]
+    values_converted = values
     if len(times) != len(values):
         raise ValueError("times and values must have the same length")
-    times_converted = [_ffi.cast("TimestampTz", x) for x in times]
+    times_converted = times
     result = _lib.ts2cellseq_make(values_converted, times_converted, len(values), lower_inc, upper_inc)
     _check_error()
     return _own(result, _lib.free)
