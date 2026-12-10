@@ -7854,6 +7854,186 @@ def right_tbox_numspan(
     return result if result != _ffi.NULL else None
 
 
+def adjacent_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.adjacent_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def adjacent_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.adjacent_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contained_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.contained_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contained_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.contained_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.contains_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.contains_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overlaps_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.overlaps_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def same_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.same_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def same_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.same_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.after_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.after_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.before_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.before_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overafter_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overafter_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overafter_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.overafter_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_tbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const TBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overbefore_tbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.overbefore_tstzspanset_tbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def tbox_cmp(
     box1: Annotated[_ffi.CData, "const TBox *"], box2: Annotated[_ffi.CData, "const TBox *"]
 ) -> Annotated[int, "int"]:
@@ -16829,6 +17009,366 @@ def right_stbox_stbox(
     box1_converted = _ffi.cast("const STBox *", box1)
     box2_converted = _ffi.cast("const STBox *", box2)
     result = _lib.right_stbox_stbox(box1_converted, box2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def adjacent_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.adjacent_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def adjacent_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.adjacent_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contained_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.contained_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contained_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.contained_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.contains_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.contains_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.overlaps_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.overlaps_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def same_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.same_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def same_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.same_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.after_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.after_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.before_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.before_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overafter_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.overafter_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overafter_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.overafter_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_stbox_tstzspan(
+    bbox: Annotated[_ffi.CData, "const STBox *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.overbefore_stbox_tstzspan(bbox_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.overbefore_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def adjacent_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.adjacent_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def adjacent_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.adjacent_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contained_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.contained_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contained_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.contained_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.contains_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.contains_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overlaps_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.overlaps_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def same_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.same_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def same_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.same_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.after_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.after_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.before_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.before_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overafter_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overafter_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overafter_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.overafter_tstzspanset_stbox(ss_converted, bbox_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_stbox_tstzspanset(
+    bbox: Annotated[_ffi.CData, "const STBox *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overbefore_stbox_tstzspanset(bbox_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.overbefore_tstzspanset_stbox(ss_converted, bbox_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
