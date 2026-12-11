@@ -5299,6 +5299,26 @@ def intersection_set_set(
     return _own(result, _lib.free)
 
 
+def intersection_set_span(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.intersection_set_span(set_converted, s_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def intersection_set_spanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.intersection_set_spanset(set_converted, ss_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
 def intersection_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     txt_converted = cstring_to_text(txt)
@@ -5341,6 +5361,16 @@ def intersection_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) 
 def intersection_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_span_int(s_converted, i)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def intersection_span_set(
+    s: Annotated[_ffi.CData, "const Span *"], set: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    set_converted = _ffi.cast("const Set *", set)
+    result = _lib.intersection_span_set(s_converted, set_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5407,6 +5437,16 @@ def intersection_spanset_int(
 ) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_spanset_int(ss_converted, i)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def intersection_spanset_set(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], set: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    set_converted = _ffi.cast("const Set *", set)
+    result = _lib.intersection_spanset_set(ss_converted, set_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5605,6 +5645,26 @@ def minus_set_set(
     return _own(result, _lib.free)
 
 
+def minus_set_span(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.minus_set_span(set_converted, s_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def minus_set_spanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.minus_set_spanset(set_converted, ss_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
 def minus_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     txt_converted = cstring_to_text(txt)
@@ -5647,6 +5707,16 @@ def minus_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Anno
 def minus_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_span_int(s_converted, i)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def minus_span_set(
+    s: Annotated[_ffi.CData, "const Span *"], set: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    set_converted = _ffi.cast("const Set *", set)
+    result = _lib.minus_span_set(s_converted, set_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5705,6 +5775,16 @@ def minus_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) 
 def minus_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_spanset_int(ss_converted, i)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def minus_spanset_set(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], set: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    set_converted = _ffi.cast("const Set *", set)
+    result = _lib.minus_spanset_set(ss_converted, set_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5903,6 +5983,26 @@ def union_set_set(
     return _own(result, _lib.free)
 
 
+def union_set_span(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.union_set_span(set_converted, s_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def union_set_spanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.union_set_spanset(set_converted, ss_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
 def union_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     txt_converted = cstring_to_text(txt)
@@ -5945,6 +6045,16 @@ def union_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Anno
 def union_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_span_int(s_converted, i)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def union_span_set(
+    s: Annotated[_ffi.CData, "const Span *"], set: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    set_converted = _ffi.cast("const Set *", set)
+    result = _lib.union_span_set(s_converted, set_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -6003,6 +6113,16 @@ def union_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) 
 def union_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.union_spanset_int(ss_converted, i)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def union_spanset_set(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], set: Annotated[_ffi.CData, "const Set *"]
+) -> Annotated[_ffi.CData, "SpanSet *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    set_converted = _ffi.cast("const Set *", set)
+    result = _lib.union_spanset_set(ss_converted, set_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -6079,6 +6199,26 @@ def distance_bigintset_bigintset(
     return result if result != _ffi.NULL else None
 
 
+def distance_bigintset_bigintspan(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[int, "int64_t"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.distance_bigintset_bigintspan(set_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_bigintset_bigintspanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[int, "int64_t"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.distance_bigintset_bigintspanset(set_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def distance_bigintspan_bigintspan(
     s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[int, "int64_t"]:
@@ -6115,6 +6255,26 @@ def distance_dateset_dateset(
     s1_converted = _ffi.cast("const Set *", s1)
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.distance_dateset_dateset(s1_converted, s2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_dateset_datespan(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[int, "int"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.distance_dateset_datespan(set_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_dateset_datespanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[int, "int"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.distance_dateset_datespanset(set_converted, ss_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -6159,6 +6319,26 @@ def distance_floatset_floatset(
     return result if result != _ffi.NULL else None
 
 
+def distance_floatset_floatspan(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[float, "double"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.distance_floatset_floatspan(set_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_floatset_floatspanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[float, "double"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.distance_floatset_floatspanset(set_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def distance_floatspan_floatspan(
     s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[float, "double"]:
@@ -6195,6 +6375,26 @@ def distance_intset_intset(
     s1_converted = _ffi.cast("const Set *", s1)
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.distance_intset_intset(s1_converted, s2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_intset_intspan(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[int, "int"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.distance_intset_intspan(set_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_intset_intspanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[int, "int"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.distance_intset_intspanset(set_converted, ss_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -6351,6 +6551,26 @@ def distance_tstzset_tstzset(
     s1_converted = _ffi.cast("const Set *", s1)
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.distance_tstzset_tstzset(s1_converted, s2_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzset_tstzspan(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.distance_tstzset_tstzspan(set_converted, s_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzset_tstzspanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.distance_tstzset_tstzspanset(set_converted, ss_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -7012,6 +7232,13 @@ def tbox_to_bigintspan(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated
 def tbox_to_floatspan(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_to_floatspan(bbox_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def tbox_to_span(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.tbox_to_span(bbox_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -10486,6 +10713,16 @@ def always_overlaps_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def always_overlaps_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[int, "int"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.always_overlaps_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def always_overlaps_tnumber_tbox(
     temp: Annotated[_ffi.CData, "const Temporal *"], bbox: Annotated[_ffi.CData, "const TBox *"]
 ) -> Annotated[int, "int"]:
@@ -10502,6 +10739,16 @@ def always_overlaps_tstzspan_temporal(
     s_converted = _ffi.cast("const Span *", s)
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.always_overlaps_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def always_overlaps_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.always_overlaps_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -10984,6 +11231,16 @@ def ever_overlaps_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def ever_overlaps_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[int, "int"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.ever_overlaps_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def ever_overlaps_tnumber_tbox(
     temp: Annotated[_ffi.CData, "const Temporal *"], bbox: Annotated[_ffi.CData, "const TBox *"]
 ) -> Annotated[int, "int"]:
@@ -11000,6 +11257,16 @@ def ever_overlaps_tstzspan_temporal(
     s_converted = _ffi.cast("const Span *", s)
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ever_overlaps_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def ever_overlaps_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.ever_overlaps_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -11614,6 +11881,16 @@ def adjacent_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def adjacent_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.adjacent_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def adjacent_tnumber_numspan(
     temp: Annotated[_ffi.CData, "const Temporal *"], s: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[bool, "bool"]:
@@ -11650,6 +11927,16 @@ def adjacent_tstzspan_temporal(
     s_converted = _ffi.cast("const Span *", s)
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.adjacent_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def adjacent_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.adjacent_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -11694,6 +11981,16 @@ def contained_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def contained_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.contained_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def contained_tnumber_numspan(
     temp: Annotated[_ffi.CData, "const Temporal *"], s: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[bool, "bool"]:
@@ -11734,6 +12031,16 @@ def contained_tstzspan_temporal(
     return result if result != _ffi.NULL else None
 
 
+def contained_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.contained_tstzspanset_temporal(ss_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def contains_numspan_tnumber(
     s: Annotated[_ffi.CData, "const Span *"], temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[bool, "bool"]:
@@ -11760,6 +12067,16 @@ def contains_temporal_tstzspan(
     temp_converted = _ffi.cast("const Temporal *", temp)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.contains_temporal_tstzspan(temp_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def contains_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.contains_temporal_tstzspanset(temp_converted, ss_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -11814,6 +12131,16 @@ def contains_tstzspan_temporal(
     return result if result != _ffi.NULL else None
 
 
+def contains_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.contains_tstzspanset_temporal(ss_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def overlaps_numspan_tnumber(
     s: Annotated[_ffi.CData, "const Span *"], temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[bool, "bool"]:
@@ -11864,6 +12191,16 @@ def overlaps_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def overlaps_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overlaps_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def overlaps_tnumber_numspan(
     temp: Annotated[_ffi.CData, "const Temporal *"], s: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[bool, "bool"]:
@@ -11900,6 +12237,16 @@ def overlaps_tstzspan_temporal(
     s_converted = _ffi.cast("const Span *", s)
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.overlaps_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overlaps_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.overlaps_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -11944,6 +12291,16 @@ def same_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def same_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.same_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def same_tnumber_numspan(
     temp: Annotated[_ffi.CData, "const Temporal *"], s: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[bool, "bool"]:
@@ -11984,6 +12341,16 @@ def same_tstzspan_temporal(
     return result if result != _ffi.NULL else None
 
 
+def same_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.same_tstzspanset_temporal(ss_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def after_tbox_tnumber(
     bbox: Annotated[_ffi.CData, "const TBox *"], temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[bool, "bool"]:
@@ -12000,6 +12367,16 @@ def after_temporal_tstzspan(
     temp_converted = _ffi.cast("const Temporal *", temp)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.after_temporal_tstzspan(temp_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def after_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.after_temporal_tstzspanset(temp_converted, ss_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -12044,6 +12421,16 @@ def after_tstzspan_temporal(
     return result if result != _ffi.NULL else None
 
 
+def after_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.after_tstzspanset_temporal(ss_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def before_tbox_tnumber(
     bbox: Annotated[_ffi.CData, "const TBox *"], temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[bool, "bool"]:
@@ -12060,6 +12447,16 @@ def before_temporal_tstzspan(
     temp_converted = _ffi.cast("const Temporal *", temp)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.before_temporal_tstzspan(temp_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.before_temporal_tstzspanset(temp_converted, ss_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -12100,6 +12497,16 @@ def before_tstzspan_temporal(
     s_converted = _ffi.cast("const Span *", s)
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.before_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def before_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.before_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -12174,6 +12581,16 @@ def overafter_temporal_tstzspan(
     return result if result != _ffi.NULL else None
 
 
+def overafter_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overafter_temporal_tstzspanset(temp_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def overafter_temporal_temporal(
     temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[bool, "bool"]:
@@ -12214,6 +12631,16 @@ def overafter_tstzspan_temporal(
     return result if result != _ffi.NULL else None
 
 
+def overafter_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.overafter_tstzspanset_temporal(ss_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def overbefore_tbox_tnumber(
     bbox: Annotated[_ffi.CData, "const TBox *"], temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[bool, "bool"]:
@@ -12230,6 +12657,16 @@ def overbefore_temporal_tstzspan(
     temp_converted = _ffi.cast("const Temporal *", temp)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.overbefore_temporal_tstzspan(temp_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_temporal_tstzspanset(
+    temp: Annotated[_ffi.CData, "const Temporal *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.overbefore_temporal_tstzspanset(temp_converted, ss_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -12270,6 +12707,16 @@ def overbefore_tstzspan_temporal(
     s_converted = _ffi.cast("const Span *", s)
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.overbefore_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def overbefore_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[bool, "bool"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.overbefore_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -12890,6 +13337,46 @@ def tdistance_tnumber_tnumber(
     temp1_converted = _ffi.cast("const Temporal *", temp1)
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tnumber_tnumber(temp1_converted, temp2_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzspan_temporal(
+    s: Annotated[_ffi.CData, "const Span *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.distance_tstzspan_temporal(s_converted, temp_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzspanset_temporal(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], temp: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    result = _lib.distance_tstzspanset_temporal(ss_converted, temp_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzspan_tbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.distance_tstzspan_tbox(s_converted, bbox_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzspanset_tbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.distance_tstzspanset_tbox(ss_converted, bbox_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -15766,6 +16253,16 @@ def line_substring(
     result = _lib.line_substring(gs_converted, origin, to)
     _check_error()
     return _own(result, _lib.free)
+
+
+def geog_covers(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_covers(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
 
 
 def geog_dwithin(
@@ -20175,6 +20672,26 @@ def tdistance_tgeo_tgeo(
     temp1_converted = _ffi.cast("const Temporal *", temp1)
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tgeo_tgeo(temp1_converted, temp2_converted, spheroid)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzspan_stbox(
+    s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    s_converted = _ffi.cast("const Span *", s)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.distance_tstzspan_stbox(s_converted, bbox_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def distance_tstzspanset_stbox(
+    ss: Annotated[_ffi.CData, "const SpanSet *"], bbox: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[_ffi.CData, "Interval *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.distance_tstzspanset_stbox(ss_converted, bbox_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -25353,6 +25870,26 @@ def distance_set_set(
     return result if result != _ffi.NULL else None
 
 
+def distance_set_span(
+    set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[int, "Datum"]:
+    set_converted = _ffi.cast("const Set *", set)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.distance_set_span(set_converted, s_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def distance_set_spanset(
+    set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
+) -> Annotated[int, "Datum"]:
+    set_converted = _ffi.cast("const Set *", set)
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    result = _lib.distance_set_spanset(set_converted, ss_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def distance_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) -> Annotated[int, "Datum"]:
     s_converted = _ffi.cast("const Set *", s)
     value_converted = _ffi.cast("Datum", value)
@@ -25540,6 +26077,14 @@ def tstzspan_set_tbox(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ff
     s_converted = _ffi.cast("const Span *", s)
     bbox = _ffi.new("TBox *")
     _lib.tstzspan_set_tbox(s_converted, bbox)
+    _check_error()
+    return bbox[0]
+
+
+def tstzspanset_set_tbox(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "TBox *"]:
+    ss_converted = _ffi.cast("const SpanSet *", ss)
+    bbox = _ffi.new("TBox *")
+    _lib.tstzspanset_set_tbox(ss_converted, bbox)
     _check_error()
     return bbox[0]
 
