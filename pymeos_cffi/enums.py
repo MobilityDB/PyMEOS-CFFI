@@ -2,60 +2,7 @@ from enum import IntEnum
 
 from _meos_cffi import lib as _lib
 
-
-class MeosType(IntEnum):
-    T_UNKNOWN = _lib.T_UNKNOWN
-    T_BOOL = _lib.T_BOOL
-    T_DATE = _lib.T_DATE
-    T_DATEMULTIRANGE = _lib.T_DATEMULTIRANGE
-    T_DATERANGE = _lib.T_DATERANGE
-    T_DATESET = _lib.T_DATESET
-    T_DATESPAN = _lib.T_DATESPAN
-    T_DATESPANSET = _lib.T_DATESPANSET
-    T_DOUBLE2 = _lib.T_DOUBLE2
-    T_DOUBLE3 = _lib.T_DOUBLE3
-    T_DOUBLE4 = _lib.T_DOUBLE4
-    T_FLOAT8 = _lib.T_FLOAT8
-    T_FLOATSET = _lib.T_FLOATSET
-    T_FLOATSPAN = _lib.T_FLOATSPAN
-    T_FLOATSPANSET = _lib.T_FLOATSPANSET
-    T_INT4 = _lib.T_INT4
-    T_INT4MULTIRANGE = _lib.T_INT4MULTIRANGE
-    T_INT4RANGE = _lib.T_INT4RANGE
-    T_INTSET = _lib.T_INTSET
-    T_INTSPAN = _lib.T_INTSPAN
-    T_INTSPANSET = _lib.T_INTSPANSET
-    T_INT8 = _lib.T_INT8
-    T_BIGINTSET = _lib.T_BIGINTSET
-    T_BIGINTSPAN = _lib.T_BIGINTSPAN
-    T_BIGINTSPANSET = _lib.T_BIGINTSPANSET
-    T_STBOX = _lib.T_STBOX
-    T_TBOOL = _lib.T_TBOOL
-    T_TBOX = _lib.T_TBOX
-    T_TDOUBLE2 = _lib.T_TDOUBLE2
-    T_TDOUBLE3 = _lib.T_TDOUBLE3
-    T_TDOUBLE4 = _lib.T_TDOUBLE4
-    T_TEXT = _lib.T_TEXT
-    T_TEXTSET = _lib.T_TEXTSET
-    T_TFLOAT = _lib.T_TFLOAT
-    T_TIMESTAMPTZ = _lib.T_TIMESTAMPTZ
-    T_TINT = _lib.T_TINT
-    T_TSTZMULTIRANGE = _lib.T_TSTZMULTIRANGE
-    T_TSTZRANGE = _lib.T_TSTZRANGE
-    T_TSTZSET = _lib.T_TSTZSET
-    T_TSTZSPAN = _lib.T_TSTZSPAN
-    T_TSTZSPANSET = _lib.T_TSTZSPANSET
-    T_TTEXT = _lib.T_TTEXT
-    T_GEOMETRY = _lib.T_GEOMETRY
-    T_GEOMSET = _lib.T_GEOMSET
-    T_GEOGRAPHY = _lib.T_GEOGRAPHY
-    T_GEOGSET = _lib.T_GEOGSET
-    T_TGEOMPOINT = _lib.T_TGEOMPOINT
-    T_TGEOGPOINT = _lib.T_TGEOGPOINT
-    T_NPOINT = _lib.T_NPOINT
-    T_NPOINTSET = _lib.T_NPOINTSET
-    T_NSEGMENT = _lib.T_NSEGMENT
-    T_TNPOINT = _lib.T_TNPOINT
+from .meostype import MeosType as MeosType
 
 
 class MeosTemporalSubtype(IntEnum):
