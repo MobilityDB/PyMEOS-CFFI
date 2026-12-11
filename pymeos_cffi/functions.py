@@ -16255,6 +16255,16 @@ def line_substring(
     return _own(result, _lib.free)
 
 
+def geog_contains(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_contains(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def geog_covers(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[bool, "bool"]:
@@ -16298,6 +16308,16 @@ def geog_intersects(
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geog_intersects(gs1_converted, gs2_converted, use_spheroid)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_touches(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_touches(gs1_converted, gs2_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -30520,16 +30540,6 @@ def geo_edge_ctx_free(ctx: Annotated[_ffi.CData, "void *"]) -> Annotated[None, "
     ctx_converted = _ffi.cast("void *", ctx)
     _lib.geo_edge_ctx_free(ctx_converted)
     _check_error()
-
-
-def geo_intersects2d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geo_intersects2d(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
 
 
 def geo_intersects2d_ctx(
