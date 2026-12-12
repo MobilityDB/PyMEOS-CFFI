@@ -8405,6 +8405,21 @@ def interptype_from_string(string: str) -> Annotated[InterpolationType, "interpT
     return result if result != _ffi.NULL else None
 
 
+def tempsubtype_name(subtype: Annotated[_ffi.CData, "tempSubtype"]) -> Annotated[str, "const char *"]:
+    subtype_converted = _ffi.cast("tempSubtype", subtype)
+    result = _lib.tempsubtype_name(subtype_converted)
+    _check_error()
+    result = _read_string(result)
+    return result if result != _ffi.NULL else None
+
+
+def tempsubtype_from_string(string: str) -> Annotated[_ffi.CData, "tempSubtype"]:
+    string_converted = string.encode("utf-8")
+    result = _lib.tempsubtype_from_string(string_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def temporal_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "Temporal *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.temporal_from_hexwkb(hexwkb_converted)
@@ -14889,18 +14904,10 @@ def temptype_subtype_all(subtype: Annotated[_ffi.CData, "tempSubtype"]) -> Annot
     return result if result != _ffi.NULL else None
 
 
-def tempsubtype_name(subtype: Annotated[_ffi.CData, "tempSubtype"]) -> Annotated[str, "const char *"]:
-    subtype_converted = _ffi.cast("tempSubtype", subtype)
-    result = _lib.tempsubtype_name(subtype_converted)
-    _check_error()
-    result = _read_string(result)
-    return result if result != _ffi.NULL else None
-
-
-def tempsubtype_from_string(string: str, subtype: Annotated[_ffi.CData, "int16_t *"]) -> Annotated[bool, "bool"]:
+def tempsubtype_parse(string: str, subtype: Annotated[_ffi.CData, "int16_t *"]) -> Annotated[bool, "bool"]:
     string_converted = string.encode("utf-8")
     subtype_converted = _ffi.cast("int16_t *", subtype)
-    result = _lib.tempsubtype_from_string(string_converted, subtype_converted)
+    result = _lib.tempsubtype_parse(string_converted, subtype_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -16180,26 +16187,6 @@ def geom_oriented_envelope(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> 
     return _own(result, _lib.free)
 
 
-def geom_shortestline2d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_shortestline2d(gs1_converted, gs2_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
-def geom_shortestline3d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_shortestline3d(gs1_converted, gs2_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
 def geom_symdifference2d(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -16255,162 +16242,88 @@ def line_substring(
     return _own(result, _lib.free)
 
 
-def geog_contains(
+def geo_contains(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[bool, "bool"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geog_contains(gs1_converted, gs2_converted)
+    result = _lib.geo_contains(gs1_converted, gs2_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geog_covers(
+def geo_covers(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[bool, "bool"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geog_covers(gs1_converted, gs2_converted)
+    result = _lib.geo_covers(gs1_converted, gs2_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geog_dwithin(
-    g1: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    g2: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    tolerance: float,
-    use_spheroid: bool,
+def geo_disjoint(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], spheroid: bool
 ) -> Annotated[bool, "bool"]:
-    g1_converted = _ffi.cast("const GSERIALIZED *", g1)
-    g2_converted = _ffi.cast("const GSERIALIZED *", g2)
-    result = _lib.geog_dwithin(g1_converted, g2_converted, tolerance, use_spheroid)
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geo_disjoint(gs1_converted, gs2_converted, spheroid)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geog_disjoint(
+def geo_dwithin(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"],
     gs2: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    use_spheroid: bool,
+    dist: float,
+    spheroid: bool,
 ) -> Annotated[bool, "bool"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geog_disjoint(gs1_converted, gs2_converted, use_spheroid)
+    result = _lib.geo_dwithin(gs1_converted, gs2_converted, dist, spheroid)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geog_intersects(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    gs2: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    use_spheroid: bool,
+def geo_intersects(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], spheroid: bool
 ) -> Annotated[bool, "bool"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geog_intersects(gs1_converted, gs2_converted, use_spheroid)
+    result = _lib.geo_intersects(gs1_converted, gs2_converted, spheroid)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geog_touches(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geog_touches(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_contains(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_contains(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_covers(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_covers(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_disjoint(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_disjoint(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_disjoint2d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_disjoint2d(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_dwithin(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], dist: float
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_dwithin(gs1_converted, gs2_converted, dist)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_intersects(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_intersects(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_relate(
+def geo_relate(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[str, "char *"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     size_out = _ffi.new("size_t *")
-    result = _lib.geom_relate(gs1_converted, gs2_converted, size_out)
+    result = _lib.geo_relate(gs1_converted, gs2_converted, size_out)
     _check_error()
     result = _take_string(result)
     return result if result != _ffi.NULL else None
 
 
-def geom_relate_pattern(
+def geo_relate_pattern(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], patt: str
 ) -> Annotated[bool, "bool"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     patt_converted = patt.encode("utf-8")
-    result = _lib.geom_relate_pattern(gs1_converted, gs2_converted, patt_converted)
+    result = _lib.geo_relate_pattern(gs1_converted, gs2_converted, patt_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
 
-def geom_touches(
+def geo_touches(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[bool, "bool"]:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_touches(gs1_converted, gs2_converted)
+    result = _lib.geo_touches(gs1_converted, gs2_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -16486,6 +16399,16 @@ def geo_distance(
     return result if result != _ffi.NULL else None
 
 
+def geo_max_distance(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[float, "double"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geo_max_distance(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def geo_shortestline(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], spheroid: bool
 ) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -16494,58 +16417,6 @@ def geo_shortestline(
     result = _lib.geo_shortestline(gs1_converted, gs2_converted, spheroid)
     _check_error()
     return _own(result, _lib.free)
-
-
-def geog_distance(
-    g1: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    g2: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    use_spheroid: bool,
-) -> Annotated[float, "double"]:
-    g1_converted = _ffi.cast("const GSERIALIZED *", g1)
-    g2_converted = _ffi.cast("const GSERIALIZED *", g2)
-    result = _lib.geog_distance(g1_converted, g2_converted, use_spheroid)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_distance(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[float, "double"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_distance(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_distance2d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[float, "double"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_distance2d(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_max_distance(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[float, "double"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_max_distance(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
-
-
-def geom_distance3d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[float, "double"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geom_distance3d(gs1_converted, gs2_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
 
 
 def geo_equals(
@@ -29573,6 +29444,143 @@ def geom_shortestline(
     return _own(result, _lib.free)
 
 
+def geom_shortestline2d(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_shortestline2d(gs1_converted, gs2_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def geom_shortestline3d(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_shortestline3d(gs1_converted, gs2_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
+def geog_contains(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_contains(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_covers(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_covers(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_disjoint(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    gs2: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    use_spheroid: bool,
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_disjoint(gs1_converted, gs2_converted, use_spheroid)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_dwithin(
+    g1: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    g2: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    tolerance: float,
+    use_spheroid: bool,
+) -> Annotated[bool, "bool"]:
+    g1_converted = _ffi.cast("const GSERIALIZED *", g1)
+    g2_converted = _ffi.cast("const GSERIALIZED *", g2)
+    result = _lib.geog_dwithin(g1_converted, g2_converted, tolerance, use_spheroid)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_intersects(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    gs2: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    use_spheroid: bool,
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_intersects(gs1_converted, gs2_converted, use_spheroid)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_touches(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geog_touches(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_contains(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_contains(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_covers(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_covers(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_disjoint(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_disjoint(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_disjoint2d(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_disjoint2d(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_dwithin(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], dist: float
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_dwithin(gs1_converted, gs2_converted, dist)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def geom_dwithin2d(
     gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], dist: float
 ) -> Annotated[bool, "bool"]:
@@ -29589,6 +29597,16 @@ def geom_dwithin3d(
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_dwithin3d(gs1_converted, gs2_converted, dist)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_intersects(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_intersects(gs1_converted, gs2_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -29613,9 +29631,54 @@ def geom_intersects3d(
     return result if result != _ffi.NULL else None
 
 
+def geom_relate(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[str, "char *"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    size_out = _ffi.new("size_t *")
+    result = _lib.geom_relate(gs1_converted, gs2_converted, size_out)
+    _check_error()
+    result = _take_string(result)
+    return result if result != _ffi.NULL else None
+
+
+def geom_relate_pattern(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], patt: str
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    patt_converted = patt.encode("utf-8")
+    result = _lib.geom_relate_pattern(gs1_converted, gs2_converted, patt_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_touches(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_touches(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def geog_area(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], use_spheroid: bool) -> Annotated[float, "double"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geog_area(gs_converted, use_spheroid)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geog_distance(
+    g1: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    g2: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    use_spheroid: bool,
+) -> Annotated[float, "double"]:
+    g1_converted = _ffi.cast("const GSERIALIZED *", g1)
+    g2_converted = _ffi.cast("const GSERIALIZED *", g2)
+    result = _lib.geog_distance(g1_converted, g2_converted, use_spheroid)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -29641,9 +29704,49 @@ def geom_area(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[flo
     return result if result != _ffi.NULL else None
 
 
+def geom_distance(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[float, "double"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_distance(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_distance2d(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[float, "double"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_distance2d(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_distance3d(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[float, "double"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_distance3d(gs1_converted, gs2_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def geom_length(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[float, "double"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_length(gs_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geom_max_distance(
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[float, "double"]:
+    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
+    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
+    result = _lib.geom_max_distance(gs1_converted, gs2_converted)
     _check_error()
     return result if result != _ffi.NULL else None
 
@@ -30540,16 +30643,6 @@ def geo_edge_ctx_free(ctx: Annotated[_ffi.CData, "void *"]) -> Annotated[None, "
     ctx_converted = _ffi.cast("void *", ctx)
     _lib.geo_edge_ctx_free(ctx_converted)
     _check_error()
-
-
-def geo_intersects2d_ctx(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], ctx: Annotated[_ffi.CData, "const void *"]
-) -> Annotated[bool, "bool"]:
-    gs_converted = _ffi.cast("const GSERIALIZED *", gs)
-    ctx_converted = _ffi.cast("const void *", ctx)
-    result = _lib.geo_intersects2d_ctx(gs_converted, ctx_converted)
-    _check_error()
-    return result if result != _ffi.NULL else None
 
 
 def geo_covers2d(
