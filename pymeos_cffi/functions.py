@@ -535,12 +535,14 @@ def index_result_create() -> Annotated[_ffi.CData, "struct MeosArray *"]:
 
 def index_result_id(
     result: Annotated[_ffi.CData, "const struct MeosArray *"], n: int
-) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "int64_t"]]:
+) -> Annotated[int, "int64_t"] | None:
     result_converted = _ffi.cast("const struct MeosArray *", result)
-    id = _ffi.new("int64_t *")
-    result = _lib.index_result_id(result_converted, n, id)
+    out_result = _ffi.new("int64_t *")
+    result = _lib.index_result_id(result_converted, n, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, id[0]
+    if result:
+        return out_result[0]
+    return None
 
 
 def rtree_create_intspan() -> Annotated[_ffi.CData, "struct RTree *"]:
@@ -664,42 +666,42 @@ def rtree_search(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.rtree_search(rtree_converted, op_converted, query_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search(rtree_converted, op_converted, query_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def rtree_join(
     rtree1: Annotated[_ffi.CData, "const struct RTree *"],
     rtree2: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     rtree1_converted = _ffi.cast("const struct RTree *", rtree1)
     rtree2_converted = _ffi.cast("const struct RTree *", rtree2)
     op_converted = _ffi.cast("IndexSearchOp", op)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.rtree_join(rtree1_converted, rtree2_converted, op_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_join(rtree1_converted, rtree2_converted, op_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def rtree_search_temporal(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.rtree_search_temporal(rtree_converted, op_converted, temp_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_temporal(rtree_converted, op_converted, temp_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def rtree_search_temporal_dedup(
@@ -707,14 +709,14 @@ def rtree_search_temporal_dedup(
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
     maxboxes: int,
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.rtree_search_temporal_dedup(rtree_converted, op_converted, temp_converted, maxboxes, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_temporal_dedup(rtree_converted, op_converted, temp_converted, maxboxes, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def rtree_nn_cursor_open(
@@ -888,42 +890,42 @@ def sptree_search(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.sptree_search(sptree_converted, op_converted, query_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search(sptree_converted, op_converted, query_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def sptree_join(
     sptree1: Annotated[_ffi.CData, "const struct SPTree *"],
     sptree2: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     sptree1_converted = _ffi.cast("const struct SPTree *", sptree1)
     sptree2_converted = _ffi.cast("const struct SPTree *", sptree2)
     op_converted = _ffi.cast("IndexSearchOp", op)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.sptree_join(sptree1_converted, sptree2_converted, op_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_join(sptree1_converted, sptree2_converted, op_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def sptree_search_temporal(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.sptree_search_temporal(sptree_converted, op_converted, temp_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_temporal(sptree_converted, op_converted, temp_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def sptree_search_temporal_dedup(
@@ -931,14 +933,14 @@ def sptree_search_temporal_dedup(
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
     maxboxes: int,
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.sptree_search_temporal_dedup(sptree_converted, op_converted, temp_converted, maxboxes, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_temporal_dedup(sptree_converted, op_converted, temp_converted, maxboxes, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def sptree_nn_cursor_open(
@@ -2306,7 +2308,7 @@ def textset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[st
     return result if result != _ffi.NULL else None
 
 
-def textset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "text **"]:
+def textset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "text **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("text **")
     result = _lib.textset_value_n(s_converted, n, out_result)
@@ -9322,13 +9324,15 @@ def tbigint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[
 
 def tbigint_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "int64_t"]]:
+) -> Annotated[int, "int64_t"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    value = _ffi.new("int64_t *")
-    result = _lib.tbigint_value_at_timestamptz(temp_converted, t_converted, strict, value)
+    out_result = _ffi.new("int64_t *")
+    result = _lib.tbigint_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, value[0]
+    if result:
+        return out_result[0]
+    return None
 
 
 def tint_value_at_timestamptz(
@@ -9477,7 +9481,7 @@ def ttext_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[st
 
 def ttext_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> Annotated[list, "text **"]:
+) -> Annotated[list, "text **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
     out_result = _ffi.new("text **")
@@ -9488,7 +9492,7 @@ def ttext_value_at_timestamptz(
     return None
 
 
-def ttext_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "text **"]:
+def ttext_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "text **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("text **")
     result = _lib.ttext_value_n(temp_converted, n, out_result)
@@ -16539,7 +16543,7 @@ def geoset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ff
     return _own(result, _lib.free)
 
 
-def geoset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "GSERIALIZED **"]:
+def geoset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "GSERIALIZED **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("GSERIALIZED **")
     result = _lib.geoset_value_n(s_converted, n, out_result)
@@ -18215,7 +18219,7 @@ def tpoint_tfloat_to_geomeas(
     tpoint: Annotated[_ffi.CData, "const Temporal *"],
     measure: Annotated[_ffi.CData, "const Temporal *"],
     segmentize: bool,
-) -> Annotated[list, "GSERIALIZED **"]:
+) -> Annotated[list, "GSERIALIZED **"] | None:
     tpoint_converted = _ffi.cast("const Temporal *", tpoint)
     measure_converted = _ffi.cast("const Temporal *", measure)
     out_result = _ffi.new("GSERIALIZED **")
@@ -18342,7 +18346,7 @@ def tgeo_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ff
 
 def tgeo_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> Annotated[list, "GSERIALIZED **"]:
+) -> Annotated[list, "GSERIALIZED **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
     out_result = _ffi.new("GSERIALIZED **")
@@ -18353,7 +18357,7 @@ def tgeo_value_at_timestamptz(
     return None
 
 
-def tgeo_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "GSERIALIZED **"]:
+def tgeo_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "GSERIALIZED **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("GSERIALIZED **")
     result = _lib.tgeo_value_n(temp_converted, n, out_result)
@@ -21440,7 +21444,7 @@ def cbufferset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated
     return _own(result, _lib.free)
 
 
-def cbufferset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Cbuffer **"]:
+def cbufferset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Cbuffer **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("struct Cbuffer **")
     result = _lib.cbufferset_value_n(s_converted, n, out_result)
@@ -21699,16 +21703,20 @@ def tcbuffer_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated
 
 def tcbuffer_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> tuple[Annotated[bool, "bool"], Annotated[list, "struct Cbuffer **"]]:
+) -> Annotated[list, "struct Cbuffer **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    value = _ffi.new("struct Cbuffer **")
-    result = _lib.tcbuffer_value_at_timestamptz(temp_converted, t_converted, strict, value)
+    out_result = _ffi.new("struct Cbuffer **")
+    result = _lib.tcbuffer_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, value[0]
+    if result:
+        return out_result if out_result != _ffi.NULL else None
+    return None
 
 
-def tcbuffer_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "struct Cbuffer **"]:
+def tcbuffer_value_n(
+    temp: Annotated[_ffi.CData, "const Temporal *"], n: int
+) -> Annotated[list, "struct Cbuffer **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("struct Cbuffer **")
     result = _lib.tcbuffer_value_n(temp_converted, n, out_result)
@@ -24562,10 +24570,12 @@ def span_set(
     upper_converted = _ffi.cast("Datum", upper)
     basetype_converted = _ffi.cast("MeosType", basetype)
     spantype_converted = _ffi.cast("MeosType", spantype)
-    s = _ffi.new("Span *")
-    _lib.span_set(lower_converted, upper_converted, lower_inc, upper_inc, basetype_converted, spantype_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.span_set(
+        lower_converted, upper_converted, lower_inc, upper_inc, basetype_converted, spantype_converted, out_result
+    )
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def spanset_make_exp(
@@ -24627,10 +24637,10 @@ def set_spanset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData
 def value_set_span(value: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "Span *"]:
     value_converted = _ffi.cast("Datum", value)
     basetype_converted = _ffi.cast("MeosType", basetype)
-    s = _ffi.new("Span *")
-    _lib.value_set_span(value_converted, basetype_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.value_set_span(value_converted, basetype_converted, out_result)
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def value_set(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -25439,28 +25449,28 @@ def rtree_search_intl(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.rtree_search_intl(rtree_converted, op_converted, query_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_intl(rtree_converted, op_converted, query_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def sptree_search_intl(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> Annotated[_ffi.CData, "struct MeosArray *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    out_result = _ffi.new("struct MeosArray *")
-    _lib.sptree_search_intl(sptree_converted, op_converted, query_converted, out_result)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_intl(sptree_converted, op_converted, query_converted, result_out)
     _check_error()
-    return out_result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def bbox_temporal_split_boxes(
@@ -25581,7 +25591,7 @@ def bbox_union_span_span(
 
 def inter_span_span(
     s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[_ffi.CData, "Span *"]:
+) -> Annotated[_ffi.CData, "Span *"] | None:
     s1_converted = _ffi.cast("const Span *", s1)
     s2_converted = _ffi.cast("const Span *", s2)
     out_result = _ffi.new("Span *")
@@ -25646,13 +25656,13 @@ def intersection_value_spanset(
 
 def mi_span_span(
     s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[_ffi.CData, "Span *"]:
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "Span *"]]:
     s1_converted = _ffi.cast("const Span *", s1)
     s2_converted = _ffi.cast("const Span *", s2)
-    out_result = _ffi.new("Span *")
-    result = _lib.mi_span_span(s1_converted, s2_converted, out_result)
+    result_out = _ffi.new("Span *")
+    result = _lib.mi_span_span(s1_converted, s2_converted, result_out)
     _check_error()
-    return out_result, result if out_result != _ffi.NULL else None
+    return result if result != _ffi.NULL else None, result_out[0]
 
 
 def minus_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -25895,33 +25905,33 @@ def tbox_set(
 ) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Span *", s)
     p_converted = _ffi.cast("const Span *", p)
-    bbox = _ffi.new("TBox *")
-    _lib.tbox_set(s_converted, p_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tbox_set(s_converted, p_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def float_set_tbox(d: float) -> Annotated[_ffi.CData, "TBox *"]:
-    bbox = _ffi.new("TBox *")
-    _lib.float_set_tbox(d, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.float_set_tbox(d, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def int_set_tbox(i: int) -> Annotated[_ffi.CData, "TBox *"]:
-    bbox = _ffi.new("TBox *")
-    _lib.int_set_tbox(i, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.int_set_tbox(i, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def number_set_tbox(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "TBox *"]:
     d_converted = _ffi.cast("Datum", d)
     basetype_converted = _ffi.cast("MeosType", basetype)
-    bbox = _ffi.new("TBox *")
-    _lib.number_set_tbox(d_converted, basetype_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.number_set_tbox(d_converted, basetype_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def number_tbox(value: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "TBox *"]:
@@ -25934,50 +25944,50 @@ def number_tbox(value: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Anno
 
 def numset_set_tbox(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Set *", s)
-    bbox = _ffi.new("TBox *")
-    _lib.numset_set_tbox(s_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.numset_set_tbox(s_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def numspan_set_tbox(span: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
     span_converted = _ffi.cast("const Span *", span)
-    bbox = _ffi.new("TBox *")
-    _lib.numspan_set_tbox(span_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.numspan_set_tbox(span_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def timestamptz_set_tbox(t: int) -> Annotated[_ffi.CData, "TBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
-    bbox = _ffi.new("TBox *")
-    _lib.timestamptz_set_tbox(t_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.timestamptz_set_tbox(t_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tstzset_set_tbox(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Set *", s)
-    bbox = _ffi.new("TBox *")
-    _lib.tstzset_set_tbox(s_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tstzset_set_tbox(s_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tstzspan_set_tbox(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Span *", s)
-    bbox = _ffi.new("TBox *")
-    _lib.tstzspan_set_tbox(s_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tstzspan_set_tbox(s_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tstzspanset_set_tbox(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "TBox *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    bbox = _ffi.new("TBox *")
-    _lib.tstzspanset_set_tbox(ss_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tstzspanset_set_tbox(ss_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tbox_shift_scale_time_intl(
@@ -26145,7 +26155,7 @@ def tbox_overafter(
 
 def inter_tbox_tbox(
     box1: Annotated[_ffi.CData, "const TBox *"], box2: Annotated[_ffi.CData, "const TBox *"]
-) -> Annotated[_ffi.CData, "TBox *"]:
+) -> Annotated[_ffi.CData, "TBox *"] | None:
     box1_converted = _ffi.cast("const TBox *", box1)
     box2_converted = _ffi.cast("const TBox *", box2)
     out_result = _ffi.new("TBox *")
@@ -26738,66 +26748,66 @@ def tsequenceset_make_free(
 
 def temporal_set_tstzspan(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Span *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    s = _ffi.new("Span *")
-    _lib.temporal_set_tstzspan(temp_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.temporal_set_tstzspan(temp_converted, out_result)
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tinstant_set_tstzspan(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "Span *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
-    s = _ffi.new("Span *")
-    _lib.tinstant_set_tstzspan(inst_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.tinstant_set_tstzspan(inst_converted, out_result)
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tnumber_set_tbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TBox *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    bbox = _ffi.new("TBox *")
-    _lib.tnumber_set_tbox(temp_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tnumber_set_tbox(temp_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tnumberinst_set_tbox(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "TBox *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
-    bbox = _ffi.new("TBox *")
-    _lib.tnumberinst_set_tbox(inst_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tnumberinst_set_tbox(inst_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tnumberseq_set_tbox(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "TBox *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
-    bbox = _ffi.new("TBox *")
-    _lib.tnumberseq_set_tbox(seq_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tnumberseq_set_tbox(seq_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tnumberseqset_set_tbox(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TBox *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
-    bbox = _ffi.new("TBox *")
-    _lib.tnumberseqset_set_tbox(ss_converted, bbox)
+    out_result = _ffi.new("TBox *")
+    _lib.tnumberseqset_set_tbox(ss_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tsequence_set_tstzspan(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "Span *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
-    s = _ffi.new("Span *")
-    _lib.tsequence_set_tstzspan(seq_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.tsequence_set_tstzspan(seq_converted, out_result)
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tsequenceset_set_tstzspan(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "Span *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
-    s = _ffi.new("Span *")
-    _lib.tsequenceset_set_tstzspan(ss_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.tsequenceset_set_tstzspan(ss_converted, out_result)
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tinstant_spans(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -27129,10 +27139,10 @@ def temporal_sequences_p(
 
 def temporal_set_bbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "void *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    bbox = _ffi.new("void *")
-    _lib.temporal_set_bbox(temp_converted, bbox)
+    out_result = _ffi.new("void *")
+    _lib.temporal_set_bbox(temp_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def temporal_start_inst(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "const TInstant *"]:
@@ -27206,10 +27216,10 @@ def tinstant_insts(
 
 def tinstant_set_bbox(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "void *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
-    bbox = _ffi.new("void *")
-    _lib.tinstant_set_bbox(inst_converted, bbox)
+    out_result = _ffi.new("void *")
+    _lib.tinstant_set_bbox(inst_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tinstant_time(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -27268,10 +27278,10 @@ def tinstant_values_p(
 
 def tnumber_set_span(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Span *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    s = _ffi.new("Span *")
-    _lib.tnumber_set_span(temp_converted, s)
+    out_result = _ffi.new("Span *")
+    _lib.tnumber_set_span(temp_converted, out_result)
     _check_error()
-    return s[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tnumberinst_valuespans(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -28123,10 +28133,10 @@ def tsequence_expand_bbox(
 
 def tsequence_set_bbox(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "void *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
-    bbox = _ffi.new("void *")
-    _lib.tsequence_set_bbox(seq_converted, bbox)
+    out_result = _ffi.new("void *")
+    _lib.tsequence_set_bbox(seq_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tsequenceset_expand_bbox(
@@ -28140,10 +28150,10 @@ def tsequenceset_expand_bbox(
 
 def tsequenceset_set_bbox(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "void *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
-    bbox = _ffi.new("void *")
-    _lib.tsequenceset_set_bbox(ss_converted, bbox)
+    out_result = _ffi.new("void *")
+    _lib.tsequenceset_set_bbox(ss_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tcontseq_after_timestamptz(
@@ -29821,7 +29831,7 @@ def gbox_set_stbox(bbox: Annotated[_ffi.CData, "const GBOX *"], srid: int) -> An
     return out_result if out_result != _ffi.NULL else None
 
 
-def geo_set_stbox(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "STBox *"]:
+def geo_set_stbox(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "STBox *"] | None:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     out_result = _ffi.new("STBox *")
     result = _lib.geo_set_stbox(gs_converted, out_result)
@@ -29839,7 +29849,7 @@ def geoarr_set_stbox(values: Annotated[_ffi.CData, "const Datum *"], count: int)
     return out_result if out_result != _ffi.NULL else None
 
 
-def spatial_set_stbox(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "STBox *"]:
+def spatial_set_stbox(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "STBox *"] | None:
     d_converted = _ffi.cast("Datum", d)
     basetype_converted = _ffi.cast("MeosType", basetype)
     out_result = _ffi.new("STBox *")
@@ -29935,7 +29945,9 @@ def stbox_expand(
     _check_error()
 
 
-def stbox_expand_space_set(bbox: Annotated[_ffi.CData, "const STBox *"], d: float) -> Annotated[_ffi.CData, "STBox *"]:
+def stbox_expand_space_set(
+    bbox: Annotated[_ffi.CData, "const STBox *"], d: float
+) -> Annotated[_ffi.CData, "STBox *"] | None:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     out_result = _ffi.new("STBox *")
     result = _lib.stbox_expand_space_set(bbox_converted, d, out_result)
@@ -30170,7 +30182,7 @@ def stbox_overafter(
 
 def inter_stbox_stbox(
     box1: Annotated[_ffi.CData, "const STBox *"], box2: Annotated[_ffi.CData, "const STBox *"]
-) -> Annotated[_ffi.CData, "STBox *"]:
+) -> Annotated[_ffi.CData, "STBox *"] | None:
     box1_converted = _ffi.cast("const STBox *", box1)
     box2_converted = _ffi.cast("const STBox *", box2)
     out_result = _ffi.new("STBox *")
@@ -30402,7 +30414,7 @@ def tgeometryseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
 
 def tpoint_tfloat_to_geomeas_intl(
     tpoint: Annotated[_ffi.CData, "const Temporal *"], meas: Annotated[_ffi.CData, "const Temporal *"], segmentize: bool
-) -> Annotated[list, "GSERIALIZED **"]:
+) -> Annotated[list, "GSERIALIZED **"] | None:
     tpoint_converted = _ffi.cast("const Temporal *", tpoint)
     meas_converted = _ffi.cast("const Temporal *", meas)
     out_result = _ffi.new("GSERIALIZED **")
@@ -30436,26 +30448,26 @@ def tspatial_set_stbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
 
 def tgeoinst_set_stbox(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "STBox *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
-    bbox = _ffi.new("STBox *")
-    _lib.tgeoinst_set_stbox(inst_converted, bbox)
+    out_result = _ffi.new("STBox *")
+    _lib.tgeoinst_set_stbox(inst_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tspatialseq_set_stbox(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "STBox *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
-    bbox = _ffi.new("STBox *")
-    _lib.tspatialseq_set_stbox(seq_converted, bbox)
+    out_result = _ffi.new("STBox *")
+    _lib.tspatialseq_set_stbox(seq_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tspatialseqset_set_stbox(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "STBox *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
-    bbox = _ffi.new("STBox *")
-    _lib.tspatialseqset_set_stbox(ss_converted, bbox)
+    out_result = _ffi.new("STBox *")
+    _lib.tspatialseqset_set_stbox(ss_converted, out_result)
     _check_error()
-    return bbox[0]
+    return out_result if out_result != _ffi.NULL else None
 
 
 def tgeo_restrict_elevation(
@@ -31837,7 +31849,7 @@ def jsonbset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_
     return _own(result, _lib.free)
 
 
-def jsonbset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "Jsonb **"]:
+def jsonbset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "Jsonb **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("Jsonb **")
     result = _lib.jsonbset_value_n(s_converted, n, out_result)
@@ -32499,16 +32511,18 @@ def tjsonb_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_
 
 def tjsonb_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> tuple[Annotated[bool, "bool"], Annotated[list, "Jsonb **"]]:
+) -> Annotated[list, "Jsonb **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    value = _ffi.new("Jsonb **")
-    result = _lib.tjsonb_value_at_timestamptz(temp_converted, t_converted, strict, value)
+    out_result = _ffi.new("Jsonb **")
+    result = _lib.tjsonb_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, value[0]
+    if result:
+        return out_result if out_result != _ffi.NULL else None
+    return None
 
 
-def tjsonb_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "Jsonb **"]:
+def tjsonb_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "Jsonb **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("Jsonb **")
     result = _lib.tjsonb_value_n(temp_converted, n, out_result)
@@ -33978,7 +33992,7 @@ def npointset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[
     return _own(result, _lib.free)
 
 
-def npointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "Npoint **"]:
+def npointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "Npoint **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("Npoint **")
     result = _lib.npointset_value_n(s_converted, n, out_result)
@@ -34257,16 +34271,18 @@ def tnpoint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[
 
 def tnpoint_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> tuple[Annotated[bool, "bool"], Annotated[list, "Npoint **"]]:
+) -> Annotated[list, "Npoint **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    value = _ffi.new("Npoint **")
-    result = _lib.tnpoint_value_at_timestamptz(temp_converted, t_converted, strict, value)
+    out_result = _ffi.new("Npoint **")
+    result = _lib.tnpoint_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, value[0]
+    if result:
+        return out_result if out_result != _ffi.NULL else None
+    return None
 
 
-def tnpoint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "Npoint **"]:
+def tnpoint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "Npoint **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("Npoint **")
     result = _lib.tnpoint_value_n(temp_converted, n, out_result)
@@ -35010,45 +35026,47 @@ def pcpoint_mem_size(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Ann
     return result if result != _ffi.NULL else None
 
 
-def pcpoint_get_x(
-    pt: Annotated[_ffi.CData, "const struct Pcpoint *"],
-) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "double"]]:
+def pcpoint_get_x(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[float, "double"] | None:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
-    output = _ffi.new("double *")
-    result = _lib.pcpoint_get_x(pt_converted, output)
+    out_result = _ffi.new("double *")
+    result = _lib.pcpoint_get_x(pt_converted, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, output[0]
+    if result:
+        return out_result[0]
+    return None
 
 
-def pcpoint_get_y(
-    pt: Annotated[_ffi.CData, "const struct Pcpoint *"],
-) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "double"]]:
+def pcpoint_get_y(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[float, "double"] | None:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
-    output = _ffi.new("double *")
-    result = _lib.pcpoint_get_y(pt_converted, output)
+    out_result = _ffi.new("double *")
+    result = _lib.pcpoint_get_y(pt_converted, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, output[0]
+    if result:
+        return out_result[0]
+    return None
 
 
-def pcpoint_get_z(
-    pt: Annotated[_ffi.CData, "const struct Pcpoint *"],
-) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "double"]]:
+def pcpoint_get_z(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[float, "double"] | None:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
-    output = _ffi.new("double *")
-    result = _lib.pcpoint_get_z(pt_converted, output)
+    out_result = _ffi.new("double *")
+    result = _lib.pcpoint_get_z(pt_converted, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, output[0]
+    if result:
+        return out_result[0]
+    return None
 
 
 def pcpoint_get_dim(
     pt: Annotated[_ffi.CData, "const struct Pcpoint *"], name: str
-) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "double"]]:
+) -> Annotated[float, "double"] | None:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     name_converted = name.encode("utf-8")
-    output = _ffi.new("double *")
-    result = _lib.pcpoint_get_dim(pt_converted, name_converted, output)
+    out_result = _ffi.new("double *")
+    result = _lib.pcpoint_get_dim(pt_converted, name_converted, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, output[0]
+    if result:
+        return out_result[0]
+    return None
 
 
 def pcpoint_to_tpcbox(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[_ffi.CData, "TPCBox *"]:
@@ -35504,7 +35522,7 @@ def pcpointset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_
     return _own(result, _lib.free)
 
 
-def pcpointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpoint **"]:
+def pcpointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpoint **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("struct Pcpoint **")
     result = _lib.pcpointset_value_n(s_converted, n, out_result)
@@ -35650,7 +35668,7 @@ def pcpatchset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_
     return _own(result, _lib.free)
 
 
-def pcpatchset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpatch **"]:
+def pcpatchset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpatch **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("struct Pcpatch **")
     result = _lib.pcpatchset_value_n(s_converted, n, out_result)
@@ -36136,7 +36154,7 @@ def union_tpcbox_tpcbox(
 
 def inter_tpcbox_tpcbox(
     box1: Annotated[_ffi.CData, "const TPCBox *"], box2: Annotated[_ffi.CData, "const TPCBox *"]
-) -> Annotated[_ffi.CData, "TPCBox *"]:
+) -> Annotated[_ffi.CData, "TPCBox *"] | None:
     box1_converted = _ffi.cast("const TPCBox *", box1)
     box2_converted = _ffi.cast("const TPCBox *", box2)
     out_result = _ffi.new("TPCBox *")
@@ -36647,7 +36665,9 @@ def tpcpoint_get_dim(temp: Annotated[_ffi.CData, "const Temporal *"], name: str)
     return _own(result, _lib.free)
 
 
-def tpcpoint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "struct Pcpoint **"]:
+def tpcpoint_value_n(
+    temp: Annotated[_ffi.CData, "const Temporal *"], n: int
+) -> Annotated[list, "struct Pcpoint **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("struct Pcpoint **")
     result = _lib.tpcpoint_value_n(temp_converted, n, out_result)
@@ -36680,13 +36700,15 @@ def tpcpoint_unnest(
 
 def tpcpoint_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> tuple[Annotated[bool, "bool"], Annotated[list, "struct Pcpoint **"]]:
+) -> Annotated[list, "struct Pcpoint **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    value = _ffi.new("struct Pcpoint **")
-    result = _lib.tpcpoint_value_at_timestamptz(temp_converted, t_converted, strict, value)
+    out_result = _ffi.new("struct Pcpoint **")
+    result = _lib.tpcpoint_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, value[0]
+    if result:
+        return out_result if out_result != _ffi.NULL else None
+    return None
 
 
 def tpcpoint_at_value(
@@ -36807,7 +36829,9 @@ def tpcpatch_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated
     return _own(result, _lib.free)
 
 
-def tpcpatch_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "struct Pcpatch **"]:
+def tpcpatch_value_n(
+    temp: Annotated[_ffi.CData, "const Temporal *"], n: int
+) -> Annotated[list, "struct Pcpatch **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("struct Pcpatch **")
     result = _lib.tpcpatch_value_n(temp_converted, n, out_result)
@@ -36840,13 +36864,15 @@ def tpcpatch_unnest(
 
 def tpcpatch_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> tuple[Annotated[bool, "bool"], Annotated[list, "struct Pcpatch **"]]:
+) -> Annotated[list, "struct Pcpatch **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    value = _ffi.new("struct Pcpatch **")
-    result = _lib.tpcpatch_value_at_timestamptz(temp_converted, t_converted, strict, value)
+    out_result = _ffi.new("struct Pcpatch **")
+    result = _lib.tpcpatch_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, value[0]
+    if result:
+        return out_result if out_result != _ffi.NULL else None
+    return None
 
 
 def tpcpatch_at_value(
@@ -38775,7 +38801,7 @@ def poseset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_f
     return _own(result, _lib.free)
 
 
-def poseset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pose **"]:
+def poseset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pose **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("struct Pose **")
     result = _lib.poseset_value_n(s_converted, n, out_result)
@@ -39065,7 +39091,7 @@ def tpose_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_f
 
 def tpose_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> Annotated[list, "struct Pose **"]:
+) -> Annotated[list, "struct Pose **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
     out_result = _ffi.new("struct Pose **")
@@ -39076,7 +39102,7 @@ def tpose_value_at_timestamptz(
     return None
 
 
-def tpose_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "struct Pose **"]:
+def tpose_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "struct Pose **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("struct Pose **")
     result = _lib.tpose_value_n(temp_converted, n, out_result)
@@ -40012,7 +40038,9 @@ def posechainset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotat
     return _own(result, _lib.free)
 
 
-def posechainset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct PoseChain **"]:
+def posechainset_value_n(
+    s: Annotated[_ffi.CData, "const Set *"], n: int
+) -> Annotated[list, "struct PoseChain **"] | None:
     s_converted = _ffi.cast("const Set *", s)
     out_result = _ffi.new("struct PoseChain **")
     result = _lib.posechainset_value_n(s_converted, n, out_result)
@@ -40256,7 +40284,7 @@ def tposechain_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotat
 
 def tposechain_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> Annotated[list, "struct PoseChain **"]:
+) -> Annotated[list, "struct PoseChain **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
     out_result = _ffi.new("struct PoseChain **")
@@ -40269,7 +40297,7 @@ def tposechain_value_at_timestamptz(
 
 def tposechain_value_n(
     temp: Annotated[_ffi.CData, "const Temporal *"], n: int
-) -> Annotated[list, "struct PoseChain **"]:
+) -> Annotated[list, "struct PoseChain **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("struct PoseChain **")
     result = _lib.tposechain_value_n(temp_converted, n, out_result)
@@ -43696,7 +43724,9 @@ def trgeometry_unnest(
     return result if result != _ffi.NULL else None, values[0], count[0]
 
 
-def trgeometry_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[list, "GSERIALIZED **"]:
+def trgeometry_value_n(
+    temp: Annotated[_ffi.CData, "const Temporal *"], n: int
+) -> Annotated[list, "GSERIALIZED **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     out_result = _ffi.new("GSERIALIZED **")
     result = _lib.trgeometry_value_n(temp_converted, n, out_result)
@@ -43708,7 +43738,7 @@ def trgeometry_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) 
 
 def trgeometry_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> Annotated[list, "GSERIALIZED **"]:
+) -> Annotated[list, "GSERIALIZED **"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
     out_result = _ffi.new("GSERIALIZED **")
@@ -48808,12 +48838,14 @@ def time_to_interval(time: int) -> Annotated[_ffi.CData, "Interval *"]:
     return _own(result, _lib.free)
 
 
-def time_to_parts(time: int) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "int64_t"]]:
+def time_to_parts(time: int) -> Annotated[int, "int64_t"] | None:
     time_converted = _ffi.cast("TimeADT", time)
-    us = _ffi.new("int64_t *")
-    result = _lib.time_to_parts(time_converted, us)
+    out_result = _ffi.new("int64_t *")
+    result = _lib.time_to_parts(time_converted, out_result)
     _check_error()
-    return result if result != _ffi.NULL else None, us[0]
+    if result:
+        return out_result[0]
+    return None
 
 
 def time_to_timetz(time: int) -> Annotated[_ffi.CData, "TimeTzADT *"]:
