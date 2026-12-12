@@ -76,33 +76,24 @@ function_notes = {}
 function_modifiers = {
     "meos_initialize": meos_initialize_modifier,
     "meos_finalize": remove_error_check_modifier,
-    "mi_span_span": mi_span_span_modifier,
 }
 
 # Function-parameter facts the codegen needs sit in the IDL itself, under
 # each function's ``shape`` key (populated from MEOS-API's meta/meos-meta.json
 # at IDL-generation time).  The catalog has three flavours we consume:
 #
-#   shape.outputArrays  -> (function, param) is an extra Python return.  The
-#                          5 trailing _value_at_timestamptz functions stay
-#                          local because their ergonomic (out-param becomes
-#                          the primary return when the bool succeeds) is
-#                          PyMEOS-CFFI-specific.
+#   shape.outputArrays  -> (function, param) is an extra Python return.
+#   shape.outParams     -> the one parameter a void or bool function writes is
+#                          its answer: returned, and for a bool returned when
+#                          the bool is true and None otherwise (shape.noAnswer
+#                          "false").
 #   shape.nullable      -> (function, param) accepts None.
 #   shape.namedOutputs  -> (function, param) is an out-param without the
 #                          canonical result/value name.
-#
-# The hardcoded sets below were emptied by 2026-05-14 once
-# meta/meos-meta.json carried every entry; result_parameters is kept because
-# the override is PyMEOS-CFFI-specific.
 
-result_parameters = {
-    ("tbool_value_at_timestamptz", "value"),
-    ("ttext_value_at_timestamptz", "value"),
-    ("tint_value_at_timestamptz", "value"),
-    ("tfloat_value_at_timestamptz", "value"),
-    ("tgeo_value_at_timestamptz", "value"),
-}
+# The parameter a void or bool function writes its answer through (its one
+# shape.outParams parameter), populated by ``_load_shape_pairs``
+result_parameters: set[tuple[str, str]] = set()
 
 # Populated from IDL shape entries at parse time; see ``_load_shape_pairs``.
 output_parameters: set[tuple[str, str]] = set()
@@ -130,6 +121,8 @@ def _load_shape_pairs(idl: dict) -> None:
         # caller (an output geometry array, an output box, a value_n result).
         for param in sh.get("outParams", []):
             output_parameters.add((name, param))
+        if len(sh.get("outParams", [])) == 1 and entry["returnType"]["c"] in ("void", "bool"):
+            result_parameters.add((name, sh["outParams"][0]))
         for nm in sh.get("nullable", []):
             nullable_parameters.add((name, nm))
 
@@ -141,8 +134,6 @@ def is_nullable_parameter(function: str, parameter: str) -> bool:
 
 # Checks if parameter in function is actually a result parameter
 def is_result_parameter(function: str, parameter: Parameter) -> bool:
-    if parameter.name == "result":
-        return True
     return (function, parameter.name) in result_parameters
 
 
@@ -543,6 +534,11 @@ def build_function_string(
         # A function's only parameter is an output when the catalog lists it in
         # shape.outParams, as the size of meos_version(size_t *size_out) is
         out_params = [p for p in parameters if (function_name, p.name) in output_parameters]
+    # An output named as the local the C function's return is held in (``result``) is
+    # held under its own name, so the return does not overwrite it
+    for p in out_params:
+        if p.name == "result":
+            p.name = "result_out"
 
     # Create wrapper function parameter list
     params = ", ".join(f"{p.name}: {p.ptype}" for p in parameters if p not in out_params and not p.derived)
@@ -613,7 +609,9 @@ def build_function_string(
         # Set the return type as the Python type, removing the pointer modifier if
         # necessary, unless the value is read as an answer of its type
         if read is None:
-            function_return_type = result_param.get_ptype_without_pointers()
+            function_return_type = result_param.get_ptype_without_pointers() + (
+                " | None" if return_type.return_type == "bool" else ""
+            )
     # Otherwise, return the result normally (if needed)
     elif return_type.return_type != "None":
         # The arguments the result reads until it is released are kept alive with it
