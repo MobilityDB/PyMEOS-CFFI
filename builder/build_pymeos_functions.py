@@ -107,6 +107,8 @@ result_parameters = {
 # Populated from IDL shape entries at parse time; see ``_load_shape_pairs``.
 output_parameters: set[tuple[str, str]] = set()
 nullable_parameters: set[tuple[str, str]] = set()
+# The test telling a scalar result that answers nothing, from shape.noAnswerTest: (op, value)
+no_answer_tests: dict[str, tuple[str, int]] = {}
 
 
 def _load_shape_pairs(idl: dict) -> None:
@@ -132,6 +134,9 @@ def _load_shape_pairs(idl: dict) -> None:
             output_parameters.add((name, param))
         for nm in sh.get("nullable", []):
             nullable_parameters.add((name, nm))
+        test = sh.get("noAnswerTest")
+        if test is not None:
+            no_answer_tests[name] = (test["op"], test["value"])
 
 
 # Checks if parameter in function is nullable
@@ -624,8 +629,16 @@ def build_function_string(
             )
         elif release is not None and return_type.conversion is None:
             result_manipulation = (result_manipulation or "") + f"    return _own(result, _lib.{release})"
-        else:
+        elif return_type.ctype.rstrip().endswith("*"):
             result_manipulation = (result_manipulation or "") + "    return result if result != _ffi.NULL else None"
+        else:
+            # A scalar answers nothing when the catalog's test holds on it (shape.noAnswerTest), and
+            # is a value otherwise: a pointer's NULL is never a scalar's answer
+            test = no_answer_tests.get(function_name)
+            guard = f"    if result {test[0]} {test[1]}:\n        return None\n" if test else ""
+            result_manipulation = guard + (result_manipulation or "") + "    return result"
+            if test:
+                function_return_type += " | None"
 
     # For each output param, create the CFFI object to hold it
     for out_param in out_params:
