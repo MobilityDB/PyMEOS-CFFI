@@ -3,7 +3,7 @@ name: PR build validation
 on:
   pull_request:
     branches: [master, "stable-[0-9]+.[0-9]+"]
-  # A push run validates the merged branch and saves the Homebrew cache under its ref,
+  # A push run validates the merged branch and saves its caches under its ref,
   # the one a pull request into it restores; a cache a pull request saves is its own.
   push:
     branches: [master, "stable-[0-9]+.[0-9]+"]
@@ -151,10 +151,14 @@ jobs:
 
   # macOS reuses the OS-independent catalog derived on Linux (provision-meos is
   # Linux-only) and builds the all-families libmeos from the same MobilityDB commit,
-  # the one the resolve job states. It runs beside the Linux job: the Homebrew tools
-  # and the libmeos build need no catalog, so the job fetches it once its library is
+  # the one the resolve job states. It runs beside the Linux job: the libraries and
+  # the libmeos build need no catalog, so the job fetches it once its library is
   # installed and the Linux job has uploaded it. The header is then projected from
   # that catalog and the wheel validated — no MEOS header is parsed here either.
+  # The libraries come from conda-forge, which ships both runners' architectures
+  # where Homebrew ships no Intel binaries of proj, sqlite, netcdf or hdf5, and GDAL
+  # is the one provision-meos builds on Linux, by MEOS-API's build-gdal.sh, without
+  # GEOS. Everything is installed into the environment's prefix, MEOS_PREFIX.
   macos:
     name: Build PyMEOS CFFI on ${{ matrix.os }} (all families)
     runs-on: ${{ matrix.os }}
@@ -163,10 +167,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-15-intel, macos-15]
-        include:
-          - ld_prefix: "/usr/local"
-          - os: macos-15
-            ld_prefix: "/opt/homebrew"
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      # The MEOS-API commit whose build-gdal.sh builds GDAL here.
+      MEOS_API_SHA: f1ea876eeead2326fe0ba68533868300ec633793
 
     steps:
       - name: Name git's default branch
@@ -175,11 +181,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install MEOS build deps (macOS)
-        run: brew install cmake libpq proj json-c gdal
+      # No libpq: MEOS needs none, and its ECPG headers (pgtypes.h) would shadow MEOS's own.
+      - name: Install MEOS build deps from conda-forge
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-name: meos
+          create-args: >-
+            cmake
+            pkg-config
+            proj
+            json-c
+            sqlite
+            zlib
+            libnetcdf
+          init-shell: bash
+
+      - name: Build GDAL without GEOS
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/build-gdal.sh" \
+            "https://raw.githubusercontent.com/MobilityDB/MEOS-API/$MEOS_API_SHA/.github/actions/provision-meos/build-gdal.sh"
+          CMAKE_PREFIX_PATH="$CONDA_PREFIX" bash "$RUNNER_TEMP/build-gdal.sh" "$CONDA_PREFIX"
+          if otool -L "$CONDA_PREFIX"/lib/libgdal.*.dylib | grep -i geos; then
+            echo "::error::libgdal links GEOS"
+            exit 1
+          fi
 
       - name: Build and install the all-families MEOS
-        shell: bash
         env:
           MOBILITYDB_SHA: ${{ needs.resolve.outputs.mobilitydb_sha }}
         run: |
@@ -187,28 +214,25 @@ jobs:
           git -C MobilityDB fetch -q --depth 1 https://github.com/MobilityDB/MobilityDB \
             "$MOBILITYDB_SHA"
           git -C MobilityDB checkout -q FETCH_HEAD
-          # The Homebrew libraries it links are built for the runner's macOS.
-          MACOSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion | cut -d. -f1).0"
-          export MACOSX_DEPLOYMENT_TARGET
           # MobilityDB supports one H3 release, H3_REQUIRED_VERSION of its
           # CMakeLists.txt, and its configure refuses any other, so the release is
           # the one this commit names, built by its own install-h3.sh into the
           # prefix MEOS is installed into, as provision-meos builds it on Linux.
-          prefix=${{ matrix.ld_prefix }}
-          sudo --preserve-env=MACOSX_DEPLOYMENT_TARGET \
-            bash MobilityDB/.github/scripts/install-h3.sh "$prefix"
+          prefix="$CONDA_PREFIX"
+          bash MobilityDB/.github/scripts/install-h3.sh "$prefix"
           mkdir MobilityDB/build
           cd MobilityDB/build
           cmake .. -DMEOS=ON -DALL=ON -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$prefix" \
             -DH3_LIBRARY="$prefix/lib/libh3.dylib" -DH3_INCLUDE_DIR="$prefix/include/h3" \
             -DCMAKE_INSTALL_PREFIX="$prefix"
           make -j"$(sysctl -n hw.ncpu)"
-          sudo make install
+          make install
+          echo "MEOS_PREFIX=$prefix" >> "$GITHUB_ENV"
 
       # The Linux job uploads the catalog right after deriving it. A Linux job that ends
       # without it fails this job at once rather than at the time limit.
       - name: Wait for the derived catalog
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -233,7 +257,6 @@ jobs:
           path: builder
 
       - name: Check the catalog and the library come from one MobilityDB commit
-        shell: bash
         run: |
           catalog=$(python3 -c "import json; print(json.load(open('builder/meos-idl.json'))['sourceCommit'])")
           library=$(git -C MobilityDB rev-parse HEAD)
@@ -263,17 +286,15 @@ jobs:
           ls -l dist
 
       - name: Install from sdist
-        shell: bash
         env:
           CFLAGS: "-O0"
         run: |
-          export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
+          export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$MEOS_PREFIX/lib
           pip install dist/pymeos_cffi-*.tar.gz
 
       - name: Smoke-test CFFI binding
-        shell: bash
         env:
           PYMEOS_SMOKE_OS: ${{ matrix.os }}
         run: |
-          export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
+          export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$MEOS_PREFIX/lib
           python builder/smoke_test.py
