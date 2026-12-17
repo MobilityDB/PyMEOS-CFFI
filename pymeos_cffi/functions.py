@@ -9381,9 +9381,8 @@ def tint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Ann
 
 def tbigint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[int, "int64_t"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    n_converted = _ffi.cast("int64_t", n)
     out_result = _ffi.new("int64_t *")
-    result = _lib.tbigint_value_n(temp_converted, n_converted, out_result)
+    result = _lib.tbigint_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
         return out_result[0]
