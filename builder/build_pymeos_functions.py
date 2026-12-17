@@ -1,3 +1,24 @@
+# This MobilityDB code is provided under The PostgreSQL License.
+# Copyright (c) 2020-2026, Université libre de Bruxelles and MobilityDB
+# contributors
+#
+# Permission to use, copy, modify, and distribute this software and its
+# documentation for any purpose, without fee, and without a written
+# agreement is hereby granted, provided that the above copyright notice and
+# this paragraph and the following two paragraphs appear in all copies.
+#
+# IN NO EVENT SHALL UNIVERSITE LIBRE DE BRUXELLES BE LIABLE TO ANY PARTY FOR
+# DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING
+# LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION,
+# EVEN IF UNIVERSITE LIBRE DE BRUXELLES HAS BEEN ADVISED OF THE POSSIBILITY
+# OF SUCH DAMAGE.
+#
+# UNIVERSITE LIBRE DE BRUXELLES SPECIFICALLY DISCLAIMS ANY WARRANTIES,
+# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+# AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS ON
+# AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
+# PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+
 import json
 import os.path
 import re
@@ -7,6 +28,13 @@ import sys
 
 from build_pymeos_functions_modifiers import *
 from objects import CatalogTypes, Conversion, base_name, conversion_map
+
+# The licence banner every source file of the repository opens with: the root LICENSE as
+# Python comments, as PyMEOS's tools/oo_codegen/classgen.py keeps it (LICENSE_BANNER).
+# The three modules #build_pymeos_functions writes open with it, one empty line after,
+# and the templates they start from leave it to this writer.
+with open(os.path.join(os.path.dirname(__file__), "..", "LICENSE"), encoding="utf-8") as _license:
+    LICENSE_BANNER = "".join(f"# {line}\n" if line else "#\n" for line in _license.read().splitlines())
 
 # The wrappers project exactly the functions the CFFI cdef declares: build_header.py
 # emits builder/meos.h from the same catalog, every non-vendored function but the
@@ -227,7 +255,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
 
     declared = cdef_functions(header_path)
     with open(functions_path, "w+") as file:
-        file.write(base)
+        file.write(LICENSE_BANNER + "\n" + base)
         for entry in idl["functions"]:
             function = entry["name"]
             if function not in declared or function in skipped_functions:
@@ -265,11 +293,11 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
             functions.append(function_name)
     init_text = init_text.replace("    FUNCTIONS_REPLACE,", function_text)
     with open(init_path, "w+") as init:
-        init.write(init_text)
+        init.write(LICENSE_BANNER + "\n" + init_text)
 
     meostype_path = os.path.join(file_path, "../pymeos_cffi/meostype.py")
     with open(meostype_path, "w+") as file:
-        file.write(meos_type_module(idl))
+        file.write(LICENSE_BANNER + "\n" + meos_type_module(idl))
 
     format_generated([functions_path, init_path, meostype_path])
     check_modifiers(functions)
