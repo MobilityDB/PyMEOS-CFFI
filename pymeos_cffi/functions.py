@@ -1439,7 +1439,9 @@ def intset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
 
 
 def intspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> Annotated[_ffi.CData, "Span *"]:
-    result = _lib.intspan_make(lower, upper, lower_inc, upper_inc)
+    lower_converted = _ffi.cast("int32_t", lower)
+    upper_converted = _ffi.cast("int32_t", upper)
+    result = _lib.intspan_make(lower_converted, upper_converted, lower_inc, upper_inc)
     _check_error()
     return _own(result, _lib.free)
 
@@ -1626,19 +1628,22 @@ def floatspanset_to_intspanset(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> 
 
 
 def int_to_set(i: int) -> Annotated[_ffi.CData, "Set *"]:
-    result = _lib.int_to_set(i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.int_to_set(i_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def int_to_span(i: int) -> Annotated[_ffi.CData, "Span *"]:
-    result = _lib.int_to_span(i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.int_to_span(i_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def int_to_spanset(i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
-    result = _lib.int_to_spanset(i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.int_to_spanset(i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -2098,23 +2103,23 @@ def floatspanset_width(ss: Annotated[_ffi.CData, "const SpanSet *"], boundspan: 
     return result
 
 
-def intset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "int"]:
+def intset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intset_end_value(s_converted)
     _check_error()
     return result
 
 
-def intset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "int"]:
+def intset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intset_start_value(s_converted)
     _check_error()
     return result
 
 
-def intset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[int, "int"] | None:
+def intset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[int, "int32_t"] | None:
     s_converted = _ffi.cast("const Set *", s)
-    out_result = _ffi.new("int *")
+    out_result = _ffi.new("int32_t *")
     result = _lib.intset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
@@ -2124,7 +2129,7 @@ def intset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated
 
 def intset_values(
     s: Annotated[_ffi.CData, "const Set *"],
-) -> tuple[Annotated[_ffi.CData, "int *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "int32_t *"], Annotated[_ffi.CData, "int"]]:
     s_converted = _ffi.cast("const Set *", s)
     count = _ffi.new("int *")
     result = _lib.intset_values(s_converted, count)
@@ -2132,42 +2137,42 @@ def intset_values(
     return result if result != _ffi.NULL else None, count[0]
 
 
-def intspan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int"]:
+def intspan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intspan_lower(s_converted)
     _check_error()
     return result
 
 
-def intspan_upper(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int"]:
+def intspan_upper(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intspan_upper(s_converted)
     _check_error()
     return result
 
 
-def intspan_width(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int"]:
+def intspan_width(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intspan_width(s_converted)
     _check_error()
     return result
 
 
-def intspanset_lower(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "int"]:
+def intspanset_lower(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "int32_t"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intspanset_lower(ss_converted)
     _check_error()
     return result
 
 
-def intspanset_upper(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "int"]:
+def intspanset_upper(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "int32_t"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intspanset_upper(ss_converted)
     _check_error()
     return result
 
 
-def intspanset_width(ss: Annotated[_ffi.CData, "const SpanSet *"], boundspan: bool) -> Annotated[int, "int"]:
+def intspanset_width(ss: Annotated[_ffi.CData, "const SpanSet *"], boundspan: bool) -> Annotated[int, "int32_t"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intspanset_width(ss_converted, boundspan)
     _check_error()
@@ -2792,7 +2797,8 @@ def floatspanset_shift(
 
 def intset_scale(s: Annotated[_ffi.CData, "const Set *"], width: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.intset_scale(s_converted, width)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.intset_scale(s_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -2801,21 +2807,25 @@ def intset_shift_scale(
     s: Annotated[_ffi.CData, "const Set *"], shift: int, width: int
 ) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.intset_shift_scale(s_converted, shift, width)
+    shift_converted = _ffi.cast("int32_t", shift)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.intset_shift_scale(s_converted, shift_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def intset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.intset_shift(s_converted, shift)
+    shift_converted = _ffi.cast("int32_t", shift)
+    result = _lib.intset_shift(s_converted, shift_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def intspan_scale(s: Annotated[_ffi.CData, "const Span *"], width: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.intspan_scale(s_converted, width)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.intspan_scale(s_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -2824,21 +2834,25 @@ def intspan_shift_scale(
     s: Annotated[_ffi.CData, "const Span *"], shift: int, width: int
 ) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.intspan_shift_scale(s_converted, shift, width)
+    shift_converted = _ffi.cast("int32_t", shift)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.intspan_shift_scale(s_converted, shift_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def intspan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.intspan_shift(s_converted, shift)
+    shift_converted = _ffi.cast("int32_t", shift)
+    result = _lib.intspan_shift(s_converted, shift_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def intspanset_scale(ss: Annotated[_ffi.CData, "const SpanSet *"], width: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.intspanset_scale(ss_converted, width)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.intspanset_scale(ss_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -2847,14 +2861,17 @@ def intspanset_shift_scale(
     ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int, width: int
 ) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.intspanset_shift_scale(ss_converted, shift, width)
+    shift_converted = _ffi.cast("int32_t", shift)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.intspanset_shift_scale(ss_converted, shift_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def intspanset_shift(ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.intspanset_shift(ss_converted, shift)
+    shift_converted = _ffi.cast("int32_t", shift)
+    result = _lib.intspanset_shift(ss_converted, shift_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -3437,7 +3454,8 @@ def adjacent_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> A
 
 def adjacent_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.adjacent_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.adjacent_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -3517,15 +3535,17 @@ def adjacent_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *"
 
 
 def adjacent_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.adjacent_int_span(i, s_converted)
+    result = _lib.adjacent_int_span(i_converted, s_converted)
     _check_error()
     return result
 
 
 def adjacent_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.adjacent_int_spanset(i, ss_converted)
+    result = _lib.adjacent_int_spanset(i_converted, ss_converted)
     _check_error()
     return result
 
@@ -3571,7 +3591,8 @@ def adjacent_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: floa
 
 def adjacent_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[bool, "bool"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.adjacent_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.adjacent_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -3674,22 +3695,25 @@ def contained_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *
 
 
 def contained_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.contained_int_set(i, s_converted)
+    result = _lib.contained_int_set(i_converted, s_converted)
     _check_error()
     return result
 
 
 def contained_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.contained_int_span(i, s_converted)
+    result = _lib.contained_int_span(i_converted, s_converted)
     _check_error()
     return result
 
 
 def contained_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.contained_int_spanset(i, ss_converted)
+    result = _lib.contained_int_spanset(i_converted, ss_converted)
     _check_error()
     return result
 
@@ -3801,7 +3825,8 @@ def contains_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Ann
 
 def contains_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.contains_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.contains_set_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -3857,7 +3882,8 @@ def contains_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> A
 
 def contains_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.contains_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.contains_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -3915,7 +3941,8 @@ def contains_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: floa
 
 def contains_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[bool, "bool"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.contains_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.contains_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -4246,22 +4273,25 @@ def left_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *"]) -
 
 
 def left_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.left_int_set(i, s_converted)
+    result = _lib.left_int_set(i_converted, s_converted)
     _check_error()
     return result
 
 
 def left_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.left_int_span(i, s_converted)
+    result = _lib.left_int_span(i_converted, s_converted)
     _check_error()
     return result
 
 
 def left_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.left_int_spanset(i, ss_converted)
+    result = _lib.left_int_spanset(i_converted, ss_converted)
     _check_error()
     return result
 
@@ -4283,7 +4313,8 @@ def left_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annotat
 
 def left_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.left_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.left_set_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -4323,7 +4354,8 @@ def left_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Annot
 
 def left_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.left_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.left_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -4365,7 +4397,8 @@ def left_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) -
 
 def left_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[bool, "bool"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.left_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.left_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -4636,22 +4669,25 @@ def overleft_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *"
 
 
 def overleft_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.overleft_int_set(i, s_converted)
+    result = _lib.overleft_int_set(i_converted, s_converted)
     _check_error()
     return result
 
 
 def overleft_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.overleft_int_span(i, s_converted)
+    result = _lib.overleft_int_span(i_converted, s_converted)
     _check_error()
     return result
 
 
 def overleft_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.overleft_int_spanset(i, ss_converted)
+    result = _lib.overleft_int_spanset(i_converted, ss_converted)
     _check_error()
     return result
 
@@ -4673,7 +4709,8 @@ def overleft_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Ann
 
 def overleft_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.overleft_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.overleft_set_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -4713,7 +4750,8 @@ def overleft_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> A
 
 def overleft_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.overleft_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.overleft_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -4755,7 +4793,8 @@ def overleft_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: floa
 
 def overleft_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[bool, "bool"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.overleft_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.overleft_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -4834,22 +4873,25 @@ def overright_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *
 
 
 def overright_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.overright_int_set(i, s_converted)
+    result = _lib.overright_int_set(i_converted, s_converted)
     _check_error()
     return result
 
 
 def overright_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.overright_int_span(i, s_converted)
+    result = _lib.overright_int_span(i_converted, s_converted)
     _check_error()
     return result
 
 
 def overright_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.overright_int_spanset(i, ss_converted)
+    result = _lib.overright_int_spanset(i_converted, ss_converted)
     _check_error()
     return result
 
@@ -4871,7 +4913,8 @@ def overright_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> An
 
 def overright_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.overright_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.overright_set_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -4911,7 +4954,8 @@ def overright_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> 
 
 def overright_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.overright_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.overright_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -4953,7 +4997,8 @@ def overright_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: flo
 
 def overright_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[bool, "bool"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.overright_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.overright_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -5032,22 +5077,25 @@ def right_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *"]) 
 
 
 def right_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.right_int_set(i, s_converted)
+    result = _lib.right_int_set(i_converted, s_converted)
     _check_error()
     return result
 
 
 def right_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.right_int_span(i, s_converted)
+    result = _lib.right_int_span(i_converted, s_converted)
     _check_error()
     return result
 
 
 def right_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.right_int_spanset(i, ss_converted)
+    result = _lib.right_int_spanset(i_converted, ss_converted)
     _check_error()
     return result
 
@@ -5069,7 +5117,8 @@ def right_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annota
 
 def right_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.right_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.right_set_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -5109,7 +5158,8 @@ def right_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Anno
 
 def right_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.right_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.right_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -5151,7 +5201,8 @@ def right_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) 
 
 def right_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[bool, "bool"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.right_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.right_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -5260,15 +5311,17 @@ def intersection_float_spanset(
 
 
 def intersection_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.intersection_int_set(i, s_converted)
+    result = _lib.intersection_int_set(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def intersection_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.intersection_int_span(i, s_converted)
+    result = _lib.intersection_int_span(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5276,8 +5329,9 @@ def intersection_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> A
 def intersection_int_spanset(
     i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]
 ) -> Annotated[_ffi.CData, "SpanSet *"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.intersection_int_spanset(i, ss_converted)
+    result = _lib.intersection_int_spanset(i_converted, ss_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5307,7 +5361,8 @@ def intersection_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) ->
 
 def intersection_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.intersection_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.intersection_set_int(s_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5383,7 +5438,8 @@ def intersection_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) 
 
 def intersection_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.intersection_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.intersection_span_int(s_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5459,7 +5515,8 @@ def intersection_spanset_int(
     ss: Annotated[_ffi.CData, "const SpanSet *"], i: int
 ) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.intersection_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.intersection_spanset_int(ss_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5608,22 +5665,25 @@ def minus_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *"]) 
 
 
 def minus_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.minus_int_set(i, s_converted)
+    result = _lib.minus_int_set(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def minus_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.minus_int_span(i, s_converted)
+    result = _lib.minus_int_span(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def minus_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.minus_int_spanset(i, ss_converted)
+    result = _lib.minus_int_spanset(i_converted, ss_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5653,7 +5713,8 @@ def minus_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annota
 
 def minus_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.minus_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.minus_set_int(s_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5729,7 +5790,8 @@ def minus_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Anno
 
 def minus_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.minus_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.minus_span_int(s_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5797,7 +5859,8 @@ def minus_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) 
 
 def minus_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.minus_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.minus_spanset_int(ss_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5946,22 +6009,25 @@ def union_float_spanset(d: float, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Ann
 
 
 def union_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.union_int_set(i, s_converted)
+    result = _lib.union_int_set(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def union_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.union_int_span(i, s_converted)
+    result = _lib.union_int_span(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def union_int_spanset(i: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
+    i_converted = _ffi.cast("int32_t", i)
     ss_converted = _ffi.cast("SpanSet *", ss)
-    result = _lib.union_int_spanset(i, ss_converted)
+    result = _lib.union_int_spanset(i_converted, ss_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -5991,7 +6057,8 @@ def union_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annota
 
 def union_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.union_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.union_set_int(s_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -6067,7 +6134,8 @@ def union_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Anno
 
 def union_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.union_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.union_span_int(s_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -6135,7 +6203,8 @@ def union_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) 
 
 def union_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.union_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.union_spanset_int(ss_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -6394,7 +6463,7 @@ def distance_floatspanset_floatspanset(
 
 def distance_intset_intset(
     s1: Annotated[_ffi.CData, "const Set *"], s2: Annotated[_ffi.CData, "const Set *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     s1_converted = _ffi.cast("const Set *", s1)
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.distance_intset_intset(s1_converted, s2_converted)
@@ -6404,7 +6473,7 @@ def distance_intset_intset(
 
 def distance_intset_intspan(
     set: Annotated[_ffi.CData, "const Set *"], s: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     set_converted = _ffi.cast("const Set *", set)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.distance_intset_intspan(set_converted, s_converted)
@@ -6414,7 +6483,7 @@ def distance_intset_intspan(
 
 def distance_intset_intspanset(
     set: Annotated[_ffi.CData, "const Set *"], ss: Annotated[_ffi.CData, "const SpanSet *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     set_converted = _ffi.cast("const Set *", set)
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.distance_intset_intspanset(set_converted, ss_converted)
@@ -6424,7 +6493,7 @@ def distance_intset_intspanset(
 
 def distance_intspan_intspan(
     s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     s1_converted = _ffi.cast("const Span *", s1)
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.distance_intspan_intspan(s1_converted, s2_converted)
@@ -6434,7 +6503,7 @@ def distance_intspan_intspan(
 
 def distance_intspanset_intspan(
     ss: Annotated[_ffi.CData, "const SpanSet *"], s: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.distance_intspanset_intspan(ss_converted, s_converted)
@@ -6444,7 +6513,7 @@ def distance_intspanset_intspan(
 
 def distance_intspanset_intspanset(
     ss1: Annotated[_ffi.CData, "const SpanSet *"], ss2: Annotated[_ffi.CData, "const SpanSet *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     ss1_converted = _ffi.cast("const SpanSet *", ss1)
     ss2_converted = _ffi.cast("const SpanSet *", ss2)
     result = _lib.distance_intspanset_intspanset(ss1_converted, ss2_converted)
@@ -6475,9 +6544,10 @@ def distance_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Ann
     return result
 
 
-def distance_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[int, "int"]:
+def distance_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Set *", s)
-    result = _lib.distance_set_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.distance_set_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -6513,9 +6583,10 @@ def distance_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> A
     return result
 
 
-def distance_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[int, "int"]:
+def distance_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.distance_span_int(s_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.distance_span_int(s_converted, i_converted)
     _check_error()
     return result
 
@@ -6551,9 +6622,10 @@ def distance_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: floa
     return result
 
 
-def distance_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[int, "int"]:
+def distance_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[int, "int32_t"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
-    result = _lib.distance_spanset_int(ss_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.distance_spanset_int(ss_converted, i_converted)
     _check_error()
     return result
 
@@ -6682,8 +6754,9 @@ def float_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, d: float) 
 
 def int_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, i: int) -> Annotated[_ffi.CData, "Span *"]:
     state_converted = _ffi.cast("Span *", state) if state is not None else _ffi.NULL
+    i_converted = _ffi.cast("int32_t", i)
     _disown(state)
-    result = _lib.int_extent_transfn(state_converted, i)
+    result = _lib.int_extent_transfn(state_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -6986,8 +7059,11 @@ def floatspanset_bins(
     return result if result != _ffi.NULL else None, count[0]
 
 
-def int_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[int, "int"]:
-    result = _lib.int_get_bin(value, vsize, vorigin)
+def int_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[int, "int32_t"]:
+    value_converted = _ffi.cast("int32_t", value)
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
+    result = _lib.int_get_bin(value_converted, vsize_converted, vorigin_converted)
     _check_error()
     return result
 
@@ -6996,14 +7072,19 @@ def intspan_bins(
     s: Annotated[_ffi.CData, "const Span *"], vsize: int, vorigin: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     s_converted = _ffi.cast("const Span *", s)
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
     count = _ffi.new("int *")
-    result = _lib.intspan_bins(s_converted, vsize, vorigin, border_inc, count)
+    result = _lib.intspan_bins(s_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
 
 def intspan_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[_ffi.CData, "Span *"]:
-    result = _lib.intspan_get_bin(value, vsize, vorigin)
+    value_converted = _ffi.cast("int32_t", value)
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
+    result = _lib.intspan_get_bin(value_converted, vsize_converted, vorigin_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -7012,8 +7093,10 @@ def intspanset_bins(
     ss: Annotated[_ffi.CData, "const SpanSet *"], vsize: int, vorigin: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
     count = _ffi.new("int *")
-    result = _lib.intspanset_bins(ss_converted, vsize, vorigin, border_inc, count)
+    result = _lib.intspanset_bins(ss_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -7134,8 +7217,9 @@ def float_tstzspan_to_tbox(d: float, s: Annotated[_ffi.CData, "const Span *"]) -
 
 
 def int_timestamptz_to_tbox(i: int, t: int) -> Annotated[_ffi.CData, "TBox *"]:
+    i_converted = _ffi.cast("int32_t", i)
     t_converted = _ffi.cast("TimestampTz", t)
-    result = _lib.int_timestamptz_to_tbox(i, t_converted)
+    result = _lib.int_timestamptz_to_tbox(i_converted, t_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -7149,8 +7233,9 @@ def bigint_timestamptz_to_tbox(i: int, t: int) -> Annotated[_ffi.CData, "TBox *"
 
 
 def int_tstzspan_to_tbox(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
+    i_converted = _ffi.cast("int32_t", i)
     s_converted = _ffi.cast("const Span *", s)
-    result = _lib.int_tstzspan_to_tbox(i, s_converted)
+    result = _lib.int_tstzspan_to_tbox(i_converted, s_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -7205,7 +7290,8 @@ def float_to_tbox(d: float) -> Annotated[_ffi.CData, "TBox *"]:
 
 
 def int_to_tbox(i: int) -> Annotated[_ffi.CData, "TBox *"]:
-    result = _lib.int_to_tbox(i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.int_to_tbox(i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -8623,8 +8709,9 @@ def tfloatseqset_from_base_tstzspanset(
 
 
 def tint_from_base_temp(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tint_from_base_temp(i, temp_converted)
+    result = _lib.tint_from_base_temp(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -9273,7 +9360,7 @@ def tinstant_timestamptz(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Ann
     return result
 
 
-def tint_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+def tint_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_end_value(temp_converted)
     _check_error()
@@ -9287,7 +9374,7 @@ def tbigint_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annota
     return result
 
 
-def tint_max_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+def tint_max_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_max_value(temp_converted)
     _check_error()
@@ -9301,7 +9388,7 @@ def tbigint_max_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annota
     return result
 
 
-def tint_min_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+def tint_min_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_min_value(temp_converted)
     _check_error()
@@ -9315,7 +9402,7 @@ def tbigint_min_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annota
     return result
 
 
-def tint_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+def tint_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_start_value(temp_converted)
     _check_error()
@@ -9329,7 +9416,7 @@ def tbigint_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Anno
     return result
 
 
-def tint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+def tint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_value(temp_converted)
     _check_error()
@@ -9358,10 +9445,10 @@ def tbigint_value_at_timestamptz(
 
 def tint_value_at_timestamptz(
     temp: Annotated[_ffi.CData, "const Temporal *"], t: int, strict: bool
-) -> Annotated[int, "int"] | None:
+) -> Annotated[int, "int32_t"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     t_converted = _ffi.cast("TimestampTz", t)
-    out_result = _ffi.new("int *")
+    out_result = _ffi.new("int32_t *")
     result = _lib.tint_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
@@ -9369,9 +9456,9 @@ def tint_value_at_timestamptz(
     return None
 
 
-def tint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[int, "int"] | None:
+def tint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[int, "int32_t"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    out_result = _ffi.new("int *")
+    out_result = _ffi.new("int32_t *")
     result = _lib.tint_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
@@ -9391,7 +9478,7 @@ def tbigint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> 
 
 def tint_values(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> tuple[Annotated[_ffi.CData, "int *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "int32_t *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     count = _ffi.new("int *")
     result = _lib.tint_values(temp_converted, count)
@@ -9401,9 +9488,9 @@ def tint_values(
 
 def tint_unnest(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> tuple[Annotated[_ffi.CData, "SpanSet **"], Annotated[list, "int *"], Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "SpanSet **"], Annotated[list, "int32_t *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    values = _ffi.new("int **")
+    values = _ffi.new("int32_t **")
     count = _ffi.new("int *")
     result = _lib.tint_unnest(temp_converted, values, count)
     _check_error()
@@ -9753,7 +9840,8 @@ def tint_scale_value(
     temp: Annotated[_ffi.CData, "const Temporal *"], width: int
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tint_scale_value(temp_converted, width)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.tint_scale_value(temp_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -9772,7 +9860,9 @@ def tint_shift_scale_value(
     temp: Annotated[_ffi.CData, "const Temporal *"], shift: int, width: int
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tint_shift_scale_value(temp_converted, shift, width)
+    shift_converted = _ffi.cast("int32_t", shift)
+    width_converted = _ffi.cast("int32_t", width)
+    result = _lib.tint_shift_scale_value(temp_converted, shift_converted, width_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -9792,7 +9882,8 @@ def tint_shift_value(
     temp: Annotated[_ffi.CData, "const Temporal *"], shift: int
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tint_shift_value(temp_converted, shift)
+    shift_converted = _ffi.cast("int32_t", shift)
+    result = _lib.tint_shift_value(temp_converted, shift_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -10108,14 +10199,16 @@ def tfloat_minus_value(
 
 def tint_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tint_at_value(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tint_at_value(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
 
 def tint_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tint_minus_value(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tint_minus_value(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -10289,8 +10382,9 @@ def always_eq_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal
 
 
 def always_eq_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_eq_int_tint(i, temp_converted)
+    result = _lib.always_eq_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10331,7 +10425,8 @@ def always_eq_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: f
 
 def always_eq_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_eq_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.always_eq_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10368,8 +10463,9 @@ def always_ge_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal
 
 
 def always_ge_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_ge_int_tint(i, temp_converted)
+    result = _lib.always_ge_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10403,7 +10499,8 @@ def always_ge_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: f
 
 def always_ge_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_ge_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.always_ge_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10440,8 +10537,9 @@ def always_gt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal
 
 
 def always_gt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_gt_int_tint(i, temp_converted)
+    result = _lib.always_gt_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10475,7 +10573,8 @@ def always_gt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: f
 
 def always_gt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_gt_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.always_gt_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10512,8 +10611,9 @@ def always_le_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal
 
 
 def always_le_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_le_int_tint(i, temp_converted)
+    result = _lib.always_le_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10547,7 +10647,8 @@ def always_le_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: f
 
 def always_le_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_le_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.always_le_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10584,8 +10685,9 @@ def always_lt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal
 
 
 def always_lt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_lt_int_tint(i, temp_converted)
+    result = _lib.always_lt_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10619,7 +10721,8 @@ def always_lt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: f
 
 def always_lt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_lt_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.always_lt_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10663,8 +10766,9 @@ def always_ne_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal
 
 
 def always_ne_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_ne_int_tint(i, temp_converted)
+    result = _lib.always_ne_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10705,7 +10809,8 @@ def always_ne_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: f
 
 def always_ne_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.always_ne_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.always_ne_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10833,8 +10938,9 @@ def ever_eq_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *
 
 
 def ever_eq_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_eq_int_tint(i, temp_converted)
+    result = _lib.ever_eq_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10875,7 +10981,8 @@ def ever_eq_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: flo
 
 def ever_eq_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_eq_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.ever_eq_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10912,8 +11019,9 @@ def ever_ge_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *
 
 
 def ever_ge_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_ge_int_tint(i, temp_converted)
+    result = _lib.ever_ge_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -10947,7 +11055,8 @@ def ever_ge_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: flo
 
 def ever_ge_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_ge_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.ever_ge_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -10984,8 +11093,9 @@ def ever_gt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *
 
 
 def ever_gt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_gt_int_tint(i, temp_converted)
+    result = _lib.ever_gt_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -11019,7 +11129,8 @@ def ever_gt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: flo
 
 def ever_gt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_gt_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.ever_gt_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -11056,8 +11167,9 @@ def ever_le_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *
 
 
 def ever_le_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_le_int_tint(i, temp_converted)
+    result = _lib.ever_le_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -11091,7 +11203,8 @@ def ever_le_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: flo
 
 def ever_le_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_le_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.ever_le_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -11128,8 +11241,9 @@ def ever_lt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *
 
 
 def ever_lt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_lt_int_tint(i, temp_converted)
+    result = _lib.ever_lt_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -11163,7 +11277,8 @@ def ever_lt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: flo
 
 def ever_lt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_lt_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.ever_lt_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -11207,8 +11322,9 @@ def ever_ne_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *
 
 
 def ever_ne_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_ne_int_tint(i, temp_converted)
+    result = _lib.ever_ne_int_tint(i_converted, temp_converted)
     _check_error()
     return result
 
@@ -11249,7 +11365,8 @@ def ever_ne_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: flo
 
 def ever_ne_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.ever_ne_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.ever_ne_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
@@ -11385,8 +11502,9 @@ def teq_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) 
 
 
 def teq_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.teq_int_tint(i, temp_converted)
+    result = _lib.teq_int_tint(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11433,7 +11551,8 @@ def teq_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) 
 
 def teq_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.teq_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.teq_tint_int(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11462,8 +11581,9 @@ def tge_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) 
 
 
 def tge_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tge_int_tint(i, temp_converted)
+    result = _lib.tge_int_tint(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11503,7 +11623,8 @@ def tge_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) 
 
 def tge_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tge_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tge_tint_int(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11532,8 +11653,9 @@ def tgt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) 
 
 
 def tgt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tgt_int_tint(i, temp_converted)
+    result = _lib.tgt_int_tint(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11573,7 +11695,8 @@ def tgt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) 
 
 def tgt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tgt_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tgt_tint_int(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11602,8 +11725,9 @@ def tle_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) 
 
 
 def tle_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tle_int_tint(i, temp_converted)
+    result = _lib.tle_int_tint(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11643,7 +11767,8 @@ def tle_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) 
 
 def tle_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tle_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tle_tint_int(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11672,8 +11797,9 @@ def tlt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) 
 
 
 def tlt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tlt_int_tint(i, temp_converted)
+    result = _lib.tlt_int_tint(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11713,7 +11839,8 @@ def tlt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) 
 
 def tlt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tlt_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tlt_tint_int(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11749,8 +11876,9 @@ def tne_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) 
 
 
 def tne_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tne_int_tint(i, temp_converted)
+    result = _lib.tne_int_tint(i_converted, temp_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -11797,7 +11925,8 @@ def tne_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) 
 
 def tne_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.tne_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.tne_tint_int(temp_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13034,8 +13163,9 @@ def add_float_tfloat(
 
 
 def add_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.add_int_tint(i, tnumber_converted)
+    result = _lib.add_int_tint(i_converted, tnumber_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13051,7 +13181,8 @@ def add_tfloat_float(
 
 def add_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.add_tint_int(tnumber_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.add_tint_int(tnumber_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13096,8 +13227,9 @@ def div_float_tfloat(
 
 
 def div_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.div_int_tint(i, tnumber_converted)
+    result = _lib.div_int_tint(i_converted, tnumber_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13113,7 +13245,8 @@ def div_tfloat_float(
 
 def div_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.div_tint_int(tnumber_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.div_tint_int(tnumber_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13158,8 +13291,9 @@ def mul_float_tfloat(
 
 
 def mul_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.mul_int_tint(i, tnumber_converted)
+    result = _lib.mul_int_tint(i_converted, tnumber_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13175,7 +13309,8 @@ def mul_tfloat_float(
 
 def mul_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.mul_tint_int(tnumber_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.mul_tint_int(tnumber_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13220,8 +13355,9 @@ def sub_float_tfloat(
 
 
 def sub_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    i_converted = _ffi.cast("int32_t", i)
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.sub_int_tint(i, tnumber_converted)
+    result = _lib.sub_int_tint(i_converted, tnumber_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13237,7 +13373,8 @@ def sub_tfloat_float(
 
 def sub_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
-    result = _lib.sub_tint_int(tnumber_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.sub_tint_int(tnumber_converted, i_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -13506,7 +13643,7 @@ def nad_floatspan_tbox(
 
 def nad_intspan_tbox(
     s: Annotated[_ffi.CData, "const Span *"], bbox: Annotated[_ffi.CData, "const TBox *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     s_converted = _ffi.cast("const Span *", s)
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.nad_intspan_tbox(s_converted, bbox_converted)
@@ -13597,16 +13734,17 @@ def nad_tbigint_tbigint(
     return result
 
 
-def nad_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int"]:
+def nad_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result = _lib.nad_tint_int(temp_converted, i)
+    i_converted = _ffi.cast("int32_t", i)
+    result = _lib.nad_tint_int(temp_converted, i_converted)
     _check_error()
     return result
 
 
 def nad_tint_intspan(
     temp: Annotated[_ffi.CData, "const Temporal *"], s: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[int, "int"]:
+) -> Annotated[int, "int32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.nad_tint_intspan(temp_converted, s_converted)
@@ -13616,7 +13754,7 @@ def nad_tint_intspan(
 
 def nad_tint_tbox(
     temp: Annotated[_ffi.CData, "const Temporal *"], bbox: Annotated[_ffi.CData, "const TBox *"]
-) -> Annotated[int, "int"] | None:
+) -> Annotated[int, "int32_t"] | None:
     temp_converted = _ffi.cast("const Temporal *", temp)
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.nad_tint_tbox(temp_converted, bbox_converted)
@@ -13628,7 +13766,7 @@ def nad_tint_tbox(
 
 def nad_tint_tint(
     temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[int, "int"] | None:
+) -> Annotated[int, "int32_t"] | None:
     temp1_converted = _ffi.cast("const Temporal *", temp1)
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nad_tint_tint(temp1_converted, temp2_converted)
@@ -14874,8 +15012,10 @@ def tint_value_bins(
     temp: Annotated[_ffi.CData, "const Temporal *"], vsize: int, vorigin: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
     count = _ffi.new("int *")
-    result = _lib.tint_value_bins(temp_converted, vsize, vorigin, border_inc, count)
+    result = _lib.tint_value_bins(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -14884,19 +15024,23 @@ def tint_value_boxes(
     temp: Annotated[_ffi.CData, "const Temporal *"], vsize: int, vorigin: int, border_inc: bool
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
     count = _ffi.new("int *")
-    result = _lib.tint_value_boxes(temp_converted, vsize, vorigin, border_inc, count)
+    result = _lib.tint_value_boxes(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
 
 def tint_value_split(
     temp: Annotated[_ffi.CData, "const Temporal *"], vsize: int, vorigin: int, border_inc: bool
-) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "int *"] | None, Annotated[_ffi.CData, "int"]]:
+) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "int32_t *"] | None, Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    bins = _ffi.new("int **")
+    vsize_converted = _ffi.cast("int32_t", vsize)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
+    bins = _ffi.new("int32_t **")
     count = _ffi.new("int *")
-    result = _lib.tint_value_split(temp_converted, vsize, vorigin, border_inc, bins, count)
+    result = _lib.tint_value_split(temp_converted, vsize_converted, vorigin_converted, border_inc, bins, count)
     _check_error()
     return result if result != _ffi.NULL else None, bins[0], count[0]
 
@@ -14910,11 +15054,13 @@ def tint_value_time_boxes(
     border_inc: bool,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
+    vsize_converted = _ffi.cast("int32_t", vsize)
     duration_converted = _ffi.cast("const Interval *", duration)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     count = _ffi.new("int *")
     result = _lib.tint_value_time_boxes(
-        temp_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, count
+        temp_converted, vsize_converted, duration_converted, vorigin_converted, torigin_converted, border_inc, count
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -14929,18 +15075,28 @@ def tint_value_time_split(
     border_inc: bool,
 ) -> tuple[
     Annotated[_ffi.CData, "Temporal **"],
-    Annotated[list, "int *"] | None,
+    Annotated[list, "int32_t *"] | None,
     Annotated[list, "TimestampTz *"],
     Annotated[_ffi.CData, "int"],
 ]:
     temp_converted = _ffi.cast("const Temporal *", temp)
+    vsize_converted = _ffi.cast("int32_t", vsize)
     duration_converted = _ffi.cast("const Interval *", duration)
+    vorigin_converted = _ffi.cast("int32_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    value_bins = _ffi.new("int **")
+    value_bins = _ffi.new("int32_t **")
     time_bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
     result = _lib.tint_value_time_split(
-        temp_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, value_bins, time_bins, count
+        temp_converted,
+        vsize_converted,
+        duration_converted,
+        vorigin_converted,
+        torigin_converted,
+        border_inc,
+        value_bins,
+        time_bins,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, value_bins[0], time_bins[0], count[0]
