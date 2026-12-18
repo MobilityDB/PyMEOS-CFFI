@@ -16284,6 +16284,21 @@ def geo_srid(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int,
     return result
 
 
+def srid_srs(srid: int, short_crs: bool) -> Annotated[str, "const char *"]:
+    srid_converted = _ffi.cast("int32_t", srid)
+    result = _lib.srid_srs(srid_converted, short_crs)
+    _check_error()
+    result = _read_string(result)
+    return result if result != _ffi.NULL else None
+
+
+def srs_srid(srs: str) -> Annotated[int, "int32_t"]:
+    srs_converted = srs.encode("utf-8")
+    result = _lib.srs_srid(srs_converted)
+    _check_error()
+    return result
+
+
 def geo_transform(
     geom: Annotated[_ffi.CData, "const GSERIALIZED *"], srid_to: int
 ) -> Annotated[_ffi.CData, "GSERIALIZED *"]:

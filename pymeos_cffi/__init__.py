@@ -1898,6 +1898,8 @@ __all__ = [
     "geo_transscale",
     "geo_set_srid",
     "geo_srid",
+    "srid_srs",
+    "srs_srid",
     "geo_transform",
     "geo_transform_pipeline",
     "geo_collect_garray",
