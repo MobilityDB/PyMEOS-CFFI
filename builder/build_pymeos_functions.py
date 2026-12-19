@@ -325,7 +325,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
 
     version_path = os.path.join(file_path, "../pymeos_cffi/version.py")
     with open(version_path, "w+") as file:
-        file.write(LICENSE_BANNER + "\n" + GENERATED_HEADER + VERSION_MODULE)
+        file.write(LICENSE_BANNER + "\n" + GENERATED_HEADER + version_module())
 
     format_generated([functions_path, init_path, meostype_path, enums_path, errors_path, version_path])
     check_modifiers(functions)
@@ -446,28 +446,48 @@ def errors_module(idl: dict) -> str:
     )
 
 
-VERSION_MODULE = '''"""The version of PyMEOS-CFFI, under its own name.
+# The name of this binding, from which #binding_version_names and #version_module derive the names
+# of its version pair
+BINDING = "PyMEOS-CFFI"
+
+
+def binding_version_names() -> tuple[str, str]:
+    """The names of the version pair of this binding, from #BINDING lower-cased, each run of
+    characters a Python name cannot hold read as one underscore: `pymeos_cffi_version` and
+    `pymeos_cffi_full_version`, in the C naming of the generated functions."""
+    lower = re.sub(r"[^a-z0-9]+", "_", BINDING.lower()).strip("_")
+    return f"{lower}_version", f"{lower}_full_version"
+
+
+def version_module() -> str:
+    """The version pair of this binding under its own name, beside the version pair of the MEOS it
+    links (#meos_version and #meos_full_version, generated from the catalog), as binding_version of
+    MobilityDuck's tools/codegen_duck_udfs.py writes mobilityduckVersion: its names from
+    #binding_version_names, the text it answers from #BINDING, and the version the one
+    pyproject.toml states, which #init_module writes as `__version__`."""
+    version, full = binding_version_names()
+    return f'''"""The version of {BINDING}, under its own name.
 
 Each binding answers its own version under its own name, and the version of the MEOS library
-it links under MEOS's name: #meos_version and #meos_full_version. PyMEOS-CFFI has no other
+it links under MEOS's name: #meos_version and #meos_full_version. {BINDING} has no other
 version routine; these two stand beside #meos_full_version, which the full version calls.
 """
 
 from .functions import meos_full_version
 
 
-def pymeos_cffi_version() -> str:
-    """Return the version of PyMEOS-CFFI, its name first, as #meos_version
+def {version}() -> str:
+    """Return the version of {BINDING}, its name first, as #meos_version
     answers MEOS's."""
     from . import __version__
 
-    return f"PyMEOS-CFFI {__version__}"
+    return f"{BINDING} {{__version__}}"
 
 
-def pymeos_cffi_full_version() -> str:
-    """Return the version of PyMEOS-CFFI followed by the string of
+def {full}() -> str:
+    """Return the version of {BINDING} followed by the string of
     #meos_full_version: the MEOS library it links and MEOS's dependencies."""
-    return f"{pymeos_cffi_version()}, {meos_full_version()}"
+    return f"{{{version}()}}, {{meos_full_version()}}"
 '''
 
 
@@ -619,7 +639,7 @@ def project_version(builder_dir: str) -> str:
 def init_module(idl: dict, functions: list[str], version: str) -> str:
     """The package module: the version pyproject.toml states, and the exports of the modules
     the generator writes, the exceptions, the enums, the version routines and the functions."""
-    exported = exception_names(idl) + enum_names(idl) + ["pymeos_cffi_version", "pymeos_cffi_full_version"] + functions
+    exported = exception_names(idl) + enum_names(idl) + list(binding_version_names()) + functions
     names = "".join(f'    "{n}",\n' for n in exported)
     return (
         GENERATED_HEADER + "from .enums import *\n"
