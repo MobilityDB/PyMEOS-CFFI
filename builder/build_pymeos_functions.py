@@ -237,6 +237,26 @@ def unreleased_types(idl: dict, declared: set[str]) -> dict[str, int]:
     return result
 
 
+def subtype_casts(idl: dict) -> str:
+    """A cast of a temporal value to each of its subtypes, as the catalog's subtype axis
+    (`objectModel.axes.subtype`) states them: `as_<prefix>` reads a `Temporal *` as its
+    `<class> *` (`as_tinstant`, a `TInstant *`). A subtype without its class or prefix stops
+    the generation."""
+    values = idl["objectModel"]["axes"]["subtype"]["values"]
+    casts = []
+    for value in values:
+        if value["value"] == 0:
+            continue
+        cls, prefix = value.get("class"), value.get("prefix")
+        if not cls or not prefix:
+            raise SystemExit(f"the catalog states no class or prefix for the subtype {value['name']}")
+        casts.append(
+            f'def as_{prefix}(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "{cls} *"]:\n'
+            f'    return _recast(temporal, "{cls} *")\n'
+        )
+    return "\n\n".join(casts)
+
+
 def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builder/meos.h"):
     with open(idl_path) as f:
         idl = json.load(f)
@@ -254,7 +274,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
     declared = cdef_functions(header_path)
     check_conversions(declared)
     with open(functions_path, "w+") as file:
-        file.write(LICENSE_BANNER + "\n" + base + "\n\n" + CONVERSIONS + "\n\n")
+        file.write(LICENSE_BANNER + "\n" + base + "\n\n" + CONVERSIONS + "\n\n" + subtype_casts(idl) + "\n\n")
         for entry in idl["functions"]:
             function = entry["name"]
             if function not in declared or function in skipped_functions:

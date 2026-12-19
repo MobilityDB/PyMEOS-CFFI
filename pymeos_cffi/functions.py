@@ -134,18 +134,6 @@ def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
     return _ffi.gc(cast, _lib.free)
 
 
-def as_tinstant(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
-    return _recast(temporal, "TInstant *")
-
-
-def as_tsequence(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
-    return _recast(temporal, "TSequence *")
-
-
-def as_tsequenceset(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
-    return _recast(temporal, "TSequenceSet *")
-
-
 # -----------------------------------------------------------------------------
 # ----------------------End of manually-defined functions----------------------
 # -----------------------------------------------------------------------------
@@ -249,6 +237,18 @@ def geography_to_gserialized(geom: BaseGeometry) -> Annotated[_ffi.CData, "GSERI
         text = f"SRID={get_srid(geom)};{text}"
     gs = geog_in(text, -1)
     return gs
+
+
+def as_tinstant(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
+    return _recast(temporal, "TInstant *")
+
+
+def as_tsequence(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
+    return _recast(temporal, "TSequence *")
+
+
+def as_tsequenceset(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    return _recast(temporal, "TSequenceSet *")
 
 
 def bool_in(string: str) -> Annotated[bool, "bool"]:

@@ -113,18 +113,6 @@ def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
     return _ffi.gc(cast, _lib.free)
 
 
-def as_tinstant(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
-    return _recast(temporal, "TInstant *")
-
-
-def as_tsequence(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
-    return _recast(temporal, "TSequence *")
-
-
-def as_tsequenceset(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
-    return _recast(temporal, "TSequenceSet *")
-
-
 # -----------------------------------------------------------------------------
 # ----------------------End of manually-defined functions----------------------
 # -----------------------------------------------------------------------------

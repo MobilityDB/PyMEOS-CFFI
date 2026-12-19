@@ -23,7 +23,10 @@ writes it, and how PyMEOS-CFFI meets each part of it.
   - `functions.py` carries the conversions between Python values and MEOS values
     (`datetime_to_timestamptz`, `interval_to_timedelta`, `geometry_to_gserialized`, ...), each
     through the MEOS function that states the value's parts, as JMEOS's `MeosConvert` converts them.
-    A catalog lacking any function a conversion calls stops the generation, naming it.
+    A catalog lacking any function a conversion calls stops the generation, naming it. It also
+    carries a cast of a temporal value to each subtype the catalog's subtype axis states
+    (`objectModel.axes.subtype`): `as_tinstant`, `as_tsequence` and `as_tsequenceset` read a
+    `Temporal *` as a `TInstant *`, `TSequence *` and `TSequenceSet *`.
   - `__init__.py` holds the version `pyproject.toml` states and the exports of every module it writes.
 - `tools/refresh-from-master.sh` derives the catalog and libmeos through MEOS-API's
   `refresh-binding.sh` (`tools/refresh.conf`), regenerates the modules, builds the extension
