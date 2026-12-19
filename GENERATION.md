@@ -9,11 +9,24 @@ writes it, and how PyMEOS-CFFI meets each part of it.
 ## The generators
 
 - `builder/build_header.py` writes the cdef `builder/meos.h` from the catalog alone.
-- `builder/build_pymeos_functions.py` writes `pymeos_cffi/functions.py`, `pymeos_cffi/__init__.py`
-  and `pymeos_cffi/meostype.py`, which ruff formats, and `builder/build_pymeos.py` builds the
-  extension.
+- `builder/build_pymeos_functions.py` writes `pymeos_cffi/functions.py`, `pymeos_cffi/__init__.py`,
+  `pymeos_cffi/meostype.py`, `pymeos_cffi/enums.py`, `pymeos_cffi/errors.py` and
+  `pymeos_cffi/version.py`, which ruff formats, and `builder/build_pymeos.py` builds the extension.
+  - `enums.py` holds one `IntEnum` for each catalog enum that is not vendored and not declared in a
+    `meos_internal` header, under the names MEOS gives the enum and its values
+    (`interpType.INTERP_NONE`), as JMEOS writes its enums; `meostype.py` holds `MeosType`.
+  - `errors.py` holds `MeosException` and, directly under it, one class for each code of the
+    catalog's error contract (`objectModel.errors.codes`), named `Meos` + the code's name +
+    `Exception` by the rule of MEOS.NET's `error_member` and JMEOS's `errorMember`
+    (`MEOS_ERR_MFJSON_INPUT` reads `MeosMFJSONInputException`); `report_meos_exception` raises the
+    class of the code MEOS reports.
+  - `functions.py` carries the conversions between Python values and MEOS values
+    (`datetime_to_timestamptz`, `interval_to_timedelta`, `geometry_to_gserialized`, ...), each
+    through the MEOS function that states the value's parts, as JMEOS's `MeosConvert` converts them.
+    A catalog lacking any function a conversion calls stops the generation, naming it.
+  - `__init__.py` holds the version `pyproject.toml` states and the exports of every module it writes.
 - `tools/refresh-from-master.sh` derives the catalog and libmeos through MEOS-API's
-  `refresh-binding.sh` (`tools/refresh.conf`), regenerates the three modules, builds the extension
+  `refresh-binding.sh` (`tools/refresh.conf`), regenerates the modules, builds the extension
   and runs `builder/smoke_test.py`. `builder/meos-idl.json` is derived by MEOS-API's `provision-meos`
   action from the MobilityDB line the package version names: the `stable-X.Y` branch of its `X.Y`
   when that branch exists, master otherwise, as `pr_build.yml`, `meos-surface-refresh.yml` and
@@ -40,6 +53,7 @@ writes it, and how PyMEOS-CFFI meets each part of it.
 
 ## What is written by hand
 
-`pymeos_cffi/enums.py`, `pymeos_cffi/errors.py` and `pymeos_cffi/version.py`, and the builder's own
-sources: `builder/objects.py`, `builder/build_pymeos_functions_modifiers.py`, `builder/templates/`
-and `builder/smoke_test.py`.
+The head of `functions.py`, `builder/templates/functions.py`: the MEOS error handler and the
+ownership helpers of the generated wrappers (`_own`, `_keep`, `_disown`, `_take_string`), which
+no catalog field states. And the builder's own sources: `builder/objects.py`,
+`builder/build_pymeos_functions_modifiers.py` and `builder/smoke_test.py`.

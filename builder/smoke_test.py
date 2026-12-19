@@ -111,6 +111,17 @@ assert f.temporal_out(f.ttext_in(ttext), 0) == ttext, f"temporal_out returned {f
 rast = f.raster_add_band(f.raster_make_empty(2, 2, 0, 2, 1, -1, 0, 0, 3857), 1, "8BUI", 7, 0, False)
 assert f.raster_as_tiff(rast, None, 3857)[:2] in (b"II", b"MM"), "raster_as_tiff without options"
 assert f.raster_as_tiff(rast, ["TILED=NO"], 3857)[:2] in (b"II", b"MM"), "raster_as_tiff with options"
+# Each code of the catalog's error contract has its class, directly under MeosException, and
+# an error MEOS reports raises the class of its code: text MEOS cannot read is a text input error.
+classes = pymeos_cffi.errors.MeosException.__subclasses__()
+assert len({c.code for c in classes}) == len(classes) == 37, f"{len(classes)} error classes"
+try:
+    f.tfloat_in("not a temporal float")
+    raise AssertionError("tfloat_in read text that is no temporal float")
+except pymeos_cffi.MeosTextInputException as e:
+    assert e.code == pymeos_cffi.errorCode.MEOS_ERR_TEXT_INPUT, f"text input error of code {e.code}"
+# The enums are the catalog's, under the names MEOS gives them.
+assert pymeos_cffi.interpType.LINEAR == 3 and pymeos_cffi.tempSubtype.TSEQUENCE == 2
 # The binding answers its own version under its own name and the MEOS it links
 # under MEOS's name.
 assert pymeos_cffi.pymeos_cffi_version() == f"PyMEOS-CFFI {pymeos_cffi.__version__}"
