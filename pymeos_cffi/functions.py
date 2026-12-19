@@ -30,7 +30,7 @@ import _meos_cffi
 from shapely import get_srid, wkt
 from shapely.geometry.base import BaseGeometry
 
-from .enums import InterpolationType
+from .enums import interpType
 from .errors import report_meos_exception
 
 _ffi = _meos_cffi.ffi
@@ -121,6 +121,34 @@ def create_pointer(object: "Any", type: str) -> Annotated[_ffi.CData, "Any *"]:
 
 def get_address(value: "Any") -> Annotated[_ffi.CData, "Any *"]:
     return _ffi.addressof(value)
+
+
+def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
+    """The value seen as ``ctype``, owning its release when the value did: a cast keeps no
+    reference to the value it reads, so the value Python releases moves to the cast"""
+    cast = _ffi.cast(ctype, value)
+    try:
+        _ffi.gc(value, None)
+    except TypeError:
+        return cast
+    return _ffi.gc(cast, _lib.free)
+
+
+def as_tinstant(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
+    return _recast(temporal, "TInstant *")
+
+
+def as_tsequence(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
+    return _recast(temporal, "TSequence *")
+
+
+def as_tsequenceset(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
+    return _recast(temporal, "TSequenceSet *")
+
+
+# -----------------------------------------------------------------------------
+# ----------------------End of manually-defined functions----------------------
+# -----------------------------------------------------------------------------
 
 
 # The casts of the time types. Each is a generated wrapper of a MEOS conversion (MobilityDB
@@ -223,32 +251,6 @@ def geography_to_gserialized(geom: BaseGeometry) -> Annotated[_ffi.CData, "GSERI
     return gs
 
 
-def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
-    """The value seen as ``ctype``, owning its release when the value did: a cast keeps no
-    reference to the value it reads, so the value Python releases moves to the cast"""
-    cast = _ffi.cast(ctype, value)
-    try:
-        _ffi.gc(value, None)
-    except TypeError:
-        return cast
-    return _ffi.gc(cast, _lib.free)
-
-
-def as_tinstant(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
-    return _recast(temporal, "TInstant *")
-
-
-def as_tsequence(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
-    return _recast(temporal, "TSequence *")
-
-
-def as_tsequenceset(temporal: Annotated[_ffi.CData, "Temporal *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
-    return _recast(temporal, "TSequenceSet *")
-
-
-# -----------------------------------------------------------------------------
-# ----------------------End of manually-defined functions----------------------
-# -----------------------------------------------------------------------------
 def bool_in(string: str) -> Annotated[bool, "bool"]:
     string_converted = string.encode("utf-8")
     result = _lib.bool_in(string_converted)
@@ -8500,14 +8502,14 @@ def wkb_variant_from_endian(endian: str | None) -> Annotated[int, "uint8_t"]:
     return result
 
 
-def interptype_name(interp: InterpolationType) -> Annotated[str, "const char *"]:
+def interptype_name(interp: interpType) -> Annotated[str, "const char *"]:
     result = _lib.interptype_name(interp)
     _check_error()
     result = _read_string(result)
     return result if result != _ffi.NULL else None
 
 
-def interptype_from_string(string: str) -> Annotated[InterpolationType, "interpType"]:
+def interptype_from_string(string: str) -> Annotated[interpType, "interpType"]:
     string_converted = string.encode("utf-8")
     result = _lib.interptype_from_string(string_converted)
     _check_error()
@@ -8691,7 +8693,7 @@ def tfloatseq_from_base_tstzset(
 
 
 def tfloatseq_from_base_tstzspan(
-    d: float, s: Annotated[_ffi.CData, "const Span *"], interp: InterpolationType
+    d: float, s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tfloatseq_from_base_tstzspan(d, s_converted, interp)
@@ -8700,7 +8702,7 @@ def tfloatseq_from_base_tstzspan(
 
 
 def tfloatseqset_from_base_tstzspanset(
-    d: float, ss: Annotated[_ffi.CData, "const SpanSet *"], interp: InterpolationType
+    d: float, ss: Annotated[_ffi.CData, "const SpanSet *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tfloatseqset_from_base_tstzspanset(d, ss_converted, interp)
@@ -8800,7 +8802,7 @@ def tsequence_make(
     instants: list[Annotated[_ffi.CData, "TInstant *"]],
     lower_inc: bool,
     upper_inc: bool,
-    interp: InterpolationType,
+    interp: interpType,
     normalize: bool,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
@@ -8820,7 +8822,7 @@ def tsequenceset_make(
 
 def tsequenceset_make_gaps(
     instants: list[Annotated[_ffi.CData, "TInstant *"]],
-    interp: InterpolationType,
+    interp: interpType,
     maxt: Annotated[_ffi.CData, "const Interval *"] | None,
     maxdist: float,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
@@ -9723,7 +9725,7 @@ def temporal_scale_time(
 
 
 def temporal_set_interp(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_set_interp(temp_converted, interp)
@@ -9762,7 +9764,7 @@ def temporal_as_tinstant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
 
 
 def temporal_as_tsequence(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_as_tsequence(temp_converted, interp)
@@ -9771,7 +9773,7 @@ def temporal_as_tsequence(
 
 
 def temporal_as_tsequenceset(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_as_tsequenceset(temp_converted, interp)
@@ -9901,7 +9903,7 @@ def tbigint_shift_value(
 def temporal_append_tinstant(
     temp: Annotated[_ffi.CData, "Temporal *"],
     inst: Annotated[_ffi.CData, "const TInstant *"],
-    interp: InterpolationType,
+    interp: interpType,
     maxdist: float,
     maxt: Annotated[_ffi.CData, "const Interval *"] | None,
     expand: bool,
@@ -13922,7 +13924,7 @@ def tbool_tor_combinefn(
 def temporal_app_tinst_transfn(
     state: Annotated[_ffi.CData, "Temporal *"] | None,
     inst: Annotated[_ffi.CData, "const TInstant *"],
-    interp: InterpolationType,
+    interp: interpType,
     maxdist: float,
     maxt: Annotated[_ffi.CData, "const Interval *"] | None,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -14418,7 +14420,7 @@ def temporal_tsample(
     temp: Annotated[_ffi.CData, "const Temporal *"],
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
@@ -18294,9 +18296,7 @@ def tgeoseq_from_base_tstzset(
 
 
 def tgeoseq_from_base_tstzspan(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    s: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     s_converted = _ffi.cast("const Span *", s)
@@ -18306,9 +18306,7 @@ def tgeoseq_from_base_tstzspan(
 
 
 def tgeoseqset_from_base_tstzspanset(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], ss: Annotated[_ffi.CData, "const SpanSet *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -18346,9 +18344,7 @@ def tpointseq_from_base_tstzset(
 
 
 def tpointseq_from_base_tstzspan(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    s: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     s_converted = _ffi.cast("const Span *", s)
@@ -18366,7 +18362,7 @@ def tpointseq_make_coords(
     geodetic: bool,
     lower_inc: bool,
     upper_inc: bool,
-    interp: InterpolationType,
+    interp: interpType,
     normalize: bool,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     xcoords_converted = xcoords
@@ -18398,9 +18394,7 @@ def tpointseq_make_coords(
 
 
 def tpointseqset_from_base_tstzspanset(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"],
-    ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], ss: Annotated[_ffi.CData, "const SpanSet *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -22063,9 +22057,7 @@ def tcbufferseq_from_base_tstzset(
 
 
 def tcbufferseq_from_base_tstzspan(
-    cb: Annotated[_ffi.CData, "const struct Cbuffer *"],
-    s: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    cb: Annotated[_ffi.CData, "const struct Cbuffer *"], s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     s_converted = _ffi.cast("const Span *", s)
@@ -22077,7 +22069,7 @@ def tcbufferseq_from_base_tstzspan(
 def tcbufferseqset_from_base_tstzspanset(
     cb: Annotated[_ffi.CData, "const struct Cbuffer *"],
     ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -24127,7 +24119,7 @@ def th3indexinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return _own(result, _lib.free)
 
 
-def th3indexseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def th3indexseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.th3indexseq_in(string_converted, interp)
     _check_error()
@@ -26824,7 +26816,7 @@ def tboolseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) 
     return _own(result, _lib.free)
 
 
-def tboolseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tboolseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tboolseq_in(string_converted, interp)
     _check_error()
@@ -26872,7 +26864,7 @@ def tfloatinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
 
 
 def tfloatseq_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tfloatseq_from_mfjson(mfjson_converted, interp)
@@ -26880,7 +26872,7 @@ def tfloatseq_from_mfjson(
     return _own(result, _lib.free)
 
 
-def tfloatseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tfloatseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloatseq_in(string_converted, interp)
     _check_error()
@@ -26888,7 +26880,7 @@ def tfloatseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData
 
 
 def tfloatseqset_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tfloatseqset_from_mfjson(mfjson_converted, interp)
@@ -26959,7 +26951,7 @@ def tbigintseq_from_mfjson(
     return _own(result, _lib.free)
 
 
-def tbigintseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tbigintseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigintseq_in(string_converted, interp)
     _check_error()
@@ -27003,7 +26995,7 @@ def tintseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -
     return _own(result, _lib.free)
 
 
-def tintseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tintseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tintseq_in(string_converted, interp)
     _check_error()
@@ -27031,7 +27023,7 @@ def tsequence_from_mfjson(
     spatial: bool,
     srid: int,
     temptype: Annotated[_ffi.CData, "MeosType"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -27042,7 +27034,7 @@ def tsequence_from_mfjson(
 
 
 def tsequence_in(
-    string: str, temptype: Annotated[_ffi.CData, "MeosType"], interp: InterpolationType
+    string: str, temptype: Annotated[_ffi.CData, "MeosType"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     temptype_converted = _ffi.cast("MeosType", temptype)
@@ -27065,7 +27057,7 @@ def tsequenceset_from_mfjson(
     spatial: bool,
     srid: int,
     temptype: Annotated[_ffi.CData, "MeosType"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -27076,7 +27068,7 @@ def tsequenceset_from_mfjson(
 
 
 def tsequenceset_in(
-    string: str, temptype: Annotated[_ffi.CData, "MeosType"], interp: InterpolationType
+    string: str, temptype: Annotated[_ffi.CData, "MeosType"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     temptype_converted = _ffi.cast("MeosType", temptype)
@@ -27115,7 +27107,7 @@ def ttextseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) 
     return _own(result, _lib.free)
 
 
-def ttextseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def ttextseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttextseq_in(string_converted, interp)
     _check_error()
@@ -27268,7 +27260,7 @@ def tsequence_from_base_tstzspan(
     value: int,
     temptype: Annotated[_ffi.CData, "MeosType"],
     s: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     value_converted = _ffi.cast("Datum", value)
     temptype_converted = _ffi.cast("MeosType", temptype)
@@ -27284,7 +27276,7 @@ def tsequence_make_exp(
     maxcount: int,
     lower_inc: bool,
     upper_inc: bool,
-    interp: InterpolationType,
+    interp: interpType,
     normalize: bool,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
@@ -27298,7 +27290,7 @@ def tsequence_make_free(
     count: int,
     lower_inc: bool,
     upper_inc: bool,
-    interp: InterpolationType,
+    interp: interpType,
     normalize: bool,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
@@ -27347,7 +27339,7 @@ def tsequenceset_from_base_tstzspanset(
     value: int,
     temptype: Annotated[_ffi.CData, "MeosType"],
     ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     value_converted = _ffi.cast("Datum", value)
     temptype_converted = _ffi.cast("MeosType", temptype)
@@ -28285,7 +28277,7 @@ def temporal_restart(temp: Annotated[_ffi.CData, "Temporal *"], count: int) -> A
 
 
 def temporal_tsequence(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_tsequence(temp_converted, interp)
@@ -28294,7 +28286,7 @@ def temporal_tsequence(
 
 
 def temporal_tsequenceset(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_tsequenceset(temp_converted, interp)
@@ -28324,7 +28316,7 @@ def tinstant_shift_time(
 
 
 def tinstant_as_tsequence(
-    inst: Annotated[_ffi.CData, "const TInstant *"], interp: InterpolationType
+    inst: Annotated[_ffi.CData, "const TInstant *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_as_tsequence(inst_converted, interp)
@@ -28333,7 +28325,7 @@ def tinstant_as_tsequence(
 
 
 def tinstant_to_tsequence_free(
-    inst: Annotated[_ffi.CData, "TInstant *"], interp: InterpolationType
+    inst: Annotated[_ffi.CData, "TInstant *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     inst_converted = _ffi.cast("TInstant *", inst)
     result = _lib.tinstant_to_tsequence_free(inst_converted, interp)
@@ -28342,7 +28334,7 @@ def tinstant_to_tsequence_free(
 
 
 def tinstant_as_tsequenceset(
-    inst: Annotated[_ffi.CData, "const TInstant *"], interp: InterpolationType
+    inst: Annotated[_ffi.CData, "const TInstant *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_as_tsequenceset(inst_converted, interp)
@@ -28413,7 +28405,7 @@ def tsequence_restart(seq: Annotated[_ffi.CData, "TSequence *"], count: int) -> 
 
 
 def tsequence_set_interp(
-    seq: Annotated[_ffi.CData, "const TSequence *"], interp: InterpolationType
+    seq: Annotated[_ffi.CData, "const TSequence *"], interp: interpType
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_set_interp(seq_converted, interp)
@@ -28469,7 +28461,7 @@ def tsequence_to_tsequenceset_free(
 
 
 def tsequence_to_tsequenceset_interp(
-    seq: Annotated[_ffi.CData, "const TSequence *"], interp: InterpolationType
+    seq: Annotated[_ffi.CData, "const TSequence *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_to_tsequenceset_interp(seq_converted, interp)
@@ -28484,7 +28476,7 @@ def tsequenceset_restart(ss: Annotated[_ffi.CData, "TSequenceSet *"], count: int
 
 
 def tsequenceset_set_interp(
-    ss: Annotated[_ffi.CData, "const TSequenceSet *"], interp: InterpolationType
+    ss: Annotated[_ffi.CData, "const TSequenceSet *"], interp: interpType
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_set_interp(ss_converted, interp)
@@ -30855,7 +30847,7 @@ def tgeogpointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
 
 
 def tgeogpointseq_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -30864,7 +30856,7 @@ def tgeogpointseq_from_mfjson(
     return _own(result, _lib.free)
 
 
-def tgeogpointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tgeogpointseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpointseq_in(string_converted, interp)
     _check_error()
@@ -30872,7 +30864,7 @@ def tgeogpointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.C
 
 
 def tgeogpointseqset_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -30906,7 +30898,7 @@ def tgeompointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
 
 
 def tgeompointseq_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -30915,7 +30907,7 @@ def tgeompointseq_from_mfjson(
     return _own(result, _lib.free)
 
 
-def tgeompointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tgeompointseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompointseq_in(string_converted, interp)
     _check_error()
@@ -30923,7 +30915,7 @@ def tgeompointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.C
 
 
 def tgeompointseqset_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -30957,7 +30949,7 @@ def tgeographyinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
 
 
 def tgeographyseq_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -30966,7 +30958,7 @@ def tgeographyseq_from_mfjson(
     return _own(result, _lib.free)
 
 
-def tgeographyseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tgeographyseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeographyseq_in(string_converted, interp)
     _check_error()
@@ -30974,7 +30966,7 @@ def tgeographyseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.C
 
 
 def tgeographyseqset_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -31008,7 +31000,7 @@ def tgeometryinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
 
 
 def tgeometryseq_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -31017,7 +31009,7 @@ def tgeometryseq_from_mfjson(
     return _own(result, _lib.free)
 
 
-def tgeometryseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tgeometryseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometryseq_in(string_converted, interp)
     _check_error()
@@ -31025,7 +31017,7 @@ def tgeometryseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CD
 
 
 def tgeometryseqset_from_mfjson(
-    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: InterpolationType
+    mfjson: Annotated[_ffi.CData, "struct json_object *"], srid: int, interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     srid_converted = _ffi.cast("int32_t", srid)
@@ -33051,7 +33043,7 @@ def tjsonbinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return _own(result, _lib.free)
 
 
-def tjsonbseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tjsonbseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tjsonbseq_in(string_converted, interp)
     _check_error()
@@ -33644,7 +33636,7 @@ def tjsonb_to_tbool(
 def tjsonb_to_tfloat(
     temp: Annotated[_ffi.CData, "const Temporal *"],
     key: str,
-    interp: InterpolationType,
+    interp: interpType,
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
@@ -33658,7 +33650,7 @@ def tjsonb_to_tfloat(
 def tjsonb_to_tgeogpoint(
     temp: Annotated[_ffi.CData, "const Temporal *"],
     key: str,
-    interp: InterpolationType,
+    interp: interpType,
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
@@ -33694,7 +33686,7 @@ def tjsonb_to_tgeometry(
 def tjsonb_to_tgeompoint(
     temp: Annotated[_ffi.CData, "const Temporal *"],
     key: str,
-    interp: InterpolationType,
+    interp: interpType,
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
@@ -34819,7 +34811,7 @@ def tnpointseq_from_base_tstzset(
 
 
 def tnpointseq_from_base_tstzspan(
-    np: Annotated[_ffi.CData, "const Npoint *"], s: Annotated[_ffi.CData, "const Span *"], interp: InterpolationType
+    np: Annotated[_ffi.CData, "const Npoint *"], s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     s_converted = _ffi.cast("const Span *", s)
@@ -34829,7 +34821,7 @@ def tnpointseq_from_base_tstzspan(
 
 
 def tnpointseqset_from_base_tstzspanset(
-    np: Annotated[_ffi.CData, "const Npoint *"], ss: Annotated[_ffi.CData, "const SpanSet *"], interp: InterpolationType
+    np: Annotated[_ffi.CData, "const Npoint *"], ss: Annotated[_ffi.CData, "const SpanSet *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -37195,7 +37187,7 @@ def tpcpointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return _own(result, _lib.free)
 
 
-def tpcpointseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tpcpointseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpointseq_in(string_converted, interp)
     _check_error()
@@ -37216,7 +37208,7 @@ def tpcpatchinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return _own(result, _lib.free)
 
 
-def tpcpatchseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tpcpatchseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpatchseq_in(string_converted, interp)
     _check_error()
@@ -37279,9 +37271,7 @@ def tpcpointseq_from_base_tstzset(
 
 
 def tpcpointseq_from_base_tstzspan(
-    pt: Annotated[_ffi.CData, "const struct Pcpoint *"],
-    sp: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    pt: Annotated[_ffi.CData, "const struct Pcpoint *"], sp: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     sp_converted = _ffi.cast("const Span *", sp)
@@ -37293,7 +37283,7 @@ def tpcpointseq_from_base_tstzspan(
 def tpcpointseqset_from_base_tstzspanset(
     pt: Annotated[_ffi.CData, "const struct Pcpoint *"],
     ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -39740,9 +39730,7 @@ def tposeseq_from_base_tstzset(
 
 
 def tposeseq_from_base_tstzspan(
-    pose: Annotated[_ffi.CData, "const struct Pose *"],
-    s: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    pose: Annotated[_ffi.CData, "const struct Pose *"], s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     s_converted = _ffi.cast("const Span *", s)
@@ -39752,9 +39740,7 @@ def tposeseq_from_base_tstzspan(
 
 
 def tposeseqset_from_base_tstzspanset(
-    pose: Annotated[_ffi.CData, "const struct Pose *"],
-    ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    pose: Annotated[_ffi.CData, "const struct Pose *"], ss: Annotated[_ffi.CData, "const SpanSet *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -41031,9 +41017,7 @@ def tposechainseq_from_base_tstzset(
 
 
 def tposechainseq_from_base_tstzspan(
-    pc: Annotated[_ffi.CData, "const struct PoseChain *"],
-    s: Annotated[_ffi.CData, "const Span *"],
-    interp: InterpolationType,
+    pc: Annotated[_ffi.CData, "const struct PoseChain *"], s: Annotated[_ffi.CData, "const Span *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     s_converted = _ffi.cast("const Span *", s)
@@ -41045,7 +41029,7 @@ def tposechainseq_from_base_tstzspan(
 def tposechainseqset_from_base_tstzspanset(
     pc: Annotated[_ffi.CData, "const struct PoseChain *"],
     ss: Annotated[_ffi.CData, "const SpanSet *"],
-    interp: InterpolationType,
+    interp: interpType,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     ss_converted = _ffi.cast("const SpanSet *", ss)
@@ -42142,7 +42126,7 @@ def tquadbininst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return _own(result, _lib.free)
 
 
-def tquadbinseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def tquadbinseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tquadbinseq_in(string_converted, interp)
     _check_error()
@@ -44453,7 +44437,7 @@ def trgeometryseq_make(
     instants: list[Annotated[_ffi.CData, "TInstant *"]],
     lower_inc: bool,
     upper_inc: bool,
-    interp: InterpolationType,
+    interp: interpType,
     normalize: bool,
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     geom_converted = _ffi.cast("const GSERIALIZED *", geom)
@@ -44480,7 +44464,7 @@ def trgeometryseqset_make(
 def trgeometryseqset_make_gaps(
     geom: Annotated[_ffi.CData, "const GSERIALIZED *"],
     instants: list[Annotated[_ffi.CData, "TInstant *"]],
-    interp: InterpolationType,
+    interp: interpType,
     maxt: Annotated[_ffi.CData, "const Interval *"] | None,
     maxdist: float,
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
@@ -44912,7 +44896,7 @@ def trgeometry_as_tinstant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> A
 
 
 def trgeometry_as_tsequence(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequence *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_as_tsequence(temp_converted, interp)
@@ -44921,7 +44905,7 @@ def trgeometry_as_tsequence(
 
 
 def trgeometry_as_tsequenceset(
-    temp: Annotated[_ffi.CData, "const Temporal *"], interp: InterpolationType
+    temp: Annotated[_ffi.CData, "const Temporal *"], interp: interpType
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_as_tsequenceset(temp_converted, interp)
@@ -46237,7 +46221,7 @@ def ts2cellinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     return _own(result, _lib.free)
 
 
-def ts2cellseq_in(string: str, interp: InterpolationType) -> Annotated[_ffi.CData, "TSequence *"]:
+def ts2cellseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ts2cellseq_in(string_converted, interp)
     _check_error()

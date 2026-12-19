@@ -206,5 +206,5 @@ conversion_map: dict[str, Conversion] = {
         lambda p_obj: f"_ffi.cast('const TimestampTz *', {p_obj})",
         None,
     ),
-    "interpType": Conversion("interpType", "InterpolationType", None, None),
+    "interpType": Conversion("interpType", "interpType", None, None),
 }
