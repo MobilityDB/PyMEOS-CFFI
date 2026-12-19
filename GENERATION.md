@@ -15,11 +15,11 @@ writes it, and how PyMEOS-CFFI meets each part of it.
   - `enums.py` holds one `IntEnum` for each catalog enum that is not vendored and not declared in a
     `meos_internal` header, under the names MEOS gives the enum and its values
     (`interpType.INTERP_NONE`), as JMEOS writes its enums; `meostype.py` holds `MeosType`.
-  - `errors.py` holds `MeosException` and, directly under it, one class for each code of the
-    catalog's error contract (`objectModel.errors.codes`), named `Meos` + the code's name +
-    `Exception` by the rule of MEOS.NET's `error_member` and JMEOS's `errorMember`
-    (`MEOS_ERR_MFJSON_INPUT` reads `MeosMFJSONInputException`); `report_meos_exception` raises the
-    class of the code MEOS reports.
+  - `errors.py` holds the base the catalog's error contract names (`objectModel.errors.base`,
+    `MeosException`) and, directly under it, one class for each of its codes under the name the
+    catalog gives it (`exception`: `MEOS_ERR_MFJSON_INPUT` is `MeosMFJSONInputException`,
+    `MEOS_ERR_GEOJSON_OUTPUT` is `MeosGeoJSONOutputException`), the name every binding gives that
+    error; `report_meos_exception` raises the class of the code MEOS reports.
   - `functions.py` carries the conversions between Python values and MEOS values
     (`datetime_to_timestamptz`, `interval_to_timedelta`, `geometry_to_gserialized`, ...), each
     through the MEOS function that states the value's parts, as JMEOS's `MeosConvert` converts them.

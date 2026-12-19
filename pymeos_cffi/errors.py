@@ -173,13 +173,13 @@ class MeosWKBOutputException(MeosException):
     code = _lib.MEOS_ERR_WKB_OUTPUT
 
 
-class MeosGEOJSONInputException(MeosException):
+class MeosGeoJSONInputException(MeosException):
     """GEOJSON input error (MEOS_ERR_GEOJSON_INPUT)"""
 
     code = _lib.MEOS_ERR_GEOJSON_INPUT
 
 
-class MeosGEOJSONOutputException(MeosException):
+class MeosGeoJSONOutputException(MeosException):
     """GEOJSON output error (MEOS_ERR_GEOJSON_OUTPUT)"""
 
     code = _lib.MEOS_ERR_GEOJSON_OUTPUT

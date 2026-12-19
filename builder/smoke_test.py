@@ -115,6 +115,8 @@ assert f.raster_as_tiff(rast, ["TILED=NO"], 3857)[:2] in (b"II", b"MM"), "raster
 # an error MEOS reports raises the class of its code: text MEOS cannot read is a text input error.
 classes = pymeos_cffi.errors.MeosException.__subclasses__()
 assert len({c.code for c in classes}) == len(classes) == 37, f"{len(classes)} error classes"
+# Each class bears the name the catalog gives the error of its code, which every binding gives it.
+assert pymeos_cffi.MeosGeoJSONOutputException.code == pymeos_cffi.errorCode.MEOS_ERR_GEOJSON_OUTPUT
 try:
     f.tfloat_in("not a temporal float")
     raise AssertionError("tfloat_in read text that is no temporal float")
