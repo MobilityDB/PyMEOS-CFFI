@@ -14550,6 +14550,7 @@ def temporal_reachability_filter_finalfn(
     state: Annotated[_ffi.CData, "struct ReachabilityState *"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     state_converted = _ffi.cast("struct ReachabilityState *", state)
+    _disown(state)
     result = _lib.temporal_reachability_filter_finalfn(state_converted)
     _check_error()
     return _own(result, _lib.free)
@@ -43685,6 +43686,7 @@ def raster_union_finalfn(
     state: Annotated[_ffi.CData, "RasterUnionState *"] | None,
 ) -> Annotated[_ffi.CData, "struct Raster *"]:
     state_converted = _ffi.cast("RasterUnionState *", state) if state is not None else _ffi.NULL
+    _disown(state)
     result = _lib.raster_union_finalfn(state_converted)
     _check_error()
     return result if result != _ffi.NULL else None
