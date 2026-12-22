@@ -1555,6 +1555,17 @@ def dateset_origins(s: Annotated[_ffi.CData, "const Set *"], zone: str) -> Annot
     return _own(result, _lib.free)
 
 
+def dateset_origins_interval(
+    s: Annotated[_ffi.CData, "const Set *"], zone: str, local: Annotated[_ffi.CData, "const Interval *"]
+) -> Annotated[_ffi.CData, "Set *"]:
+    s_converted = _ffi.cast("const Set *", s)
+    zone_converted = cstring_to_text(zone)
+    local_converted = _ffi.cast("const Interval *", local)
+    result = _lib.dateset_origins_interval(s_converted, zone_converted, local_converted)
+    _check_error()
+    return _own(result, _lib.free)
+
+
 def dateset_to_tstzset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.dateset_to_tstzset(s_converted)
@@ -21757,20 +21768,10 @@ def distance_cbuffer_geo(
 
 def distance_cbuffer_stbox(
     cb: Annotated[_ffi.CData, "const struct Cbuffer *"], bbox: Annotated[_ffi.CData, "const STBox *"]
-) -> Annotated[float, "double"]:
-    cb_converted = _ffi.cast("const struct Cbuffer *", cb)
-    bbox_converted = _ffi.cast("const STBox *", bbox)
-    result = _lib.distance_cbuffer_stbox(cb_converted, bbox_converted)
-    _check_error()
-    return result
-
-
-def nad_cbuffer_stbox(
-    cb: Annotated[_ffi.CData, "const struct Cbuffer *"], bbox: Annotated[_ffi.CData, "const STBox *"]
 ) -> Annotated[float, "double"] | None:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     bbox_converted = _ffi.cast("const STBox *", bbox)
-    result = _lib.nad_cbuffer_stbox(cb_converted, bbox_converted)
+    result = _lib.distance_cbuffer_stbox(cb_converted, bbox_converted)
     _check_error()
     if result < 0:
         return None
@@ -24433,16 +24434,6 @@ def teq_th3index_h3index(
     return _own(result, _lib.free)
 
 
-def teq_th3index_th3index(
-    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[_ffi.CData, "Temporal *"]:
-    temp1_converted = _ffi.cast("const Temporal *", temp1)
-    temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.teq_th3index_th3index(temp1_converted, temp2_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
 def tne_h3index_th3index(
     cell: int, temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -24459,16 +24450,6 @@ def tne_th3index_h3index(
     temp_converted = _ffi.cast("const Temporal *", temp)
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.tne_th3index_h3index(temp_converted, cell_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
-def tne_th3index_th3index(
-    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[_ffi.CData, "Temporal *"]:
-    temp1_converted = _ffi.cast("const Temporal *", temp1)
-    temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.tne_th3index_th3index(temp1_converted, temp2_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -42454,16 +42435,6 @@ def teq_tquadbin_quadbin(
     return _own(result, _lib.free)
 
 
-def teq_tquadbin_tquadbin(
-    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[_ffi.CData, "Temporal *"]:
-    temp1_converted = _ffi.cast("const Temporal *", temp1)
-    temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.teq_tquadbin_tquadbin(temp1_converted, temp2_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
 def tne_quadbin_tquadbin(
     cell: int, temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -42480,16 +42451,6 @@ def tne_tquadbin_quadbin(
     temp_converted = _ffi.cast("const Temporal *", temp)
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.tne_tquadbin_quadbin(temp_converted, cell_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
-def tne_tquadbin_tquadbin(
-    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[_ffi.CData, "Temporal *"]:
-    temp1_converted = _ffi.cast("const Temporal *", temp1)
-    temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.tne_tquadbin_tquadbin(temp1_converted, temp2_converted)
     _check_error()
     return _own(result, _lib.free)
 
@@ -46592,16 +46553,6 @@ def teq_ts2cell_s2cell(
     return _own(result, _lib.free)
 
 
-def teq_ts2cell_ts2cell(
-    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[_ffi.CData, "Temporal *"]:
-    temp1_converted = _ffi.cast("const Temporal *", temp1)
-    temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.teq_ts2cell_ts2cell(temp1_converted, temp2_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
 def tne_s2cell_ts2cell(
     cell: int, temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -46618,16 +46569,6 @@ def tne_ts2cell_s2cell(
     temp_converted = _ffi.cast("const Temporal *", temp)
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.tne_ts2cell_s2cell(temp_converted, cell_converted)
-    _check_error()
-    return _own(result, _lib.free)
-
-
-def tne_ts2cell_ts2cell(
-    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
-) -> Annotated[_ffi.CData, "Temporal *"]:
-    temp1_converted = _ffi.cast("const Temporal *", temp1)
-    temp2_converted = _ffi.cast("const Temporal *", temp2)
-    result = _lib.tne_ts2cell_ts2cell(temp1_converted, temp2_converted)
     _check_error()
     return _own(result, _lib.free)
 
