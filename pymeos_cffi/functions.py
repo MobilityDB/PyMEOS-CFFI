@@ -73,7 +73,7 @@ def _take_string(ptr: Annotated[_ffi.CData, "char *"]) -> str | None:
     if ptr == _ffi.NULL:
         return None
     result = _ffi.string(ptr).decode("utf-8")
-    _lib.free(ptr)
+    _lib.meos_free(ptr)
     return result
 
 
@@ -82,7 +82,7 @@ def _take_bytes(ptr: Annotated[_ffi.CData, "uint8_t *"], size: int) -> bytes | N
     if ptr == _ffi.NULL:
         return None
     result = bytes(_ffi.buffer(ptr, size))
-    _lib.free(ptr)
+    _lib.meos_free(ptr)
     return result
 
 
@@ -131,7 +131,7 @@ def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
         _ffi.gc(value, None)
     except TypeError:
         return cast
-    return _ffi.gc(cast, _lib.free)
+    return _ffi.gc(cast, _lib.meos_free)
 
 
 # -----------------------------------------------------------------------------

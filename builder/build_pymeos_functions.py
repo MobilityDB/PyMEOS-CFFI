@@ -197,11 +197,11 @@ def check_modifiers(functions: list[str]) -> None:
 
 
 # Who releases a value is the catalog's (MEOS-API parser/ownership.py): ``release`` of a
-# caller-owned result, the function releasing it whole or "free", and ``params[].ownership``
-# of an argument the call frees ("freed") or replaces by its result ("replaced"). A result
-# stating no release (a skip list, a raster, an array read as views into it) is not released
-# (#unreleased_types reports them). A string or a byte buffer is copied and freed already
-# (_take_string, _take_bytes).
+# caller-owned result, the function releasing it whole, meos_free for a value of one
+# allocation, and ``params[].ownership`` of an argument the call frees ("freed") or replaces
+# by its result ("replaced"). A result stating no release (a skip list, a raster, an array
+# read as views into it) is not released (#unreleased_types reports them). A string or a
+# byte buffer is copied and freed with meos_free already (_take_string, _take_bytes).
 def result_release(entry: dict, declared: set[str]) -> str | None:
     """The function releasing the result of ``entry`` when Python collects it, or None"""
     release = entry.get("release")
@@ -210,7 +210,7 @@ def result_release(entry: dict, declared: set[str]) -> str | None:
     if " ".join(entry["returnType"]["canonical"].split()).replace(" ", "") in ("char*", "uint8_t*"):
         return None
     # A releaser the installed headers do not declare has no wrapper to call
-    return release if release == "free" or release in declared else None
+    return release if release in declared else None
 
 
 def consumed_parameters(entry: dict) -> list[str]:
