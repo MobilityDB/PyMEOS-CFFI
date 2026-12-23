@@ -123,6 +123,7 @@ __all__ = [
     "text_upper",
     "textcat_text_text",
     "meos_initialize_allocator",
+    "meos_free",
     "meos_array_create",
     "meos_array_add",
     "meos_array_get",
