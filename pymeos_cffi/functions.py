@@ -450,6 +450,18 @@ def textcat_text_text(txt1: str, txt2: str) -> Annotated[str, "text *"]:
     return result if result != _ffi.NULL else None
 
 
+def meos_initialize_allocator(
+    malloc_fn: Annotated[_ffi.CData, "meos_malloc_fn"],
+    realloc_fn: Annotated[_ffi.CData, "meos_realloc_fn"],
+    free_fn: Annotated[_ffi.CData, "meos_free_fn"],
+) -> Annotated[None, "void"]:
+    malloc_fn_converted = _ffi.cast("meos_malloc_fn", malloc_fn)
+    realloc_fn_converted = _ffi.cast("meos_realloc_fn", realloc_fn)
+    free_fn_converted = _ffi.cast("meos_free_fn", free_fn)
+    _lib.meos_initialize_allocator(malloc_fn_converted, realloc_fn_converted, free_fn_converted)
+    _check_error()
+
+
 def meos_error(errlevel: int, errcode: int, format: str) -> Annotated[None, "void"]:
     format_converted = format.encode("utf-8")
     _lib.meos_error(errlevel, errcode, format_converted)
@@ -478,6 +490,19 @@ def meos_errno_reset() -> Annotated[int, "int"]:
     result = _lib.meos_errno_reset()
     _check_error()
     return result
+
+
+def meos_initialize_noexit_error_handler() -> Annotated[None, "void"]:
+    _lib.meos_initialize_noexit_error_handler()
+    _check_error()
+
+
+def meos_initialize_interrupt_handler(
+    handler: Annotated[_ffi.CData, "interrupt_handler_fn"],
+) -> Annotated[None, "void"]:
+    handler_converted = _ffi.cast("interrupt_handler_fn", handler)
+    _lib.meos_initialize_interrupt_handler(handler_converted)
+    _check_error()
 
 
 def meos_array_create(elem_size: int) -> Annotated[_ffi.CData, "struct MeosArray *"]:
@@ -991,31 +1016,6 @@ def sptree_nn_cursor_close(cursor: Annotated[_ffi.CData, "struct SPNNCursor *"] 
     cursor_converted = _ffi.cast("struct SPNNCursor *", cursor) if cursor is not None else _ffi.NULL
     _disown(cursor)
     _lib.sptree_nn_cursor_close(cursor_converted)
-    _check_error()
-
-
-def meos_initialize_interrupt_handler(
-    handler: Annotated[_ffi.CData, "interrupt_handler_fn"],
-) -> Annotated[None, "void"]:
-    handler_converted = _ffi.cast("interrupt_handler_fn", handler)
-    _lib.meos_initialize_interrupt_handler(handler_converted)
-    _check_error()
-
-
-def meos_initialize_allocator(
-    malloc_fn: Annotated[_ffi.CData, "meos_malloc_fn"],
-    realloc_fn: Annotated[_ffi.CData, "meos_realloc_fn"],
-    free_fn: Annotated[_ffi.CData, "meos_free_fn"],
-) -> Annotated[None, "void"]:
-    malloc_fn_converted = _ffi.cast("meos_malloc_fn", malloc_fn)
-    realloc_fn_converted = _ffi.cast("meos_realloc_fn", realloc_fn)
-    free_fn_converted = _ffi.cast("meos_free_fn", free_fn)
-    _lib.meos_initialize_allocator(malloc_fn_converted, realloc_fn_converted, free_fn_converted)
-    _check_error()
-
-
-def meos_initialize_noexit_error_handler() -> Annotated[None, "void"]:
-    _lib.meos_initialize_noexit_error_handler()
     _check_error()
 
 
