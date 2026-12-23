@@ -462,49 +462,6 @@ def meos_initialize_allocator(
     _check_error()
 
 
-def meos_error(errlevel: int, errcode: int, format: str) -> Annotated[None, "void"]:
-    format_converted = format.encode("utf-8")
-    _lib.meos_error(errlevel, errcode, format_converted)
-    _check_error()
-
-
-def meos_errno() -> Annotated[int, "int"]:
-    result = _lib.meos_errno()
-    _check_error()
-    return result
-
-
-def meos_errno_set(err: int) -> Annotated[int, "int"]:
-    result = _lib.meos_errno_set(err)
-    _check_error()
-    return result
-
-
-def meos_errno_restore(err: int) -> Annotated[int, "int"]:
-    result = _lib.meos_errno_restore(err)
-    _check_error()
-    return result
-
-
-def meos_errno_reset() -> Annotated[int, "int"]:
-    result = _lib.meos_errno_reset()
-    _check_error()
-    return result
-
-
-def meos_initialize_noexit_error_handler() -> Annotated[None, "void"]:
-    _lib.meos_initialize_noexit_error_handler()
-    _check_error()
-
-
-def meos_initialize_interrupt_handler(
-    handler: Annotated[_ffi.CData, "interrupt_handler_fn"],
-) -> Annotated[None, "void"]:
-    handler_converted = _ffi.cast("interrupt_handler_fn", handler)
-    _lib.meos_initialize_interrupt_handler(handler_converted)
-    _check_error()
-
-
 def meos_array_create(elem_size: int) -> Annotated[_ffi.CData, "struct MeosArray *"]:
     result = _lib.meos_array_create(elem_size)
     _check_error()
@@ -557,6 +514,49 @@ def meos_array_destroy_free(array: Annotated[_ffi.CData, "struct MeosArray *"] |
     array_converted = _ffi.cast("struct MeosArray *", array) if array is not None else _ffi.NULL
     _disown(array)
     _lib.meos_array_destroy_free(array_converted)
+    _check_error()
+
+
+def meos_error(errlevel: int, errcode: int, format: str) -> Annotated[None, "void"]:
+    format_converted = format.encode("utf-8")
+    _lib.meos_error(errlevel, errcode, format_converted)
+    _check_error()
+
+
+def meos_errno() -> Annotated[int, "int"]:
+    result = _lib.meos_errno()
+    _check_error()
+    return result
+
+
+def meos_errno_set(err: int) -> Annotated[int, "int"]:
+    result = _lib.meos_errno_set(err)
+    _check_error()
+    return result
+
+
+def meos_errno_restore(err: int) -> Annotated[int, "int"]:
+    result = _lib.meos_errno_restore(err)
+    _check_error()
+    return result
+
+
+def meos_errno_reset() -> Annotated[int, "int"]:
+    result = _lib.meos_errno_reset()
+    _check_error()
+    return result
+
+
+def meos_initialize_noexit_error_handler() -> Annotated[None, "void"]:
+    _lib.meos_initialize_noexit_error_handler()
+    _check_error()
+
+
+def meos_initialize_interrupt_handler(
+    handler: Annotated[_ffi.CData, "interrupt_handler_fn"],
+) -> Annotated[None, "void"]:
+    handler_converted = _ffi.cast("interrupt_handler_fn", handler)
+    _lib.meos_initialize_interrupt_handler(handler_converted)
     _check_error()
 
 
