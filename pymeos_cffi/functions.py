@@ -73,7 +73,7 @@ def _take_string(ptr: Annotated[_ffi.CData, "char *"]) -> str | None:
     if ptr == _ffi.NULL:
         return None
     result = _ffi.string(ptr).decode("utf-8")
-    _lib.free(ptr)
+    _lib.meos_free(ptr)
     return result
 
 
@@ -82,7 +82,7 @@ def _take_bytes(ptr: Annotated[_ffi.CData, "uint8_t *"], size: int) -> bytes | N
     if ptr == _ffi.NULL:
         return None
     result = bytes(_ffi.buffer(ptr, size))
-    _lib.free(ptr)
+    _lib.meos_free(ptr)
     return result
 
 
@@ -131,7 +131,7 @@ def _recast(value: "_ffi.CData", ctype: str) -> "_ffi.CData":
         _ffi.gc(value, None)
     except TypeError:
         return cast
-    return _ffi.gc(cast, _lib.free)
+    return _ffi.gc(cast, _lib.meos_free)
 
 
 # -----------------------------------------------------------------------------
@@ -305,7 +305,7 @@ def interval_in(string: str, typmod: int) -> Annotated[_ffi.CData, "Interval *"]
     typmod_converted = _ffi.cast("int32_t", typmod)
     result = _lib.interval_in(string_converted, typmod_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_out(interv: Annotated[_ffi.CData, "const Interval *"]) -> Annotated[str, "char *"]:
@@ -372,7 +372,7 @@ def cstring_to_text(string: str) -> Annotated[_ffi.CData, "text *"]:
     string_converted = string.encode("utf-8")
     result = _lib.cstring_to_text(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def text_to_cstring(txt: Annotated[_ffi.CData, "const text *"]) -> Annotated[str, "char *"]:
@@ -459,6 +459,13 @@ def meos_initialize_allocator(
     realloc_fn_converted = _ffi.cast("meos_realloc_fn", realloc_fn)
     free_fn_converted = _ffi.cast("meos_free_fn", free_fn)
     _lib.meos_initialize_allocator(malloc_fn_converted, realloc_fn_converted, free_fn_converted)
+    _check_error()
+
+
+def meos_free(ptr: Annotated[_ffi.CData, "void *"] | None) -> Annotated[None, "void"]:
+    ptr_converted = _ffi.cast("void *", ptr) if ptr is not None else _ffi.NULL
+    _disown(ptr)
+    _lib.meos_free(ptr_converted)
     _check_error()
 
 
@@ -1133,7 +1140,7 @@ def bigintset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.bigintset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -1141,77 +1148,77 @@ def bigintspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: int) -> A
     value_converted = _ffi.cast("int64_t", value)
     result = _lib.bigintspan_expand(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_in(string: str) -> Annotated[_ffi.CData, "Span *"]:
     string_converted = string.encode("utf-8")
     result = _lib.bigintspan_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspanset_in(string: str) -> Annotated[_ffi.CData, "SpanSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.bigintspanset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.dateset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_in(string: str) -> Annotated[_ffi.CData, "Span *"]:
     string_converted = string.encode("utf-8")
     result = _lib.datespan_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_in(string: str) -> Annotated[_ffi.CData, "SpanSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.datespanset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.floatset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: float) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_expand(s_converted, value)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_in(string: str) -> Annotated[_ffi.CData, "Span *"]:
     string_converted = string.encode("utf-8")
     result = _lib.floatspan_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_in(string: str) -> Annotated[_ffi.CData, "SpanSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.floatspanset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.intset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -1219,21 +1226,21 @@ def intspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Anno
     value_converted = _ffi.cast("int32_t", value)
     result = _lib.intspan_expand(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_in(string: str) -> Annotated[_ffi.CData, "Span *"]:
     string_converted = string.encode("utf-8")
     result = _lib.intspan_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspanset_in(string: str) -> Annotated[_ffi.CData, "SpanSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.intspanset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_as_hexwkb(s: Annotated[_ffi.CData, "const Set *"], variant: int) -> Annotated[str, "char *"]:
@@ -1259,14 +1266,14 @@ def set_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "Set *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.set_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "Set *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.set_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_out(s: Annotated[_ffi.CData, "const Set *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -1301,14 +1308,14 @@ def span_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "Span *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.span_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "Span *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.span_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_out(s: Annotated[_ffi.CData, "const Span *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -1343,14 +1350,14 @@ def spanset_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "SpanSet *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.spanset_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "SpanSet *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.spanset_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_out(ss: Annotated[_ffi.CData, "const SpanSet *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -1366,35 +1373,35 @@ def textset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.textset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tstzset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_in(string: str) -> Annotated[_ffi.CData, "Span *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tstzspan_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_in(string: str) -> Annotated[_ffi.CData, "SpanSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tstzspanset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.bigintset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> Annotated[_ffi.CData, "Span *"]:
@@ -1402,14 +1409,14 @@ def bigintspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) ->
     upper_converted = _ffi.cast("int64_t", upper)
     result = _lib.bigintspan_make(lower_converted, upper_converted, lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.dateset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> Annotated[_ffi.CData, "Span *"]:
@@ -1417,27 +1424,27 @@ def datespan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> A
     upper_converted = _ffi.cast("DateADT", upper)
     result = _lib.datespan_make(lower_converted, upper_converted, lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_make(values: list[float]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.floatset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_make(lower: float, upper: float, lower_inc: bool, upper_inc: bool) -> Annotated[_ffi.CData, "Span *"]:
     result = _lib.floatspan_make(lower, upper, lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.intset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> Annotated[_ffi.CData, "Span *"]:
@@ -1445,49 +1452,49 @@ def intspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> An
     upper_converted = _ffi.cast("int32_t", upper)
     result = _lib.intspan_make(lower_converted, upper_converted, lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_copy(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_copy(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_copy(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.span_copy(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_copy(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_copy(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_make(spans: list[Annotated[_ffi.CData, "Span"]]) -> Annotated[_ffi.CData, "SpanSet *"]:
     spans_converted = spans
     result = _lib.spanset_make(spans_converted, len(spans))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textset_make(values: list[str]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = [cstring_to_text(x) for x in values]
     result = _lib.textset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.tstzset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> Annotated[_ffi.CData, "Span *"]:
@@ -1495,49 +1502,49 @@ def tstzspan_make(lower: int, upper: int, lower_inc: bool, upper_inc: bool) -> A
     upper_converted = _ffi.cast("TimestampTz", upper)
     result = _lib.tstzspan_make(lower_converted, upper_converted, lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_to_set(i: int) -> Annotated[_ffi.CData, "Set *"]:
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.bigint_to_set(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_to_span(i: int) -> Annotated[_ffi.CData, "Span *"]:
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.bigint_to_span(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_to_spanset(i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.bigint_to_spanset(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_to_set(d: int) -> Annotated[_ffi.CData, "Set *"]:
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.date_to_set(d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_to_span(d: int) -> Annotated[_ffi.CData, "Span *"]:
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.date_to_span(d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_to_spanset(d: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.date_to_spanset(d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_to_unix_days(d: int) -> Annotated[int, "int32_t"]:
@@ -1552,7 +1559,7 @@ def dateset_origins(s: Annotated[_ffi.CData, "const Set *"], zone: str) -> Annot
     zone_converted = cstring_to_text(zone)
     result = _lib.dateset_origins(s_converted, zone_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_origins_interval(
@@ -1563,144 +1570,144 @@ def dateset_origins_interval(
     local_converted = _ffi.cast("const Interval *", local)
     result = _lib.dateset_origins_interval(s_converted, zone_converted, local_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_to_tstzset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.dateset_to_tstzset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_to_tstzspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.datespan_to_tstzspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_weekdays(s: Annotated[_ffi.CData, "const Span *"], weekdays: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.datespan_weekdays(s_converted, weekdays)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_to_tstzspanset(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_to_tstzspanset(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_to_set(d: float) -> Annotated[_ffi.CData, "Set *"]:
     result = _lib.float_to_set(d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_to_span(d: float) -> Annotated[_ffi.CData, "Span *"]:
     result = _lib.float_to_span(d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_to_spanset(d: float) -> Annotated[_ffi.CData, "SpanSet *"]:
     result = _lib.float_to_spanset(d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_to_intset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_to_intset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_to_intspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_to_intspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_to_bigintspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_to_bigintspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_to_intspanset(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_to_intspanset(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_to_set(i: int) -> Annotated[_ffi.CData, "Set *"]:
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.int_to_set(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_to_span(i: int) -> Annotated[_ffi.CData, "Span *"]:
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.int_to_span(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_to_spanset(i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.int_to_spanset(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intset_to_floatset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intset_to_floatset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_to_floatspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intspan_to_floatspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_to_bigintspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intspan_to_bigintspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_to_intspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.bigintspan_to_intspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_to_floatspan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.bigintspan_to_floatspan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspanset_to_floatspanset(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intspanset_to_floatspanset(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_from_parts(months: int, days: int, us: int) -> Annotated[_ffi.CData, "Interval *"]:
@@ -1709,7 +1716,7 @@ def interval_from_parts(months: int, days: int, us: int) -> Annotated[_ffi.CData
     us_converted = _ffi.cast("int64_t", us)
     result = _lib.interval_from_parts(months_converted, days_converted, us_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_to_parts(
@@ -1733,28 +1740,28 @@ def set_to_span(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_to_span(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_to_spanset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_to_spanset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_to_spanset(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.span_to_spanset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def text_to_set(txt: str) -> Annotated[_ffi.CData, "Set *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_to_set(txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamp_to_unix_us(ts: int) -> Annotated[int, "int64_t"]:
@@ -1768,21 +1775,21 @@ def timestamptz_to_set(t: int) -> Annotated[_ffi.CData, "Set *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.timestamptz_to_set(t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_to_span(t: int) -> Annotated[_ffi.CData, "Span *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.timestamptz_to_span(t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_to_spanset(t: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.timestamptz_to_spanset(t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_to_unix_ms(t: int) -> Annotated[int, "int64_t"]:
@@ -1803,21 +1810,21 @@ def tstzset_to_dateset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ff
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tstzset_to_dateset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_to_datespan(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tstzspan_to_datespan(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_to_datespanset(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tstzspanset_to_datespanset(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def unix_days_to_date(days: int) -> Annotated[int, "DateADT"]:
@@ -1962,7 +1969,7 @@ def datespan_duration(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ff
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.datespan_duration(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "DateADT"]:
@@ -1993,7 +2000,7 @@ def datespanset_dates(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_dates(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_duration(
@@ -2002,7 +2009,7 @@ def datespanset_duration(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_duration(ss_converted, boundspan)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_end_date(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "DateADT"]:
@@ -2254,7 +2261,7 @@ def spanset_end_span(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_end_span(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_hash(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "uint32_t"]:
@@ -2297,14 +2304,14 @@ def spanset_span(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_span(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_span_n(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "Span *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_span_n(ss_converted, i)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_spanarr(
@@ -2321,7 +2328,7 @@ def spanset_start_span(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotate
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_start_span(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_upper_inc(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[bool, "bool"]:
@@ -2405,7 +2412,7 @@ def tstzspan_duration(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ff
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tstzspan_duration(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "TimestampTz"]:
@@ -2428,7 +2435,7 @@ def tstzspanset_duration(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tstzspanset_duration(ss_converted, boundspan)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_end_timestamptz(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "TimestampTz"]:
@@ -2463,7 +2470,7 @@ def tstzspanset_timestamps(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Anno
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tstzspanset_timestamps(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_timestamptz_n(
@@ -2490,7 +2497,7 @@ def bigintset_scale(s: Annotated[_ffi.CData, "const Set *"], width: int) -> Anno
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.bigintset_scale(s_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintset_shift_scale(
@@ -2501,7 +2508,7 @@ def bigintset_shift_scale(
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.bigintset_shift_scale(s_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -2509,7 +2516,7 @@ def bigintset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: int) -> Anno
     shift_converted = _ffi.cast("int64_t", shift)
     result = _lib.bigintset_shift(s_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_scale(s: Annotated[_ffi.CData, "const Span *"], width: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -2517,7 +2524,7 @@ def bigintspan_scale(s: Annotated[_ffi.CData, "const Span *"], width: int) -> An
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.bigintspan_scale(s_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_shift_scale(
@@ -2528,7 +2535,7 @@ def bigintspan_shift_scale(
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.bigintspan_shift_scale(s_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -2536,7 +2543,7 @@ def bigintspan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: int) -> An
     shift_converted = _ffi.cast("int64_t", shift)
     result = _lib.bigintspan_shift(s_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspanset_scale(ss: Annotated[_ffi.CData, "const SpanSet *"], width: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -2544,7 +2551,7 @@ def bigintspanset_scale(ss: Annotated[_ffi.CData, "const SpanSet *"], width: int
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.bigintspanset_scale(ss_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspanset_shift_scale(
@@ -2555,7 +2562,7 @@ def bigintspanset_shift_scale(
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.bigintspanset_shift_scale(ss_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspanset_shift(ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -2563,14 +2570,14 @@ def bigintspanset_shift(ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int
     shift_converted = _ffi.cast("int64_t", shift)
     result = _lib.bigintspanset_shift(ss_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_scale(s: Annotated[_ffi.CData, "const Set *"], width: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.dateset_scale(s_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_shift_scale(
@@ -2579,21 +2586,21 @@ def dateset_shift_scale(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.dateset_shift_scale(s_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def dateset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.dateset_shift(s_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_scale(s: Annotated[_ffi.CData, "const Span *"], width: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.datespan_scale(s_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_shift_scale(
@@ -2602,21 +2609,21 @@ def datespan_shift_scale(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.datespan_shift_scale(s_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.datespan_shift(s_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_scale(ss: Annotated[_ffi.CData, "const SpanSet *"], width: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_scale(ss_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_shift_scale(
@@ -2625,49 +2632,49 @@ def datespanset_shift_scale(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_shift_scale(ss_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_shift(ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.datespanset_shift(ss_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_ceil(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_ceil(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_degrees(s: Annotated[_ffi.CData, "const Set *"], normalize: bool) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_degrees(s_converted, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_floor(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_floor(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_radians(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_radians(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_scale(s: Annotated[_ffi.CData, "const Set *"], width: float) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_scale(s_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_shift_scale(
@@ -2676,56 +2683,56 @@ def floatset_shift_scale(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_shift_scale(s_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: float) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.floatset_shift(s_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_ceil(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_ceil(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_degrees(s: Annotated[_ffi.CData, "const Span *"], normalize: bool) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_degrees(s_converted, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_floor(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_floor(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_radians(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_radians(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_round(s: Annotated[_ffi.CData, "const Span *"], maxdd: int) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_round(s_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_scale(s: Annotated[_ffi.CData, "const Span *"], width: float) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_scale(s_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_shift_scale(
@@ -2734,28 +2741,28 @@ def floatspan_shift_scale(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_shift_scale(s_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: float) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.floatspan_shift(s_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_ceil(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_ceil(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_floor(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_floor(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_degrees(
@@ -2764,21 +2771,21 @@ def floatspanset_degrees(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_degrees(ss_converted, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_radians(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_radians(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_round(ss: Annotated[_ffi.CData, "const SpanSet *"], maxdd: int) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_round(ss_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_scale(
@@ -2787,7 +2794,7 @@ def floatspanset_scale(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_scale(ss_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_shift_scale(
@@ -2796,7 +2803,7 @@ def floatspanset_shift_scale(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_shift_scale(ss_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_shift(
@@ -2805,7 +2812,7 @@ def floatspanset_shift(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.floatspanset_shift(ss_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intset_scale(s: Annotated[_ffi.CData, "const Set *"], width: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -2813,7 +2820,7 @@ def intset_scale(s: Annotated[_ffi.CData, "const Set *"], width: int) -> Annotat
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.intset_scale(s_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intset_shift_scale(
@@ -2824,7 +2831,7 @@ def intset_shift_scale(
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.intset_shift_scale(s_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -2832,7 +2839,7 @@ def intset_shift(s: Annotated[_ffi.CData, "const Set *"], shift: int) -> Annotat
     shift_converted = _ffi.cast("int32_t", shift)
     result = _lib.intset_shift(s_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_scale(s: Annotated[_ffi.CData, "const Span *"], width: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -2840,7 +2847,7 @@ def intspan_scale(s: Annotated[_ffi.CData, "const Span *"], width: int) -> Annot
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.intspan_scale(s_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_shift_scale(
@@ -2851,7 +2858,7 @@ def intspan_shift_scale(
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.intspan_shift_scale(s_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -2859,7 +2866,7 @@ def intspan_shift(s: Annotated[_ffi.CData, "const Span *"], shift: int) -> Annot
     shift_converted = _ffi.cast("int32_t", shift)
     result = _lib.intspan_shift(s_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspanset_scale(ss: Annotated[_ffi.CData, "const SpanSet *"], width: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -2867,7 +2874,7 @@ def intspanset_scale(ss: Annotated[_ffi.CData, "const SpanSet *"], width: int) -
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.intspanset_scale(ss_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspanset_shift_scale(
@@ -2878,7 +2885,7 @@ def intspanset_shift_scale(
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.intspanset_shift_scale(ss_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspanset_shift(ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -2886,7 +2893,7 @@ def intspanset_shift(ss: Annotated[_ffi.CData, "const SpanSet *"], shift: int) -
     shift_converted = _ffi.cast("int32_t", shift)
     result = _lib.intspanset_shift(ss_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_expand(
@@ -2896,14 +2903,14 @@ def tstzspan_expand(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.tstzspan_expand(s_converted, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_round(s: Annotated[_ffi.CData, "const Set *"], maxdd: int) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_round(s_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textcat_text_textset(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -2911,7 +2918,7 @@ def textcat_text_textset(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> A
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textcat_text_textset(txt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textcat_textset_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
@@ -2919,28 +2926,28 @@ def textcat_textset_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> A
     txt_converted = cstring_to_text(txt)
     result = _lib.textcat_textset_text(s_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textset_initcap(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textset_initcap(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textset_lower(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textset_lower(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textset_upper(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textset_upper(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_tprecision(
@@ -2961,7 +2968,7 @@ def tstzset_scale(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzset_scale(s_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_shift(
@@ -2971,7 +2978,7 @@ def tstzset_shift(
     shift_converted = _ffi.cast("const Interval *", shift)
     result = _lib.tstzset_shift(s_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_shift_scale(
@@ -2984,7 +2991,7 @@ def tstzset_shift_scale(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzset_shift_scale(s_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_tprecision(
@@ -2995,7 +3002,7 @@ def tstzset_tprecision(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.tstzset_tprecision(s_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_scale(
@@ -3005,7 +3012,7 @@ def tstzspan_scale(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzspan_scale(s_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_shift(
@@ -3015,7 +3022,7 @@ def tstzspan_shift(
     shift_converted = _ffi.cast("const Interval *", shift)
     result = _lib.tstzspan_shift(s_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_shift_scale(
@@ -3028,7 +3035,7 @@ def tstzspan_shift_scale(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzspan_shift_scale(s_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_tprecision(
@@ -3039,7 +3046,7 @@ def tstzspan_tprecision(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.tstzspan_tprecision(s_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_scale(
@@ -3049,7 +3056,7 @@ def tstzspanset_scale(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzspanset_scale(ss_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_shift(
@@ -3059,7 +3066,7 @@ def tstzspanset_shift(
     shift_converted = _ffi.cast("const Interval *", shift)
     result = _lib.tstzspanset_shift(ss_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_shift_scale(
@@ -3072,7 +3079,7 @@ def tstzspanset_shift_scale(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzspanset_shift_scale(ss_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_tprecision(
@@ -3083,7 +3090,7 @@ def tstzspanset_tprecision(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.tstzspanset_tprecision(ss_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_cmp(
@@ -5253,7 +5260,7 @@ def intersection_bigint_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> 
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_bigint_set(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_bigint_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -5261,7 +5268,7 @@ def intersection_bigint_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_bigint_span(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_bigint_spanset(
@@ -5271,7 +5278,7 @@ def intersection_bigint_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_bigint_spanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_date_set(d: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5279,7 +5286,7 @@ def intersection_date_set(d: int, s: Annotated[_ffi.CData, "const Set *"]) -> An
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_date_set(d_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_date_span(d: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -5287,7 +5294,7 @@ def intersection_date_span(d: int, s: Annotated[_ffi.CData, "const Span *"]) -> 
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_date_span(d_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_date_spanset(
@@ -5297,21 +5304,21 @@ def intersection_date_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_date_spanset(d_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_float_set(d: float, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_float_set(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_float_span(d: float, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_float_span(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_float_spanset(
@@ -5320,7 +5327,7 @@ def intersection_float_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_float_spanset(d, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5328,7 +5335,7 @@ def intersection_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Ann
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_int_set(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -5336,7 +5343,7 @@ def intersection_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> A
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_int_span(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_int_spanset(
@@ -5346,7 +5353,7 @@ def intersection_int_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_int_spanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_bigint(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5354,7 +5361,7 @@ def intersection_set_bigint(s: Annotated[_ffi.CData, "const Set *"], i: int) -> 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.intersection_set_bigint(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_date(s: Annotated[_ffi.CData, "const Set *"], d: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5362,14 +5369,14 @@ def intersection_set_date(s: Annotated[_ffi.CData, "const Set *"], d: int) -> An
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.intersection_set_date(s_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_set_float(s_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5377,7 +5384,7 @@ def intersection_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.intersection_set_int(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_set(
@@ -5387,7 +5394,7 @@ def intersection_set_set(
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.intersection_set_set(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_span(
@@ -5397,7 +5404,7 @@ def intersection_set_span(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_set_span(set_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_spanset(
@@ -5407,7 +5414,7 @@ def intersection_set_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_set_spanset(set_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
@@ -5415,7 +5422,7 @@ def intersection_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> 
     txt_converted = cstring_to_text(txt)
     result = _lib.intersection_set_text(s_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5423,7 +5430,7 @@ def intersection_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.intersection_set_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -5431,7 +5438,7 @@ def intersection_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.intersection_span_bigint(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_date(s: Annotated[_ffi.CData, "const Span *"], d: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -5439,14 +5446,14 @@ def intersection_span_date(s: Annotated[_ffi.CData, "const Span *"], d: int) -> 
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.intersection_span_date(s_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_span_float(s_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -5454,7 +5461,7 @@ def intersection_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> A
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.intersection_span_int(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_set(
@@ -5464,7 +5471,7 @@ def intersection_span_set(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.intersection_span_set(s_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_span(
@@ -5474,7 +5481,7 @@ def intersection_span_span(
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.intersection_span_span(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_spanset(
@@ -5484,7 +5491,7 @@ def intersection_span_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_span_spanset(s_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -5492,7 +5499,7 @@ def intersection_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: i
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.intersection_span_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_bigint(
@@ -5502,7 +5509,7 @@ def intersection_spanset_bigint(
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.intersection_spanset_bigint(ss_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_date(
@@ -5512,7 +5519,7 @@ def intersection_spanset_date(
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.intersection_spanset_date(ss_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_float(
@@ -5521,7 +5528,7 @@ def intersection_spanset_float(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_spanset_float(ss_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_int(
@@ -5531,7 +5538,7 @@ def intersection_spanset_int(
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.intersection_spanset_int(ss_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_set(
@@ -5541,7 +5548,7 @@ def intersection_spanset_set(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.intersection_spanset_set(ss_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_span(
@@ -5551,7 +5558,7 @@ def intersection_spanset_span(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_spanset_span(ss_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_spanset(
@@ -5561,7 +5568,7 @@ def intersection_spanset_spanset(
     ss2_converted = _ffi.cast("const SpanSet *", ss2)
     result = _lib.intersection_spanset_spanset(ss1_converted, ss2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_timestamptz(
@@ -5571,7 +5578,7 @@ def intersection_spanset_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.intersection_spanset_timestamptz(ss_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_text_set(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5579,7 +5586,7 @@ def intersection_text_set(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> 
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_text_set(txt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_timestamptz_set(t: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5587,7 +5594,7 @@ def intersection_timestamptz_set(t: int, s: Annotated[_ffi.CData, "const Set *"]
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_timestamptz_set(t_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_timestamptz_span(t: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -5595,7 +5602,7 @@ def intersection_timestamptz_span(t: int, s: Annotated[_ffi.CData, "const Span *
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_timestamptz_span(t_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_timestamptz_spanset(
@@ -5605,7 +5612,7 @@ def intersection_timestamptz_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_timestamptz_spanset(t_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_bigint_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5613,7 +5620,7 @@ def minus_bigint_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotat
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_bigint_set(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_bigint_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5621,7 +5628,7 @@ def minus_bigint_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annot
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_bigint_span(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_bigint_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5629,7 +5636,7 @@ def minus_bigint_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_bigint_spanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_date_set(d: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5637,7 +5644,7 @@ def minus_date_set(d: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_date_set(d_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_date_span(d: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5645,7 +5652,7 @@ def minus_date_span(d: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotat
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_date_span(d_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_date_spanset(d: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5653,28 +5660,28 @@ def minus_date_spanset(d: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> 
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_date_spanset(d_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_float_set(d: float, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_float_set(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_float_span(d: float, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_float_span(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_float_spanset(d: float, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_float_spanset(d, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5682,7 +5689,7 @@ def minus_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_int_set(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5690,7 +5697,7 @@ def minus_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotate
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_int_span(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5698,7 +5705,7 @@ def minus_int_spanset(i: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> A
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_int_spanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_bigint(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5706,7 +5713,7 @@ def minus_set_bigint(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotat
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.minus_set_bigint(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_date(s: Annotated[_ffi.CData, "const Set *"], d: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5714,14 +5721,14 @@ def minus_set_date(s: Annotated[_ffi.CData, "const Set *"], d: int) -> Annotated
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.minus_set_date(s_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_set_float(s_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5729,7 +5736,7 @@ def minus_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.minus_set_int(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_set(
@@ -5739,7 +5746,7 @@ def minus_set_set(
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.minus_set_set(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_span(
@@ -5749,7 +5756,7 @@ def minus_set_span(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_set_span(set_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_spanset(
@@ -5759,7 +5766,7 @@ def minus_set_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_set_spanset(set_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
@@ -5767,7 +5774,7 @@ def minus_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotat
     txt_converted = cstring_to_text(txt)
     result = _lib.minus_set_text(s_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -5775,7 +5782,7 @@ def minus_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int) -> An
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.minus_set_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5783,7 +5790,7 @@ def minus_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annot
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.minus_span_bigint(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_date(s: Annotated[_ffi.CData, "const Span *"], d: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5791,14 +5798,14 @@ def minus_span_date(s: Annotated[_ffi.CData, "const Span *"], d: int) -> Annotat
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.minus_span_date(s_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_span_float(s_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5806,7 +5813,7 @@ def minus_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotate
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.minus_span_int(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_set(
@@ -5816,7 +5823,7 @@ def minus_span_set(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.minus_span_set(s_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_span(
@@ -5826,7 +5833,7 @@ def minus_span_span(
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.minus_span_span(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_spanset(
@@ -5836,7 +5843,7 @@ def minus_span_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_span_spanset(s_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5844,7 +5851,7 @@ def minus_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: int) -> 
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.minus_span_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_bigint(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5852,7 +5859,7 @@ def minus_spanset_bigint(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.minus_spanset_bigint(ss_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_date(ss: Annotated[_ffi.CData, "const SpanSet *"], d: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5860,14 +5867,14 @@ def minus_spanset_date(ss: Annotated[_ffi.CData, "const SpanSet *"], d: int) -> 
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.minus_spanset_date(ss_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_spanset_float(ss_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5875,7 +5882,7 @@ def minus_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> A
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.minus_spanset_int(ss_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_set(
@@ -5885,7 +5892,7 @@ def minus_spanset_set(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.minus_spanset_set(ss_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_span(
@@ -5895,7 +5902,7 @@ def minus_spanset_span(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_spanset_span(ss_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_spanset(
@@ -5905,7 +5912,7 @@ def minus_spanset_spanset(
     ss2_converted = _ffi.cast("const SpanSet *", ss2)
     result = _lib.minus_spanset_spanset(ss1_converted, ss2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_timestamptz(
@@ -5915,7 +5922,7 @@ def minus_spanset_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.minus_spanset_timestamptz(ss_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_text_set(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5923,7 +5930,7 @@ def minus_text_set(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> Annotat
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_text_set(txt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_timestamptz_set(t: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5931,7 +5938,7 @@ def minus_timestamptz_set(t: int, s: Annotated[_ffi.CData, "const Set *"]) -> An
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_timestamptz_set(t_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_timestamptz_span(t: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5939,7 +5946,7 @@ def minus_timestamptz_span(t: int, s: Annotated[_ffi.CData, "const Span *"]) -> 
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_timestamptz_span(t_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_timestamptz_spanset(
@@ -5949,7 +5956,7 @@ def minus_timestamptz_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_timestamptz_spanset(t_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_bigint_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5957,7 +5964,7 @@ def union_bigint_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotat
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_bigint_set(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_bigint_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5965,7 +5972,7 @@ def union_bigint_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annot
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_bigint_span(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_bigint_spanset(i: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5973,7 +5980,7 @@ def union_bigint_spanset(i: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Anno
     ss_converted = _ffi.cast("SpanSet *", ss)
     result = _lib.union_bigint_spanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_date_set(d: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -5981,7 +5988,7 @@ def union_date_set(d: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_date_set(d_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_date_span(d: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5989,7 +5996,7 @@ def union_date_span(d: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotat
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_date_span(d_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_date_spanset(d: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -5997,28 +6004,28 @@ def union_date_spanset(d: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annota
     ss_converted = _ffi.cast("SpanSet *", ss)
     result = _lib.union_date_spanset(d_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_float_set(d: float, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_float_set(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_float_span(d: float, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_float_span(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_float_spanset(d: float, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("SpanSet *", ss)
     result = _lib.union_float_spanset(d, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -6026,7 +6033,7 @@ def union_int_set(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_int_set(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6034,7 +6041,7 @@ def union_int_span(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotate
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_int_span(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_int_spanset(i: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6042,7 +6049,7 @@ def union_int_spanset(i: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotat
     ss_converted = _ffi.cast("SpanSet *", ss)
     result = _lib.union_int_spanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_bigint(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6050,7 +6057,7 @@ def union_set_bigint(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotat
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.union_set_bigint(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_date(s: Annotated[_ffi.CData, "const Set *"], d: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6058,14 +6065,14 @@ def union_set_date(s: Annotated[_ffi.CData, "const Set *"], d: int) -> Annotated
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.union_set_date(s_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_float(s: Annotated[_ffi.CData, "const Set *"], d: float) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_set_float(s_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6073,7 +6080,7 @@ def union_set_int(s: Annotated[_ffi.CData, "const Set *"], i: int) -> Annotated[
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.union_set_int(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_set(
@@ -6083,7 +6090,7 @@ def union_set_set(
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.union_set_set(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_span(
@@ -6093,7 +6100,7 @@ def union_set_span(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_set_span(set_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_spanset(
@@ -6103,7 +6110,7 @@ def union_set_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.union_set_spanset(set_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotated[_ffi.CData, "Set *"]:
@@ -6111,7 +6118,7 @@ def union_set_text(s: Annotated[_ffi.CData, "const Set *"], txt: str) -> Annotat
     txt_converted = cstring_to_text(txt)
     result = _lib.union_set_text(s_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6119,7 +6126,7 @@ def union_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int) -> An
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.union_set_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6127,7 +6134,7 @@ def union_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annot
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.union_span_bigint(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_date(s: Annotated[_ffi.CData, "const Span *"], d: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6135,14 +6142,14 @@ def union_span_date(s: Annotated[_ffi.CData, "const Span *"], d: int) -> Annotat
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.union_span_date(s_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_float(s: Annotated[_ffi.CData, "const Span *"], d: float) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_span_float(s_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6150,7 +6157,7 @@ def union_span_int(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotate
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.union_span_int(s_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_set(
@@ -6160,7 +6167,7 @@ def union_span_set(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.union_span_set(s_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_span(
@@ -6170,7 +6177,7 @@ def union_span_span(
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.union_span_span(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_spanset(
@@ -6180,7 +6187,7 @@ def union_span_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.union_span_spanset(s_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6188,7 +6195,7 @@ def union_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: int) -> 
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.union_span_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_bigint(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6196,7 +6203,7 @@ def union_spanset_bigint(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.union_spanset_bigint(ss_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_date(ss: Annotated[_ffi.CData, "const SpanSet *"], d: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6204,14 +6211,14 @@ def union_spanset_date(ss: Annotated[_ffi.CData, "const SpanSet *"], d: int) -> 
     d_converted = _ffi.cast("DateADT", d)
     result = _lib.union_spanset_date(ss_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_float(ss: Annotated[_ffi.CData, "const SpanSet *"], d: float) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.union_spanset_float(ss_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6219,7 +6226,7 @@ def union_spanset_int(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> A
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.union_spanset_int(ss_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_set(
@@ -6229,7 +6236,7 @@ def union_spanset_set(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.union_spanset_set(ss_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_span(
@@ -6239,7 +6246,7 @@ def union_spanset_span(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_spanset_span(ss_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_spanset(
@@ -6249,7 +6256,7 @@ def union_spanset_spanset(
     ss2_converted = _ffi.cast("const SpanSet *", ss2)
     result = _lib.union_spanset_spanset(ss1_converted, ss2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_timestamptz(
@@ -6259,7 +6266,7 @@ def union_spanset_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.union_spanset_timestamptz(ss_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_text_set(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -6267,7 +6274,7 @@ def union_text_set(txt: str, s: Annotated[_ffi.CData, "const Set *"]) -> Annotat
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_text_set(txt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_timestamptz_set(t: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -6275,7 +6282,7 @@ def union_timestamptz_set(t: int, s: Annotated[_ffi.CData, "const Set *"]) -> An
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_timestamptz_set(t_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_timestamptz_span(t: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6283,7 +6290,7 @@ def union_timestamptz_span(t: int, s: Annotated[_ffi.CData, "const Span *"]) -> 
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_timestamptz_span(t_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_timestamptz_spanset(t: int, ss: Annotated[_ffi.CData, "SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6291,7 +6298,7 @@ def union_timestamptz_spanset(t: int, ss: Annotated[_ffi.CData, "SpanSet *"]) ->
     ss_converted = _ffi.cast("SpanSet *", ss)
     result = _lib.union_timestamptz_spanset(t_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_bigintset_bigintset(
@@ -6570,7 +6577,7 @@ def distance_set_timestamptz(s: Annotated[_ffi.CData, "const Set *"], t: int) ->
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.distance_set_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[int, "int64_t"]:
@@ -6609,7 +6616,7 @@ def distance_span_timestamptz(s: Annotated[_ffi.CData, "const Span *"], t: int) 
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.distance_span_timestamptz(s_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_spanset_bigint(ss: Annotated[_ffi.CData, "const SpanSet *"], i: int) -> Annotated[int, "int64_t"]:
@@ -6650,7 +6657,7 @@ def distance_spanset_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.distance_spanset_timestamptz(ss_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzset_tstzset(
@@ -6660,7 +6667,7 @@ def distance_tstzset_tstzset(
     s2_converted = _ffi.cast("const Set *", s2)
     result = _lib.distance_tstzset_tstzset(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzset_tstzspan(
@@ -6670,7 +6677,7 @@ def distance_tstzset_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.distance_tstzset_tstzspan(set_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzset_tstzspanset(
@@ -6680,7 +6687,7 @@ def distance_tstzset_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.distance_tstzset_tstzspanset(set_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspan_tstzspan(
@@ -6690,7 +6697,7 @@ def distance_tstzspan_tstzspan(
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.distance_tstzspan_tstzspan(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspanset_tstzspan(
@@ -6700,7 +6707,7 @@ def distance_tstzspanset_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.distance_tstzspanset_tstzspan(ss_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspanset_tstzspanset(
@@ -6710,7 +6717,7 @@ def distance_tstzspanset_tstzspanset(
     ss2_converted = _ffi.cast("const SpanSet *", ss2)
     result = _lib.distance_tstzspanset_tstzspanset(ss1_converted, ss2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, i: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -6719,7 +6726,7 @@ def bigint_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, i: int)
     _disown(state)
     result = _lib.bigint_extent_transfn(state_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6728,7 +6735,7 @@ def bigint_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, i: int) -
     _disown(state)
     result = _lib.bigint_union_transfn(state_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, d: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -6737,7 +6744,7 @@ def date_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, d: int) -
     _disown(state)
     result = _lib.date_extent_transfn(state_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, d: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6746,7 +6753,7 @@ def date_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, d: int) -> 
     _disown(state)
     result = _lib.date_union_transfn(state_converted, d_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, d: float) -> Annotated[_ffi.CData, "Span *"]:
@@ -6754,7 +6761,7 @@ def float_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, d: float
     _disown(state)
     result = _lib.float_extent_transfn(state_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, d: float) -> Annotated[_ffi.CData, "Set *"]:
@@ -6762,7 +6769,7 @@ def float_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, d: float) 
     _disown(state)
     result = _lib.float_union_transfn(state_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, i: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -6771,7 +6778,7 @@ def int_extent_transfn(state: Annotated[_ffi.CData, "Span *"] | None, i: int) ->
     _disown(state)
     result = _lib.int_extent_transfn(state_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, i: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6780,7 +6787,7 @@ def int_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, i: int) -> A
     _disown(state)
     result = _lib.int_union_transfn(state_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_extent_transfn(
@@ -6791,7 +6798,7 @@ def set_extent_transfn(
     _disown(state)
     result = _lib.set_extent_transfn(state_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_union_combinefn(
@@ -6802,7 +6809,7 @@ def set_union_combinefn(
     _disown(state1)
     result = _lib.set_union_combinefn(state1_converted, state2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_union_finalfn(state: Annotated[_ffi.CData, "Set *"] | None) -> Annotated[_ffi.CData, "Set *"]:
@@ -6810,7 +6817,7 @@ def set_union_finalfn(state: Annotated[_ffi.CData, "Set *"] | None) -> Annotated
     _disown(state)
     result = _lib.set_union_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_union_transfn(
@@ -6821,14 +6828,14 @@ def set_union_transfn(
     _disown(state)
     result = _lib.set_union_transfn(state_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def setstate_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "Set *"]:
     bytes_converted = _ffi.new("uint8_t []", bytes)
     result = _lib.setstate_deserialize(bytes_converted, len(bytes))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def setstate_serialize(state: Annotated[_ffi.CData, "const Set *"]) -> bytes:
@@ -6847,7 +6854,7 @@ def span_extent_transfn(
     _disown(state)
     result = _lib.span_extent_transfn(state_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_union_transfn(
@@ -6858,7 +6865,7 @@ def span_union_transfn(
     _disown(state)
     result = _lib.span_union_transfn(state_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_extent_transfn(
@@ -6869,7 +6876,7 @@ def spanset_extent_transfn(
     _disown(state)
     result = _lib.spanset_extent_transfn(state_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_union_combinefn(
@@ -6880,7 +6887,7 @@ def spanset_union_combinefn(
     _disown(state1)
     result = _lib.spanset_union_combinefn(state1_converted, state2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_union_finalfn(state: Annotated[_ffi.CData, "SpanSet *"] | None) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -6888,7 +6895,7 @@ def spanset_union_finalfn(state: Annotated[_ffi.CData, "SpanSet *"] | None) -> A
     _disown(state)
     result = _lib.spanset_union_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_union_transfn(
@@ -6899,14 +6906,14 @@ def spanset_union_transfn(
     _disown(state)
     result = _lib.spanset_union_transfn(state_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spansetstate_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "SpanSet *"]:
     bytes_converted = _ffi.new("uint8_t []", bytes)
     result = _lib.spansetstate_deserialize(bytes_converted, len(bytes))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spansetstate_serialize(state: Annotated[_ffi.CData, "const SpanSet *"]) -> bytes:
@@ -6923,7 +6930,7 @@ def text_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, txt: str) -
     _disown(state)
     result = _lib.text_union_transfn(state_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_extent_transfn(
@@ -6934,7 +6941,7 @@ def timestamptz_extent_transfn(
     _disown(state)
     result = _lib.timestamptz_extent_transfn(state_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, t: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -6943,7 +6950,7 @@ def timestamptz_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, t: i
     _disown(state)
     result = _lib.timestamptz_union_transfn(state_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[int, "int64_t"]:
@@ -6973,7 +6980,7 @@ def bigintspan_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[_ffi.C
     vorigin_converted = _ffi.cast("int64_t", vorigin)
     result = _lib.bigintspan_get_bin(value_converted, vsize_converted, vorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigintspanset_bins(
@@ -7022,7 +7029,7 @@ def datespan_get_bin(
     torigin_converted = _ffi.cast("DateADT", torigin)
     result = _lib.datespan_get_bin(d_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def datespanset_bins(
@@ -7059,7 +7066,7 @@ def floatspan_bins(
 def floatspan_get_bin(value: float, vsize: float, vorigin: float) -> Annotated[_ffi.CData, "Span *"]:
     result = _lib.floatspan_get_bin(value, vsize, vorigin)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def floatspanset_bins(
@@ -7099,7 +7106,7 @@ def intspan_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[_ffi.CDat
     vorigin_converted = _ffi.cast("int32_t", vorigin)
     result = _lib.intspan_get_bin(value_converted, vsize_converted, vorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intspanset_bins(
@@ -7148,7 +7155,7 @@ def tstzspan_get_bin(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.tstzspan_get_bin(t_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_bins(
@@ -7189,21 +7196,21 @@ def tbox_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "TBox *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.tbox_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "TBox *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.tbox_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_in(string: str) -> Annotated[_ffi.CData, "TBox *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbox_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_out(bbox: Annotated[_ffi.CData, "const TBox *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -7219,14 +7226,14 @@ def float_timestamptz_to_tbox(d: float, t: int) -> Annotated[_ffi.CData, "TBox *
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.float_timestamptz_to_tbox(d, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_tstzspan_to_tbox(d: float, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.float_tstzspan_to_tbox(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_timestamptz_to_tbox(i: int, t: int) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7234,7 +7241,7 @@ def int_timestamptz_to_tbox(i: int, t: int) -> Annotated[_ffi.CData, "TBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.int_timestamptz_to_tbox(i_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_timestamptz_to_tbox(i: int, t: int) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7242,7 +7249,7 @@ def bigint_timestamptz_to_tbox(i: int, t: int) -> Annotated[_ffi.CData, "TBox *"
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.bigint_timestamptz_to_tbox(i_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_tstzspan_to_tbox(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7250,7 +7257,7 @@ def int_tstzspan_to_tbox(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> An
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.int_tstzspan_to_tbox(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_tstzspan_to_tbox(i: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7258,7 +7265,7 @@ def bigint_tstzspan_to_tbox(i: int, s: Annotated[_ffi.CData, "const Span *"]) ->
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.bigint_tstzspan_to_tbox(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numspan_tstzspan_to_tbox(
@@ -7268,7 +7275,7 @@ def numspan_tstzspan_to_tbox(
     p_converted = _ffi.cast("const Span *", p)
     result = _lib.numspan_tstzspan_to_tbox(s_converted, p_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numspan_timestamptz_to_tbox(span: Annotated[_ffi.CData, "const Span *"], t: int) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7276,14 +7283,14 @@ def numspan_timestamptz_to_tbox(span: Annotated[_ffi.CData, "const Span *"], t: 
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.numspan_timestamptz_to_tbox(span_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_copy(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_copy(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_make(
@@ -7293,90 +7300,90 @@ def tbox_make(
     p_converted = _ffi.cast("const Span *", p) if p is not None else _ffi.NULL
     result = _lib.tbox_make(s_converted, p_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_to_tbox(d: float) -> Annotated[_ffi.CData, "TBox *"]:
     result = _lib.float_to_tbox(d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def int_to_tbox(i: int) -> Annotated[_ffi.CData, "TBox *"]:
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.int_to_tbox(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bigint_to_tbox(i: int) -> Annotated[_ffi.CData, "TBox *"]:
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.bigint_to_tbox(i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_to_tbox(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_to_tbox(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_to_tbox(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "TBox *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.span_to_tbox(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_to_tbox(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "TBox *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_to_tbox(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_to_intspan(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_to_intspan(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_to_bigintspan(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_to_bigintspan(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_to_floatspan(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_to_floatspan(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_to_span(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_to_span(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_to_tstzspan(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_to_tstzspan(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_to_tbox(t: int) -> Annotated[_ffi.CData, "TBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.timestamptz_to_tbox(t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_hash(bbox: Annotated[_ffi.CData, "const TBox *"]) -> Annotated[int, "uint32_t"]:
@@ -7552,14 +7559,14 @@ def tfloatbox_expand(bbox: Annotated[_ffi.CData, "const TBox *"], d: float) -> A
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tfloatbox_expand(bbox_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintbox_expand(bbox: Annotated[_ffi.CData, "const TBox *"], i: int) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tintbox_expand(bbox_converted, i)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_expand_time(
@@ -7569,21 +7576,21 @@ def tbox_expand_time(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.tbox_expand_time(bbox_converted, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_round(bbox: Annotated[_ffi.CData, "const TBox *"], maxdd: int) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tbox_round(bbox_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatbox_scale_value(bbox: Annotated[_ffi.CData, "const TBox *"], width: float) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tfloatbox_scale_value(bbox_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatbox_shift_scale_value(
@@ -7592,21 +7599,21 @@ def tfloatbox_shift_scale_value(
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tfloatbox_shift_scale_value(bbox_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatbox_shift_value(bbox: Annotated[_ffi.CData, "const TBox *"], shift: float) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tfloatbox_shift_value(bbox_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintbox_scale_value(bbox: Annotated[_ffi.CData, "const TBox *"], width: int) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tintbox_scale_value(bbox_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintbox_shift_scale_value(
@@ -7615,14 +7622,14 @@ def tintbox_shift_scale_value(
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tintbox_shift_scale_value(bbox_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintbox_shift_value(bbox: Annotated[_ffi.CData, "const TBox *"], shift: int) -> Annotated[_ffi.CData, "TBox *"]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tintbox_shift_value(bbox_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_scale_time(
@@ -7632,7 +7639,7 @@ def tbox_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tbox_scale_time(bbox_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_shift_scale_time(
@@ -7645,7 +7652,7 @@ def tbox_shift_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tbox_shift_scale_time(bbox_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_shift_time(
@@ -7655,7 +7662,7 @@ def tbox_shift_time(
     shift_converted = _ffi.cast("const Interval *", shift)
     result = _lib.tbox_shift_time(bbox_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintbox_expand(bbox: Annotated[_ffi.CData, "const TBox *"], i: int) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7663,7 +7670,7 @@ def tbigintbox_expand(bbox: Annotated[_ffi.CData, "const TBox *"], i: int) -> An
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tbigintbox_expand(bbox_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintbox_scale_value(bbox: Annotated[_ffi.CData, "const TBox *"], width: int) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7671,7 +7678,7 @@ def tbigintbox_scale_value(bbox: Annotated[_ffi.CData, "const TBox *"], width: i
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.tbigintbox_scale_value(bbox_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintbox_shift_scale_value(
@@ -7682,7 +7689,7 @@ def tbigintbox_shift_scale_value(
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.tbigintbox_shift_scale_value(bbox_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintbox_shift_value(bbox: Annotated[_ffi.CData, "const TBox *"], shift: int) -> Annotated[_ffi.CData, "TBox *"]:
@@ -7690,7 +7697,7 @@ def tbigintbox_shift_value(bbox: Annotated[_ffi.CData, "const TBox *"], shift: i
     shift_converted = _ffi.cast("int64_t", shift)
     result = _lib.tbigintbox_shift_value(bbox_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_tbox_tbox(
@@ -7700,7 +7707,7 @@ def union_tbox_tbox(
     box2_converted = _ffi.cast("const TBox *", box2)
     result = _lib.union_tbox_tbox(box1_converted, box2_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_tbox_tbox(
@@ -7710,7 +7717,7 @@ def intersection_tbox_tbox(
     box2_converted = _ffi.cast("const TBox *", box2)
     result = _lib.intersection_tbox_tbox(box1_converted, box2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def adjacent_tbox_tbox(
@@ -8465,14 +8472,14 @@ def tbool_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbool_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbool_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_as_hexwkb(temp: Annotated[_ffi.CData, "const Temporal *"], variant: int) -> Annotated[str, "char *"]:
@@ -8546,14 +8553,14 @@ def temporal_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "Temporal *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.temporal_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "Temporal *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.temporal_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_out(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -8576,56 +8583,56 @@ def tfloat_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloat_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloat_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tint_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigint_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttext_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttext_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_from_base_temp(
@@ -8634,14 +8641,14 @@ def tbool_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbool_from_base_temp(b, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolinst_make(b: bool, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tboolinst_make(b, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseq_from_base_tstzset(
@@ -8650,7 +8657,7 @@ def tboolseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tboolseq_from_base_tstzset(b, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseq_from_base_tstzspan(
@@ -8659,7 +8666,7 @@ def tboolseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tboolseq_from_base_tstzspan(b, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseqset_from_base_tstzspanset(
@@ -8668,14 +8675,14 @@ def tboolseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tboolseqset_from_base_tstzspanset(b, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_copy(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_copy(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_from_base_temp(
@@ -8684,14 +8691,14 @@ def tfloat_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_from_base_temp(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatinst_make(d: float, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tfloatinst_make(d, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseq_from_base_tstzset(
@@ -8700,7 +8707,7 @@ def tfloatseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tfloatseq_from_base_tstzset(d, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseq_from_base_tstzspan(
@@ -8709,7 +8716,7 @@ def tfloatseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tfloatseq_from_base_tstzspan(d, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseqset_from_base_tstzspanset(
@@ -8718,7 +8725,7 @@ def tfloatseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tfloatseqset_from_base_tstzspanset(d, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_from_base_temp(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -8726,7 +8733,7 @@ def tint_from_base_temp(i: int, temp: Annotated[_ffi.CData, "const Temporal *"])
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_from_base_temp(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_from_base_temp(
@@ -8736,14 +8743,14 @@ def tbigint_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbigint_from_base_temp(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintinst_make(i: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tintinst_make(i, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintinst_make(i: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -8751,14 +8758,14 @@ def tbigintinst_make(i: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tbigintinst_make(i_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseq_from_base_tstzset(i: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tintseq_from_base_tstzset(i, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseq_from_base_tstzset(
@@ -8768,7 +8775,7 @@ def tbigintseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tbigintseq_from_base_tstzset(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseq_from_base_tstzspan(
@@ -8777,7 +8784,7 @@ def tintseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tintseq_from_base_tstzspan(i, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseq_from_base_tstzspan(
@@ -8787,7 +8794,7 @@ def tbigintseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tbigintseq_from_base_tstzspan(i_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseqset_from_base_tstzspanset(
@@ -8796,7 +8803,7 @@ def tintseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tintseqset_from_base_tstzspanset(i, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseqset_from_base_tstzspanset(
@@ -8806,7 +8813,7 @@ def tbigintseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tbigintseqset_from_base_tstzspanset(i_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_make(
@@ -8819,7 +8826,7 @@ def tsequence_make(
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
     result = _lib.tsequence_make(instants_converted, len(instants), lower_inc, upper_inc, interp, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_make(
@@ -8828,7 +8835,7 @@ def tsequenceset_make(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.tsequenceset_make(sequences_converted, len(sequences), normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_make_gaps(
@@ -8841,7 +8848,7 @@ def tsequenceset_make_gaps(
     maxt_converted = _ffi.cast("const Interval *", maxt) if maxt is not None else _ffi.NULL
     result = _lib.tsequenceset_make_gaps(instants_converted, len(instants), interp, maxt_converted, maxdist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_from_base_temp(
@@ -8851,7 +8858,7 @@ def ttext_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_from_base_temp(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextinst_make(txt: str, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -8859,7 +8866,7 @@ def ttextinst_make(txt: str, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.ttextinst_make(txt_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseq_from_base_tstzset(
@@ -8869,7 +8876,7 @@ def ttextseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.ttextseq_from_base_tstzset(txt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseq_from_base_tstzspan(
@@ -8879,7 +8886,7 @@ def ttextseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.ttextseq_from_base_tstzspan(txt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseqset_from_base_tstzspanset(
@@ -8889,77 +8896,77 @@ def ttextseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.ttextseqset_from_base_tstzspanset(txt_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_to_tint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbool_to_tint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_to_tstzspan(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Span *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_to_tstzspan(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_to_tint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_to_tint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_to_tbigint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_to_tbigint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_to_tfloat(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_to_tfloat(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_to_tbigint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tint_to_tbigint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_to_tint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbigint_to_tint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_to_tfloat(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbigint_to_tfloat(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_to_span(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Span *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_to_span(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_to_tbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TBox *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_to_tbox(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[bool, "bool"]:
@@ -9033,21 +9040,21 @@ def temporal_duration(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_duration(temp_converted, boundspan)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_end_instant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_end_instant(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_end_sequence(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_end_sequence(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_end_timestamptz(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "TimestampTz"]:
@@ -9076,7 +9083,7 @@ def temporal_instant_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_instant_n(temp_converted, n)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_instants(
@@ -9108,7 +9115,7 @@ def temporal_max_instant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_max_instant(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_mem_size(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -9122,7 +9129,7 @@ def temporal_min_instant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_min_instant(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_num_instants(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -9153,7 +9160,7 @@ def temporal_segment_max_duration(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.temporal_segment_max_duration(temp_converted, duration_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_segment_min_duration(
@@ -9163,7 +9170,7 @@ def temporal_segment_min_duration(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.temporal_segment_min_duration(temp_converted, duration_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_segments(
@@ -9182,7 +9189,7 @@ def temporal_sequence_n(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_sequence_n(temp_converted, i)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_sequences(
@@ -9199,14 +9206,14 @@ def temporal_start_instant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> A
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_start_instant(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_start_sequence(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_start_sequence(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_start_timestamptz(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "TimestampTz"]:
@@ -9225,7 +9232,7 @@ def temporal_stops(
     minduration_converted = _ffi.cast("const Interval *", minduration)
     result = _lib.temporal_stops(temp_converted, maxdist, minduration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_subtype(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[str, "const char *"]:
@@ -9248,7 +9255,7 @@ def temporal_time(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_time(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_timestamps(
@@ -9284,7 +9291,7 @@ def temporal_valueset(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annota
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_valueset(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"]:
@@ -9556,7 +9563,7 @@ def tnumber_valuespans(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_valuespans(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[str, "text *"]:
@@ -9672,7 +9679,7 @@ def temporal_occurrence(
     origin_converted = _ffi.cast("TimestampTz", origin)
     result = _lib.temporal_occurrence(temp_converted, reference_converted, origin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_occurrence_origins(
@@ -9687,7 +9694,7 @@ def temporal_occurrence_origins(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.temporal_occurrence_origins(temp_converted, reference_converted, origins_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_occurrences(
@@ -9722,7 +9729,7 @@ def temporal_round(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_round(temp_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_scale_time(
@@ -9732,7 +9739,7 @@ def temporal_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.temporal_scale_time(temp_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_set_interp(
@@ -9741,7 +9748,7 @@ def temporal_set_interp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_set_interp(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_shift_scale_time(
@@ -9754,7 +9761,7 @@ def temporal_shift_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.temporal_shift_scale_time(temp_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_shift_time(
@@ -9764,14 +9771,14 @@ def temporal_shift_time(
     shift_converted = _ffi.cast("const Interval *", shift)
     result = _lib.temporal_shift_time(temp_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_as_tinstant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_as_tinstant(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_as_tsequence(
@@ -9780,7 +9787,7 @@ def temporal_as_tsequence(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_as_tsequence(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_as_tsequenceset(
@@ -9789,14 +9796,14 @@ def temporal_as_tsequenceset(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_as_tsequenceset(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_ceil(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_ceil(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_degrees(
@@ -9805,21 +9812,21 @@ def tfloat_degrees(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_degrees(temp_converted, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_floor(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_floor(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_radians(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_radians(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_scale_value(
@@ -9828,7 +9835,7 @@ def tfloat_scale_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_scale_value(temp_converted, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_shift_scale_value(
@@ -9837,7 +9844,7 @@ def tfloat_shift_scale_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_shift_scale_value(temp_converted, shift, width)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_shift_value(
@@ -9846,7 +9853,7 @@ def tfloat_shift_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_shift_value(temp_converted, shift)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_scale_value(
@@ -9856,7 +9863,7 @@ def tint_scale_value(
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.tint_scale_value(temp_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_scale_value(
@@ -9866,7 +9873,7 @@ def tbigint_scale_value(
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.tbigint_scale_value(temp_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_shift_scale_value(
@@ -9877,7 +9884,7 @@ def tint_shift_scale_value(
     width_converted = _ffi.cast("int32_t", width)
     result = _lib.tint_shift_scale_value(temp_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_shift_scale_value(
@@ -9888,7 +9895,7 @@ def tbigint_shift_scale_value(
     width_converted = _ffi.cast("int64_t", width)
     result = _lib.tbigint_shift_scale_value(temp_converted, shift_converted, width_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_shift_value(
@@ -9898,7 +9905,7 @@ def tint_shift_value(
     shift_converted = _ffi.cast("int32_t", shift)
     result = _lib.tint_shift_value(temp_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_shift_value(
@@ -9908,7 +9915,7 @@ def tbigint_shift_value(
     shift_converted = _ffi.cast("int64_t", shift)
     result = _lib.tbigint_shift_value(temp_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_append_tinstant(
@@ -9925,7 +9932,7 @@ def temporal_append_tinstant(
     _disown(temp)
     result = _lib.temporal_append_tinstant(temp_converted, inst_converted, interp, maxdist, maxt_converted, expand)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_append_tsequence(
@@ -9936,7 +9943,7 @@ def temporal_append_tsequence(
     _disown(temp)
     result = _lib.temporal_append_tsequence(temp_converted, seq_converted, expand)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_delete_timestamptz(
@@ -9946,7 +9953,7 @@ def temporal_delete_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.temporal_delete_timestamptz(temp_converted, t_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_delete_tstzset(
@@ -9956,7 +9963,7 @@ def temporal_delete_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.temporal_delete_tstzset(temp_converted, s_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_delete_tstzspan(
@@ -9966,7 +9973,7 @@ def temporal_delete_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.temporal_delete_tstzspan(temp_converted, s_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_delete_tstzspanset(
@@ -9976,7 +9983,7 @@ def temporal_delete_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.temporal_delete_tstzspanset(temp_converted, ss_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_insert(
@@ -9986,7 +9993,7 @@ def temporal_insert(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.temporal_insert(temp1_converted, temp2_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_merge(
@@ -9996,14 +10003,14 @@ def temporal_merge(
     temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
     result = _lib.temporal_merge(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_merge_array(temparr: list[Annotated[_ffi.CData, "Temporal *"]]) -> Annotated[_ffi.CData, "Temporal *"]:
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     result = _lib.temporal_merge_array(temparr_converted, len(temparr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_update(
@@ -10013,7 +10020,7 @@ def temporal_update(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.temporal_update(temp1_converted, temp2_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -10021,7 +10028,7 @@ def tbigint_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) ->
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tbigint_at_value(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -10029,21 +10036,21 @@ def tbigint_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int)
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tbigint_minus_value(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], b: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbool_at_value(temp_converted, b)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], b: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbool_minus_value(temp_converted, b)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_after_timestamptz(
@@ -10053,21 +10060,21 @@ def temporal_after_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.temporal_after_timestamptz(temp_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_max(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_at_max(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_min(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_at_min(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_timestamptz(
@@ -10077,7 +10084,7 @@ def temporal_at_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.temporal_at_timestamptz(temp_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_tstzset(
@@ -10087,7 +10094,7 @@ def temporal_at_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.temporal_at_tstzset(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_tstzspan(
@@ -10097,7 +10104,7 @@ def temporal_at_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.temporal_at_tstzspan(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_tstzspanset(
@@ -10107,7 +10114,7 @@ def temporal_at_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.temporal_at_tstzspanset(temp_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_at_values(
@@ -10117,7 +10124,7 @@ def temporal_at_values(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.temporal_at_values(temp_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_before_timestamptz(
@@ -10127,21 +10134,21 @@ def temporal_before_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.temporal_before_timestamptz(temp_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_max(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_minus_max(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_min(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_minus_min(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_timestamptz(
@@ -10151,7 +10158,7 @@ def temporal_minus_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.temporal_minus_timestamptz(temp_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_tstzset(
@@ -10161,7 +10168,7 @@ def temporal_minus_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.temporal_minus_tstzset(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_tstzspan(
@@ -10171,7 +10178,7 @@ def temporal_minus_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.temporal_minus_tstzspan(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_tstzspanset(
@@ -10181,7 +10188,7 @@ def temporal_minus_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.temporal_minus_tstzspanset(temp_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_minus_values(
@@ -10191,14 +10198,14 @@ def temporal_minus_values(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.temporal_minus_values(temp_converted, set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_at_value(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_minus_value(
@@ -10207,7 +10214,7 @@ def tfloat_minus_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_minus_value(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -10215,7 +10222,7 @@ def tint_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> An
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tint_at_value(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tint_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -10223,7 +10230,7 @@ def tint_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) ->
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tint_minus_value(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_at_span(
@@ -10233,7 +10240,7 @@ def tnumber_at_span(
     span_converted = _ffi.cast("const Span *", span)
     result = _lib.tnumber_at_span(temp_converted, span_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_at_spanset(
@@ -10243,7 +10250,7 @@ def tnumber_at_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tnumber_at_spanset(temp_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_at_tbox(
@@ -10253,7 +10260,7 @@ def tnumber_at_tbox(
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tnumber_at_tbox(temp_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_minus_span(
@@ -10263,7 +10270,7 @@ def tnumber_minus_span(
     span_converted = _ffi.cast("const Span *", span)
     result = _lib.tnumber_minus_span(temp_converted, span_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_minus_spanset(
@@ -10273,7 +10280,7 @@ def tnumber_minus_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tnumber_minus_spanset(temp_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_minus_tbox(
@@ -10283,7 +10290,7 @@ def tnumber_minus_tbox(
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.tnumber_minus_tbox(temp_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -10291,7 +10298,7 @@ def ttext_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.ttext_at_value(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -10299,7 +10306,7 @@ def ttext_minus_value(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str)
     txt_converted = cstring_to_text(txt)
     result = _lib.ttext_minus_value(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_cmp(
@@ -11497,21 +11504,21 @@ def teq_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_bigint_tbigint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_bool_tbool(b: bool, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_bool_tbool(b, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_float_tfloat(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11519,7 +11526,7 @@ def teq_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_int_tint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11527,14 +11534,14 @@ def teq_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.teq_tbigint_bigint(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tbool_bool(temp: Annotated[_ffi.CData, "const Temporal *"], b: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_tbool_bool(temp_converted, b)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_temporal_temporal(
@@ -11544,7 +11551,7 @@ def teq_temporal_temporal(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.teq_temporal_temporal(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11552,14 +11559,14 @@ def teq_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11567,7 +11574,7 @@ def teq_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.teq_tint_int(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11575,7 +11582,7 @@ def teq_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.teq_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11583,14 +11590,14 @@ def tge_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tge_bigint_tbigint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tge_float_tfloat(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11598,7 +11605,7 @@ def tge_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tge_int_tint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_temporal_temporal(
@@ -11608,7 +11615,7 @@ def tge_temporal_temporal(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tge_temporal_temporal(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11616,7 +11623,7 @@ def tge_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tge_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11624,14 +11631,14 @@ def tge_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tge_tbigint_bigint(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tge_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11639,7 +11646,7 @@ def tge_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tge_tint_int(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11647,7 +11654,7 @@ def tge_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.tge_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11655,14 +11662,14 @@ def tgt_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgt_bigint_tbigint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgt_float_tfloat(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11670,7 +11677,7 @@ def tgt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgt_int_tint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_temporal_temporal(
@@ -11680,7 +11687,7 @@ def tgt_temporal_temporal(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tgt_temporal_temporal(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11688,7 +11695,7 @@ def tgt_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgt_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11696,14 +11703,14 @@ def tgt_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tgt_tbigint_bigint(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgt_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11711,7 +11718,7 @@ def tgt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tgt_tint_int(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11719,7 +11726,7 @@ def tgt_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.tgt_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11727,14 +11734,14 @@ def tle_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tle_bigint_tbigint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tle_float_tfloat(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11742,7 +11749,7 @@ def tle_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tle_int_tint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_temporal_temporal(
@@ -11752,7 +11759,7 @@ def tle_temporal_temporal(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tle_temporal_temporal(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11760,7 +11767,7 @@ def tle_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tle_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11768,14 +11775,14 @@ def tle_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tle_tbigint_bigint(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tle_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11783,7 +11790,7 @@ def tle_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tle_tint_int(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11791,7 +11798,7 @@ def tle_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.tle_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11799,14 +11806,14 @@ def tlt_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tlt_bigint_tbigint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tlt_float_tfloat(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11814,7 +11821,7 @@ def tlt_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tlt_int_tint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_temporal_temporal(
@@ -11824,7 +11831,7 @@ def tlt_temporal_temporal(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tlt_temporal_temporal(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11832,7 +11839,7 @@ def tlt_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tlt_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11840,14 +11847,14 @@ def tlt_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tlt_tbigint_bigint(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tlt_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11855,7 +11862,7 @@ def tlt_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tlt_tint_int(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11863,7 +11870,7 @@ def tlt_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.tlt_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11871,21 +11878,21 @@ def tne_bigint_tbigint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_bigint_tbigint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_bool_tbool(b: bool, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_bool_tbool(b, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_float_tfloat(d: float, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_float_tfloat(d, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11893,7 +11900,7 @@ def tne_int_tint(i: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Ann
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_int_tint(i_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11901,14 +11908,14 @@ def tne_tbigint_bigint(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) 
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.tne_tbigint_bigint(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tbool_bool(temp: Annotated[_ffi.CData, "const Temporal *"], b: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_tbool_bool(temp_converted, b)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_temporal_temporal(
@@ -11918,7 +11925,7 @@ def tne_temporal_temporal(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tne_temporal_temporal(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11926,14 +11933,14 @@ def tne_text_ttext(txt: str, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tfloat_float(temp: Annotated[_ffi.CData, "const Temporal *"], d: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11941,7 +11948,7 @@ def tne_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Ann
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.tne_tint_int(temp_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -11949,7 +11956,7 @@ def tne_ttext_text(temp: Annotated[_ffi.CData, "const Temporal *"], txt: str) ->
     txt_converted = cstring_to_text(txt)
     result = _lib.tne_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_spans(
@@ -13108,14 +13115,14 @@ def tand_bool_tbool(b: bool, temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tand_bool_tbool(b, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tand_tbool_bool(temp: Annotated[_ffi.CData, "const Temporal *"], b: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tand_tbool_bool(temp_converted, b)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tand_tbool_tbool(
@@ -13125,35 +13132,35 @@ def tand_tbool_tbool(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tand_tbool_tbool(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbool_when_true(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbool_when_true(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnot_tbool(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnot_tbool(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tor_bool_tbool(b: bool, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tor_bool_tbool(b, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tor_tbool_bool(temp: Annotated[_ffi.CData, "const Temporal *"], b: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tor_tbool_bool(temp_converted, b)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tor_tbool_tbool(
@@ -13163,7 +13170,7 @@ def tor_tbool_tbool(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tor_tbool_tbool(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_float_tfloat(
@@ -13172,7 +13179,7 @@ def add_float_tfloat(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.add_float_tfloat(d, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13180,7 +13187,7 @@ def add_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> 
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.add_int_tint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_tfloat_float(
@@ -13189,7 +13196,7 @@ def add_tfloat_float(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.add_tfloat_float(tnumber_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13197,7 +13204,7 @@ def add_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> 
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.add_tint_int(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_bigint_tbigint(
@@ -13207,7 +13214,7 @@ def add_bigint_tbigint(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.add_bigint_tbigint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_tbigint_bigint(
@@ -13217,7 +13224,7 @@ def add_tbigint_bigint(
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.add_tbigint_bigint(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_tnumber_tnumber(
@@ -13227,7 +13234,7 @@ def add_tnumber_tnumber(
     tnumber2_converted = _ffi.cast("const Temporal *", tnumber2)
     result = _lib.add_tnumber_tnumber(tnumber1_converted, tnumber2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_float_tfloat(
@@ -13236,7 +13243,7 @@ def div_float_tfloat(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.div_float_tfloat(d, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13244,7 +13251,7 @@ def div_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> 
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.div_int_tint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_tfloat_float(
@@ -13253,7 +13260,7 @@ def div_tfloat_float(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.div_tfloat_float(tnumber_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13261,7 +13268,7 @@ def div_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> 
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.div_tint_int(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_bigint_tbigint(
@@ -13271,7 +13278,7 @@ def div_bigint_tbigint(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.div_bigint_tbigint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_tbigint_bigint(
@@ -13281,7 +13288,7 @@ def div_tbigint_bigint(
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.div_tbigint_bigint(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_tnumber_tnumber(
@@ -13291,7 +13298,7 @@ def div_tnumber_tnumber(
     tnumber2_converted = _ffi.cast("const Temporal *", tnumber2)
     result = _lib.div_tnumber_tnumber(tnumber1_converted, tnumber2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_float_tfloat(
@@ -13300,7 +13307,7 @@ def mul_float_tfloat(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.mul_float_tfloat(d, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13308,7 +13315,7 @@ def mul_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> 
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.mul_int_tint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_tfloat_float(
@@ -13317,7 +13324,7 @@ def mul_tfloat_float(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.mul_tfloat_float(tnumber_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13325,7 +13332,7 @@ def mul_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> 
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.mul_tint_int(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_bigint_tbigint(
@@ -13335,7 +13342,7 @@ def mul_bigint_tbigint(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.mul_bigint_tbigint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_tbigint_bigint(
@@ -13345,7 +13352,7 @@ def mul_tbigint_bigint(
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.mul_tbigint_bigint(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_tnumber_tnumber(
@@ -13355,7 +13362,7 @@ def mul_tnumber_tnumber(
     tnumber2_converted = _ffi.cast("const Temporal *", tnumber2)
     result = _lib.mul_tnumber_tnumber(tnumber1_converted, tnumber2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_float_tfloat(
@@ -13364,7 +13371,7 @@ def sub_float_tfloat(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.sub_float_tfloat(d, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13372,7 +13379,7 @@ def sub_int_tint(i: int, tnumber: Annotated[_ffi.CData, "const Temporal *"]) -> 
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.sub_int_tint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_tfloat_float(
@@ -13381,7 +13388,7 @@ def sub_tfloat_float(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.sub_tfloat_float(tnumber_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -13389,7 +13396,7 @@ def sub_tint_int(tnumber: Annotated[_ffi.CData, "const Temporal *"], i: int) -> 
     i_converted = _ffi.cast("int32_t", i)
     result = _lib.sub_tint_int(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_bigint_tbigint(
@@ -13399,7 +13406,7 @@ def sub_bigint_tbigint(
     tnumber_converted = _ffi.cast("const Temporal *", tnumber)
     result = _lib.sub_bigint_tbigint(i_converted, tnumber_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_tbigint_bigint(
@@ -13409,7 +13416,7 @@ def sub_tbigint_bigint(
     i_converted = _ffi.cast("int64_t", i)
     result = _lib.sub_tbigint_bigint(tnumber_converted, i_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def sub_tnumber_tnumber(
@@ -13419,70 +13426,70 @@ def sub_tnumber_tnumber(
     tnumber2_converted = _ffi.cast("const Temporal *", tnumber2)
     result = _lib.sub_tnumber_tnumber(tnumber1_converted, tnumber2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_derivative(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_derivative(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_exp(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_exp(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_ln(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_ln(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_log10(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_log10(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_sin(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_sin(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_cos(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_cos(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_tan(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tfloat_tan(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_abs(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_abs(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_trend(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_trend(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def float_angular_difference(degrees1: float, degrees2: float) -> Annotated[float, "double"]:
@@ -13495,14 +13502,14 @@ def tnumber_angular_difference(temp: Annotated[_ffi.CData, "const Temporal *"]) 
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_angular_difference(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_delta_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnumber_delta_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textcat_text_ttext(
@@ -13512,7 +13519,7 @@ def textcat_text_ttext(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.textcat_text_ttext(txt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textcat_ttext_text(
@@ -13522,7 +13529,7 @@ def textcat_ttext_text(
     txt_converted = cstring_to_text(txt)
     result = _lib.textcat_ttext_text(temp_converted, txt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textcat_ttext_ttext(
@@ -13532,28 +13539,28 @@ def textcat_ttext_ttext(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.textcat_ttext_ttext(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_initcap(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_initcap(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_upper(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_upper(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_lower(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_lower(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tfloat_float(
@@ -13562,14 +13569,14 @@ def tdistance_tfloat_float(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdistance_tfloat_float(temp_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tint_int(temp: Annotated[_ffi.CData, "const Temporal *"], i: int) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdistance_tint_int(temp_converted, i)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tnumber_tnumber(
@@ -13579,7 +13586,7 @@ def tdistance_tnumber_tnumber(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tnumber_tnumber(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspan_temporal(
@@ -13589,7 +13596,7 @@ def distance_tstzspan_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.distance_tstzspan_temporal(s_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspanset_temporal(
@@ -13599,7 +13606,7 @@ def distance_tstzspanset_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.distance_tstzspanset_temporal(ss_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspan_tbox(
@@ -13609,7 +13616,7 @@ def distance_tstzspan_tbox(
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.distance_tstzspan_tbox(s_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspanset_tbox(
@@ -13619,7 +13626,7 @@ def distance_tstzspanset_tbox(
     bbox_converted = _ffi.cast("const TBox *", bbox)
     result = _lib.distance_tstzspanset_tbox(ss_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_bigintspan_tbox(
@@ -13945,7 +13952,7 @@ def temporal_app_tinst_transfn(
     _disown(state)
     result = _lib.temporal_app_tinst_transfn(state_converted, inst_converted, interp, maxdist, maxt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_app_tseq_transfn(
@@ -13956,7 +13963,7 @@ def temporal_app_tseq_transfn(
     _disown(state)
     result = _lib.temporal_app_tseq_transfn(state_converted, seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_append_finalfn(
@@ -13965,7 +13972,7 @@ def temporal_append_finalfn(
     state_converted = _ffi.cast("const Temporal *", state) if state is not None else _ffi.NULL
     result = _lib.temporal_append_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_extent_transfn(
@@ -13976,7 +13983,7 @@ def temporal_extent_transfn(
     _disown(state)
     result = _lib.temporal_extent_transfn(state_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_tagg_finalfn(
@@ -13986,7 +13993,7 @@ def temporal_tagg_finalfn(
     _disown(state)
     result = _lib.temporal_tagg_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_tcount_transfn(
@@ -14228,7 +14235,7 @@ def tbox_extent_transfn(
     _disown(state)
     result = _lib.tbox_extent_transfn(state_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_extent_transfn(
@@ -14239,7 +14246,7 @@ def tnumber_extent_transfn(
     _disown(state)
     result = _lib.tnumber_extent_transfn(state_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_tavg_finalfn(
@@ -14249,7 +14256,7 @@ def tnumber_tavg_finalfn(
     _disown(state)
     result = _lib.tnumber_tavg_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_tavg_transfn(
@@ -14385,7 +14392,7 @@ def temporal_douglas_peucker_simplify(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_douglas_peucker_simplify(temp_converted, dist, syncdist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_max_dist_simplify(
@@ -14394,7 +14401,7 @@ def temporal_max_dist_simplify(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_max_dist_simplify(temp_converted, dist, syncdist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_min_dist_simplify(
@@ -14403,7 +14410,7 @@ def temporal_min_dist_simplify(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_min_dist_simplify(temp_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_min_time_delta_simplify(
@@ -14413,7 +14420,7 @@ def temporal_min_time_delta_simplify(
     mint_converted = _ffi.cast("const Interval *", mint)
     result = _lib.temporal_min_time_delta_simplify(temp_converted, mint_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_tprecision(
@@ -14424,7 +14431,7 @@ def temporal_tprecision(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.temporal_tprecision(temp_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_tsample(
@@ -14438,7 +14445,7 @@ def temporal_tsample(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.temporal_tsample(temp_converted, duration_converted, torigin_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_dyn_time_warp_distance(
@@ -14532,7 +14539,7 @@ def temporal_extended_kalman_filter(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_extended_kalman_filter(temp_converted, gate, q, variance, to_drop)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_reachability_filter(
@@ -14541,7 +14548,7 @@ def temporal_reachability_filter(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_reachability_filter(temp_converted, maxspeed)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_reachability_filter_transfn(
@@ -14564,7 +14571,7 @@ def temporal_reachability_filter_finalfn(
     _disown(state)
     result = _lib.temporal_reachability_filter_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def reachabilitystate_instants(
@@ -14832,13 +14839,13 @@ def tbox_get_time_tile(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.tbox_get_time_tile(t_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_get_value_tile(value: float, vsize: float, vorigin: float) -> Annotated[_ffi.CData, "TBox *"]:
     result = _lib.tbox_get_value_tile(value, vsize, vorigin)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_get_value_time_tile(
@@ -14854,7 +14861,7 @@ def tbox_get_value_time_tile(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.tbox_get_value_time_tile(value, t_converted, vsize, duration_converted, vorigin, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_time_tiles(
@@ -15772,14 +15779,14 @@ def box3d_make(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.box3d_make(xmin, xmax, ymin, ymax, zmin, zmax, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def box3d_in(string: str) -> Annotated[_ffi.CData, "BOX3D *"]:
     string_converted = string.encode("utf-8")
     result = _lib.box3d_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def box3d_out(bbox: Annotated[_ffi.CData, "const BOX3D *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -15806,14 +15813,14 @@ def gbox_make(
 ) -> Annotated[_ffi.CData, "GBOX *"]:
     result = _lib.gbox_make(hasz, hasm, geodetic, xmin, xmax, ymin, ymax, zmin, zmax, mmin, mmax)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def gbox_in(string: str) -> Annotated[_ffi.CData, "GBOX *"]:
     string_converted = string.encode("utf-8")
     result = _lib.gbox_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def gbox_out(bbox: Annotated[_ffi.CData, "const GBOX *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -15916,14 +15923,14 @@ def geo_from_ewkb(wkb: bytes, srid: int) -> Annotated[_ffi.CData, "GSERIALIZED *
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geo_from_ewkb(wkb_converted, len(wkb), srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_from_geojson(geojson: str) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     geojson_converted = geojson.encode("utf-8")
     result = _lib.geo_from_geojson(geojson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_from_text(wkt: str, srid: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -15931,7 +15938,7 @@ def geo_from_text(wkt: str, srid: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geo_from_text(wkt_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_out(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[str, "char *"]:
@@ -15947,28 +15954,28 @@ def geog_from_ewkb(wkb: bytes) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.geog_from_ewkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_from_ewkt(ewkt: str) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     ewkt_converted = ewkt.encode("utf-8")
     result = _lib.geog_from_ewkt(ewkt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_from_geojson(geojson: str) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     geojson_converted = geojson.encode("utf-8")
     result = _lib.geog_from_geojson(geojson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_from_hexewkb(hexwkb: str) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.geog_from_hexewkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_in(string: str, typmod: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -15976,21 +15983,21 @@ def geog_in(string: str, typmod: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     typmod_converted = _ffi.cast("int32_t", typmod)
     result = _lib.geog_in(string_converted, typmod_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_from_ewkt(ewkt: str) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     ewkt_converted = ewkt.encode("utf-8")
     result = _lib.geom_from_ewkt(ewkt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_from_hexewkb(hexwkb: str) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.geom_from_hexewkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_in(string: str, typmod: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -15998,56 +16005,56 @@ def geom_in(string: str, typmod: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     typmod_converted = _ffi.cast("int32_t", typmod)
     result = _lib.geom_in(string_converted, typmod_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_copy(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_copy(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geogpoint_make2d(srid: int, x: float, y: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geogpoint_make2d(srid_converted, x, y)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geogpoint_make3dz(srid: int, x: float, y: float, z: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geogpoint_make3dz(srid_converted, x, y, z)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geompoint_make2d(srid: int, x: float, y: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geompoint_make2d(srid_converted, x, y)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geompoint_make3dz(srid: int, x: float, y: float, z: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geompoint_make3dz(srid_converted, x, y, z)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_to_geog(geom: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     geom_converted = _ffi.cast("const GSERIALIZED *", geom)
     result = _lib.geom_to_geog(geom_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_to_geom(geog: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     geog_converted = _ffi.cast("const GSERIALIZED *", geog)
     result = _lib.geog_to_geom(geog_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_is_empty(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[bool, "bool"]:
@@ -16086,7 +16093,7 @@ def geo_centroid(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_centroid(gs_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_length(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], spheroid: bool) -> Annotated[float, "double"] | None:
@@ -16140,7 +16147,7 @@ def line_point_n(geom: Annotated[_ffi.CData, "const GSERIALIZED *"], n: int) -> 
     geom_converted = _ffi.cast("const GSERIALIZED *", geom)
     result = _lib.line_point_n(geom_converted, n)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_affine(
@@ -16161,14 +16168,14 @@ def geo_affine(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_affine(gs_converted, a, b, c, d, e, f, g, h, i, xoff, yoff, zoff)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_reverse(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_reverse(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_rotate(
@@ -16177,7 +16184,7 @@ def geo_rotate(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_rotate(gs_converted, angle, x0, y0)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_rotate_origin(
@@ -16187,7 +16194,7 @@ def geo_rotate_origin(
     origin_converted = _ffi.cast("const GSERIALIZED *", origin)
     result = _lib.geo_rotate_origin(gs_converted, angle, origin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_rotate_x(
@@ -16196,7 +16203,7 @@ def geo_rotate_x(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_rotate_x(gs_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_rotate_y(
@@ -16205,7 +16212,7 @@ def geo_rotate_y(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_rotate_y(gs_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_rotate_z(
@@ -16214,14 +16221,14 @@ def geo_rotate_z(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_rotate_z(gs_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_round(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], maxdd: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_round(gs_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_scale(
@@ -16230,7 +16237,7 @@ def geo_scale(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_scale(gs_converted, xfactor, yfactor, zfactor)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_scale_geo(
@@ -16240,7 +16247,7 @@ def geo_scale_geo(
     scale_converted = _ffi.cast("const GSERIALIZED *", scale)
     result = _lib.geo_scale_geo(gs_converted, scale_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_scale_geo_origin(
@@ -16253,7 +16260,7 @@ def geo_scale_geo_origin(
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     result = _lib.geo_scale_geo_origin(gs_converted, scale_converted, sorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_segmentize(
@@ -16262,7 +16269,7 @@ def geo_segmentize(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_segmentize(gs_converted, max_seg_length)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_translate(
@@ -16271,7 +16278,7 @@ def geo_translate(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_translate(gs_converted, deltax, deltay, deltaz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_transscale(
@@ -16280,7 +16287,7 @@ def geo_transscale(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_transscale(gs_converted, deltax, deltay, xfactor, yfactor)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_set_srid(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], srid: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -16288,7 +16295,7 @@ def geo_set_srid(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], srid: int) ->
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geo_set_srid(gs_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_srid(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int, "int32_t"]:
@@ -16320,7 +16327,7 @@ def geo_transform(
     srid_to_converted = _ffi.cast("int32_t", srid_to)
     result = _lib.geo_transform(geom_converted, srid_to_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_transform_pipeline(
@@ -16331,21 +16338,21 @@ def geo_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.geo_transform_pipeline(gs_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_collect_garray(gsarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gsarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in gsarr]
     result = _lib.geo_collect_garray(gsarr_converted, len(gsarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_makeline_garray(gsarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gsarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in gsarr]
     result = _lib.geo_makeline_garray(gsarr_converted, len(gsarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_num_points(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[int, "int"]:
@@ -16368,7 +16375,7 @@ def geo_geometry_n(
     geom_converted = _ffi.cast("const GSERIALIZED *", geom)
     result = _lib.geo_geometry_n(geom_converted, n)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_pointarr(
@@ -16385,28 +16392,28 @@ def geo_points(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_f
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_points(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_array_union(gsarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gsarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in gsarr]
     result = _lib.geom_array_union(gsarr_converted, len(gsarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_array_union(gsarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gsarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in gsarr]
     result = _lib.geog_array_union(gsarr_converted, len(gsarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_boundary(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_boundary(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_buffer(
@@ -16416,14 +16423,14 @@ def geom_buffer(
     options_converted = options.encode("utf-8")
     result = _lib.geom_buffer(gs_converted, size, options_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_convex_hull(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_convex_hull(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_difference2d(
@@ -16433,7 +16440,7 @@ def geom_difference2d(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_difference2d(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_is_simple(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[bool, "bool"]:
@@ -16450,7 +16457,7 @@ def geom_intersection2d(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_intersection2d(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_intersection2d_coll(
@@ -16460,7 +16467,7 @@ def geom_intersection2d_coll(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_intersection2d_coll(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_minimum_bounding_radius(
@@ -16470,14 +16477,14 @@ def geom_minimum_bounding_radius(
     radius = _ffi.new("double *")
     result = _lib.geom_minimum_bounding_radius(geom_converted, radius)
     _check_error()
-    return _own(result, _lib.free), radius[0]
+    return _own(result, _lib.meos_free), radius[0]
 
 
 def geom_oriented_envelope(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_oriented_envelope(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_symdifference2d(
@@ -16487,14 +16494,14 @@ def geom_symdifference2d(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_symdifference2d(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_unary_union(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_unary_union(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_union2d(
@@ -16504,7 +16511,7 @@ def geom_union2d(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_union2d(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def line_interpolate_point(
@@ -16513,7 +16520,7 @@ def line_interpolate_point(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.line_interpolate_point(gs_converted, distance_fraction, repeat)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def line_locate_point(
@@ -16534,7 +16541,7 @@ def line_substring(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.line_substring(gs_converted, origin, to)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_contains(
@@ -16715,7 +16722,7 @@ def geo_shortestline(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geo_shortestline(gs1_converted, gs2_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_equals(
@@ -16742,14 +16749,14 @@ def geogset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.geogset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geomset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.geomset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spatialset_as_text(set: Annotated[_ffi.CData, "const Set *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -16793,49 +16800,49 @@ def geoset_make(values: list[Annotated[_ffi.CData, "GSERIALIZED *"]]) -> Annotat
     values_converted = [_ffi.cast("GSERIALIZED *", x) for x in values]
     result = _lib.geoset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_to_set(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "Set *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_to_set(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geoset_to_geo(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.geoset_to_geo(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geomset_to_geogset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.geomset_to_geogset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geogset_to_geomset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.geogset_to_geomset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geoset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.geoset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geoset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.geoset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geoset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "GSERIALIZED **"] | None:
@@ -16886,7 +16893,7 @@ def geo_union_transfn(
     _disown(state)
     result = _lib.geo_union_transfn(state_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_geo_set(
@@ -16896,7 +16903,7 @@ def intersection_geo_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_geo_set(gs_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_geo(
@@ -16906,7 +16913,7 @@ def intersection_set_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.intersection_set_geo(s_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_geo_set(
@@ -16916,7 +16923,7 @@ def minus_geo_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_geo_set(gs_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_geo(
@@ -16926,7 +16933,7 @@ def minus_set_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.minus_set_geo(s_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_geo_set(
@@ -16936,7 +16943,7 @@ def union_geo_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_geo_set(gs_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_geo(
@@ -16946,7 +16953,7 @@ def union_set_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.union_set_geo(s_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_geoset_geoset(
@@ -16978,7 +16985,7 @@ def spatialset_set_srid(s: Annotated[_ffi.CData, "const Set *"], srid: int) -> A
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.spatialset_set_srid(s_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spatialset_srid(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "int32_t"]:
@@ -16993,7 +17000,7 @@ def spatialset_transform(s: Annotated[_ffi.CData, "const Set *"], srid: int) -> 
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.spatialset_transform(s_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spatialset_transform_pipeline(
@@ -17004,7 +17011,7 @@ def spatialset_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.spatialset_transform_pipeline(s_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_as_ewkb(bbox: Annotated[_ffi.CData, "const STBox *"], variant: int) -> bytes:
@@ -17058,21 +17065,21 @@ def stbox_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "STBox *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.stbox_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "STBox *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.stbox_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_in(string: str) -> Annotated[_ffi.CData, "STBox *"]:
     string_converted = string.encode("utf-8")
     result = _lib.stbox_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_out(bbox: Annotated[_ffi.CData, "const STBox *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -17091,7 +17098,7 @@ def geo_timestamptz_to_stbox(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.geo_timestamptz_to_stbox(gs_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_tstzspan_to_stbox(
@@ -17101,14 +17108,14 @@ def geo_tstzspan_to_stbox(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.geo_tstzspan_to_stbox(gs_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_copy(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "STBox *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_copy(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_make(
@@ -17128,91 +17135,91 @@ def stbox_make(
     s_converted = _ffi.cast("const Span *", s) if s is not None else _ffi.NULL
     result = _lib.stbox_make(hasx, hasz, geodetic, srid_converted, xmin, xmax, ymin, ymax, zmin, zmax, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_to_stbox(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "STBox *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_to_stbox(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spatialset_to_stbox(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "STBox *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.spatialset_to_stbox(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_to_box3d(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "BOX3D *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_to_box3d(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_to_gbox(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "GBOX *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_to_gbox(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_to_geo(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_to_geo(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_to_geom(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_to_geom(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_to_geog(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_to_geog(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_to_tstzspan(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "Span *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_to_tstzspan(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_to_stbox(t: int) -> Annotated[_ffi.CData, "STBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.timestamptz_to_stbox(t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_to_stbox(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "STBox *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tstzset_to_stbox(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_to_stbox(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "STBox *"]:
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tstzspan_to_stbox(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_to_stbox(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "STBox *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tstzspanset_to_stbox(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_area(bbox: Annotated[_ffi.CData, "const STBox *"], spheroid: bool) -> Annotated[float, "double"] | None:
@@ -17389,7 +17396,7 @@ def stbox_expand_space(bbox: Annotated[_ffi.CData, "const STBox *"], d: float) -
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_expand_space(bbox_converted, d)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_expand_time(
@@ -17399,14 +17406,14 @@ def stbox_expand_time(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.stbox_expand_time(bbox_converted, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_get_space(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CData, "STBox *"]:
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_get_space(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_quad_split(
@@ -17423,7 +17430,7 @@ def stbox_round(bbox: Annotated[_ffi.CData, "const STBox *"], maxdd: int) -> Ann
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_round(bbox_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_scale_time(
@@ -17433,7 +17440,7 @@ def stbox_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.stbox_scale_time(bbox_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_shift_scale_time(
@@ -17446,7 +17453,7 @@ def stbox_shift_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.stbox_shift_scale_time(bbox_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_shift_time(
@@ -17456,7 +17463,7 @@ def stbox_shift_time(
     shift_converted = _ffi.cast("const Interval *", shift)
     result = _lib.stbox_shift_time(bbox_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stboxarr_round(boxarr: list[Annotated[_ffi.CData, "STBox"]], maxdd: int) -> Annotated[_ffi.CData, "STBox *"]:
@@ -17471,7 +17478,7 @@ def stbox_set_srid(bbox: Annotated[_ffi.CData, "const STBox *"], srid: int) -> A
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.stbox_set_srid(bbox_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_srid(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[int, "int32_t"]:
@@ -17486,7 +17493,7 @@ def stbox_transform(bbox: Annotated[_ffi.CData, "const STBox *"], srid: int) -> 
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.stbox_transform(bbox_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_transform_pipeline(
@@ -17497,7 +17504,7 @@ def stbox_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.stbox_transform_pipeline(bbox_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def adjacent_stbox_stbox(
@@ -18077,7 +18084,7 @@ def union_stbox_stbox(
     box2_converted = _ffi.cast("const STBox *", box2)
     result = _lib.union_stbox_stbox(box1_converted, box2_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_stbox_stbox(
@@ -18087,7 +18094,7 @@ def intersection_stbox_stbox(
     box2_converted = _ffi.cast("const STBox *", box2)
     result = _lib.intersection_stbox_stbox(box1_converted, box2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_cmp(
@@ -18172,56 +18179,56 @@ def tgeogpoint_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpoint_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpoint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeography_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tgeography_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeography_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeography_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometry_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometry_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometry_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometry_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompoint_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompoint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatial_as_ewkb(temp: Annotated[_ffi.CData, "const Temporal *"], variant: int) -> bytes:
@@ -18286,7 +18293,7 @@ def tgeo_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_from_base_temp(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoinst_make(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -18294,7 +18301,7 @@ def tgeoinst_make(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], t: int) -> A
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tgeoinst_make(gs_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseq_from_base_tstzset(
@@ -18304,7 +18311,7 @@ def tgeoseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tgeoseq_from_base_tstzset(gs_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseq_from_base_tstzspan(
@@ -18314,7 +18321,7 @@ def tgeoseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tgeoseq_from_base_tstzspan(gs_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseqset_from_base_tstzspanset(
@@ -18324,7 +18331,7 @@ def tgeoseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tgeoseqset_from_base_tstzspanset(gs_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_from_base_temp(
@@ -18334,7 +18341,7 @@ def tpoint_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_from_base_temp(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointinst_make(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -18342,7 +18349,7 @@ def tpointinst_make(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], t: int) ->
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tpointinst_make(gs_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseq_from_base_tstzset(
@@ -18352,7 +18359,7 @@ def tpointseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tpointseq_from_base_tstzset(gs_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseq_from_base_tstzspan(
@@ -18362,7 +18369,7 @@ def tpointseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tpointseq_from_base_tstzspan(gs_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseq_make_coords(
@@ -18402,7 +18409,7 @@ def tpointseq_make_coords(
         normalize,
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseqset_from_base_tstzspanset(
@@ -18412,84 +18419,84 @@ def tpointseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tpointseqset_from_base_tstzspanset(gs_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def box3d_to_stbox(bbox: Annotated[_ffi.CData, "const BOX3D *"]) -> Annotated[_ffi.CData, "STBox *"]:
     bbox_converted = _ffi.cast("const BOX3D *", bbox)
     result = _lib.box3d_to_stbox(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def gbox_to_stbox(bbox: Annotated[_ffi.CData, "const GBOX *"]) -> Annotated[_ffi.CData, "STBox *"]:
     bbox_converted = _ffi.cast("const GBOX *", bbox)
     result = _lib.gbox_to_stbox(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geomeas_to_tpoint(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geomeas_to_tpoint(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_to_tgeography(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeogpoint_to_tgeography(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeography_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeography_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeography_to_tgeometry(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeography_to_tgeometry(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometry_to_tgeography(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeometry_to_tgeography(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeogpoint_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeompoint_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometry_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeometry_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_to_tgeometry(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeompoint_to_tgeometry(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_as_mvtgeom(
@@ -18509,7 +18516,7 @@ def tpoint_as_mvtgeom(
         temp_converted, bounds_converted, extent_converted, buffer_converted, clip_geom, timesarr, count
     )
     _check_error()
-    return _own(result, _lib.free), timesarr[0], count[0]
+    return _own(result, _lib.meos_free), timesarr[0], count[0]
 
 
 def tpoint_tfloat_to_geomeas(
@@ -18533,14 +18540,14 @@ def tpoint_to_geomeas(
     tpoint_converted = _ffi.cast("const Temporal *", tpoint)
     result = _lib.tpoint_to_geomeas(tpoint_converted, segmentize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatial_to_stbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "STBox *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tspatial_to_stbox(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bearing_point_point(
@@ -18563,7 +18570,7 @@ def bearing_point_tpoint(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.bearing_point_tpoint(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bearing_tpoint_point(
@@ -18573,7 +18580,7 @@ def bearing_tpoint_point(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.bearing_tpoint_point(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bearing_tpoint_tpoint(
@@ -18583,7 +18590,7 @@ def bearing_tpoint_tpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.bearing_tpoint_tpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_centroid(
@@ -18592,21 +18599,21 @@ def tgeo_centroid(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_centroid(temp_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_convex_hull(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_convex_hull(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_space_time_volume(
@@ -18624,7 +18631,7 @@ def tgeo_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotat
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_traversed_area(
@@ -18633,14 +18640,14 @@ def tgeo_traversed_area(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_traversed_area(temp_converted, unary_union)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_value_at_timestamptz(
@@ -18691,14 +18698,14 @@ def tpoint_angular_difference(temp: Annotated[_ffi.CData, "const Temporal *"]) -
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_angular_difference(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_azimuth(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_azimuth(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_cumulative_length(
@@ -18707,7 +18714,7 @@ def tpoint_cumulative_length(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_cumulative_length(temp_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_direction(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"] | None:
@@ -18724,21 +18731,21 @@ def tpoint_get_x(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_get_x(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_get_y(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_get_y(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_get_z(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_get_z(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_coords(
@@ -18782,7 +18789,7 @@ def tpoint_speed(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_speed(temp_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_trajectory(
@@ -18791,14 +18798,14 @@ def tpoint_trajectory(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_trajectory(temp_converted, unary_union)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_twcentroid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_twcentroid(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_affine(
@@ -18819,21 +18826,21 @@ def tgeo_affine(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_affine(temp_converted, a, b, c, d, e, f, g, h, i, xoff, yoff, zoff)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_force2d(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_force2d(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_force3d(temp: Annotated[_ffi.CData, "const Temporal *"], zvalue: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_force3d(temp_converted, zvalue)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_rotate(
@@ -18842,7 +18849,7 @@ def tgeo_rotate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_rotate(temp_converted, angle, x0, y0)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_rotate_origin(
@@ -18852,28 +18859,28 @@ def tgeo_rotate_origin(
     origin_converted = _ffi.cast("const GSERIALIZED *", origin)
     result = _lib.tgeo_rotate_origin(temp_converted, angle, origin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_rotate_x(temp: Annotated[_ffi.CData, "const Temporal *"], angle: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_rotate_x(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_rotate_y(temp: Annotated[_ffi.CData, "const Temporal *"], angle: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_rotate_y(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_rotate_z(temp: Annotated[_ffi.CData, "const Temporal *"], angle: float) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_rotate_z(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_scale(
@@ -18882,7 +18889,7 @@ def tgeo_scale(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_scale(temp_converted, xfactor, yfactor, zfactor)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_scale_geo(
@@ -18892,7 +18899,7 @@ def tgeo_scale_geo(
     scale_converted = _ffi.cast("const GSERIALIZED *", scale)
     result = _lib.tgeo_scale_geo(temp_converted, scale_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_scale_geo_origin(
@@ -18905,7 +18912,7 @@ def tgeo_scale_geo_origin(
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     result = _lib.tgeo_scale_geo_origin(temp_converted, scale_converted, sorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_translate(
@@ -18914,7 +18921,7 @@ def tgeo_translate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_translate(temp_converted, deltax, deltay, deltaz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_transscale(
@@ -18923,7 +18930,7 @@ def tgeo_transscale(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_transscale(temp_converted, deltax, deltay, xfactor, yfactor)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_make_simple(
@@ -18950,7 +18957,7 @@ def tspatial_set_srid(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tspatial_set_srid(temp_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatial_transform(
@@ -18960,7 +18967,7 @@ def tspatial_transform(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tspatial_transform(temp_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatial_transform_pipeline(
@@ -18971,7 +18978,7 @@ def tspatial_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tspatial_transform_pipeline(temp_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_at_geom(
@@ -18981,7 +18988,7 @@ def tgeo_at_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tgeo_at_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_at_stbox(
@@ -18991,7 +18998,7 @@ def tgeo_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tgeo_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_at_value(
@@ -19001,7 +19008,7 @@ def tgeo_at_value(
     gs_converted = _ffi.cast("GSERIALIZED *", gs)
     result = _lib.tgeo_at_value(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_minus_geom(
@@ -19011,7 +19018,7 @@ def tgeo_minus_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tgeo_minus_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_minus_stbox(
@@ -19021,7 +19028,7 @@ def tgeo_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tgeo_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_minus_value(
@@ -19031,7 +19038,7 @@ def tgeo_minus_value(
     gs_converted = _ffi.cast("GSERIALIZED *", gs)
     result = _lib.tgeo_minus_value(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_at_elevation(
@@ -19041,7 +19048,7 @@ def tpoint_at_elevation(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tpoint_at_elevation(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_minus_elevation(
@@ -19051,7 +19058,7 @@ def tpoint_minus_elevation(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tpoint_minus_elevation(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def always_eq_geo_tgeo(
@@ -19277,7 +19284,7 @@ def teq_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tgeo_geo(
@@ -19287,7 +19294,7 @@ def teq_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.teq_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_geo_tgeo(
@@ -19297,7 +19304,7 @@ def tne_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tgeo_geo(
@@ -19307,7 +19314,7 @@ def tne_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tne_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_stboxes(
@@ -20571,7 +20578,7 @@ def tcontains_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcontains_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontains_tgeo_geo(
@@ -20581,7 +20588,7 @@ def tcontains_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tcontains_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontains_tgeo_tgeo(
@@ -20591,7 +20598,7 @@ def tcontains_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tcontains_tgeo_tgeo(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_geo_tgeo(
@@ -20601,7 +20608,7 @@ def tcovers_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcovers_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_tgeo_geo(
@@ -20611,7 +20618,7 @@ def tcovers_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tcovers_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_tgeo_tgeo(
@@ -20621,7 +20628,7 @@ def tcovers_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tcovers_tgeo_tgeo(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_geo_tgeo(
@@ -20631,7 +20638,7 @@ def tdisjoint_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdisjoint_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_tgeo_geo(
@@ -20641,7 +20648,7 @@ def tdisjoint_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdisjoint_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_tgeo_tgeo(
@@ -20651,7 +20658,7 @@ def tdisjoint_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdisjoint_tgeo_tgeo(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_geo_tgeo(
@@ -20664,7 +20671,7 @@ def tdwithin_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdwithin_geo_tgeo(gs_converted, temp_converted, dist, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_tgeo_geo(
@@ -20677,7 +20684,7 @@ def tdwithin_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdwithin_tgeo_geo(temp_converted, gs_converted, dist, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_tgeo_tgeo(
@@ -20690,7 +20697,7 @@ def tdwithin_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdwithin_tgeo_tgeo(temp1_converted, temp2_converted, dist, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_geo_tgeo(
@@ -20700,7 +20707,7 @@ def tintersects_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tintersects_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_tgeo_geo(
@@ -20710,7 +20717,7 @@ def tintersects_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tintersects_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_tgeo_tgeo(
@@ -20720,7 +20727,7 @@ def tintersects_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tintersects_tgeo_tgeo(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_geo_tgeo(
@@ -20730,7 +20737,7 @@ def ttouches_geo_tgeo(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttouches_geo_tgeo(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_tgeo_geo(
@@ -20740,7 +20747,7 @@ def ttouches_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.ttouches_tgeo_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_tgeo_tgeo(
@@ -20750,7 +20757,7 @@ def ttouches_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.ttouches_tgeo_tgeo(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def edwithin_tgeoarr_tgeoarr(
@@ -20975,7 +20982,7 @@ def tdistance_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdistance_tgeo_geo(temp_converted, gs_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tgeo_tgeo(
@@ -20985,7 +20992,7 @@ def tdistance_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tgeo_tgeo(temp1_converted, temp2_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspan_stbox(
@@ -20995,7 +21002,7 @@ def distance_tstzspan_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.distance_tstzspan_stbox(s_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_tstzspanset_stbox(
@@ -21005,7 +21012,7 @@ def distance_tstzspanset_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.distance_tstzspanset_stbox(ss_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_stbox_geo(
@@ -21085,7 +21092,7 @@ def nai_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.nai_tgeo_geo(temp_converted, gs_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tgeo_tgeo(
@@ -21095,7 +21102,7 @@ def nai_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_tgeo_tgeo(temp1_converted, temp2_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tgeo_geo(
@@ -21105,7 +21112,7 @@ def shortestline_tgeo_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.shortestline_tgeo_geo(temp_converted, gs_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tgeo_tgeo(
@@ -21115,7 +21122,7 @@ def shortestline_tgeo_tgeo(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_tgeo_tgeo(temp1_converted, temp2_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mindistance_tgeoarr_tgeoarr(
@@ -21149,7 +21156,7 @@ def tpoint_tcentroid_finalfn(
     _disown(state)
     result = _lib.tpoint_tcentroid_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_tcentroid_transfn(
@@ -21171,7 +21178,7 @@ def stbox_extent_transfn(
     _disown(state)
     result = _lib.stbox_extent_transfn(state_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatial_extent_transfn(
@@ -21182,7 +21189,7 @@ def tspatial_extent_transfn(
     _disown(state)
     result = _lib.tspatial_extent_transfn(state_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_get_space_tile(
@@ -21196,7 +21203,7 @@ def stbox_get_space_tile(
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     result = _lib.stbox_get_space_tile(point_converted, xsize, ysize, zsize, sorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_get_space_time_tile(
@@ -21218,7 +21225,7 @@ def stbox_get_space_time_tile(
         point_converted, t_converted, xsize, ysize, zsize, duration_converted, sorigin_converted, torigin_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_get_time_tile(
@@ -21229,7 +21236,7 @@ def stbox_get_time_tile(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     result = _lib.stbox_get_time_tile(t_converted, duration_converted, torigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_space_tiles(
@@ -21475,21 +21482,21 @@ def cbuffer_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Cbuffer *"
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.cbuffer_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.cbuffer_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_in(string: str) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     string_converted = string.encode("utf-8")
     result = _lib.cbuffer_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_out(cb: Annotated[_ffi.CData, "const struct Cbuffer *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -21505,7 +21512,7 @@ def cbuffer_copy(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotat
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_copy(cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_make(
@@ -21514,28 +21521,28 @@ def cbuffer_make(
     point_converted = _ffi.cast("const GSERIALIZED *", point)
     result = _lib.cbuffer_make(point_converted, radius)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_to_geom(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_to_geom(cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_to_geog(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_to_geog(cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_to_stbox(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[_ffi.CData, "STBox *"]:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_to_stbox(cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbufferarr_to_geom(
@@ -21544,14 +21551,14 @@ def cbufferarr_to_geom(
     cbarr_converted = [_ffi.cast("struct Cbuffer *", x) for x in cbarr]
     result = _lib.cbufferarr_to_geom(cbarr_converted, len(cbarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_to_cbuffer(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_to_cbuffer(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_hash(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[int, "uint32_t"]:
@@ -21580,7 +21587,7 @@ def cbuffer_point(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annota
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_point(cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_radius(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[float, "double"] | None:
@@ -21598,7 +21605,7 @@ def cbuffer_round(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_round(cb_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbufferarr_round(
@@ -21617,7 +21624,7 @@ def cbuffer_set_srid(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.cbuffer_set_srid(cb_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_srid(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[int, "int32_t"]:
@@ -21634,7 +21641,7 @@ def cbuffer_transform(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.cbuffer_transform(cb_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_transform_pipeline(
@@ -21645,7 +21652,7 @@ def cbuffer_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.cbuffer_transform_pipeline(cb_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contains_cbuffer_cbuffer(
@@ -21729,7 +21736,7 @@ def cbuffer_tstzspan_to_stbox(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.cbuffer_tstzspan_to_stbox(cb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_timestamptz_to_stbox(
@@ -21739,7 +21746,7 @@ def cbuffer_timestamptz_to_stbox(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.cbuffer_timestamptz_to_stbox(cb_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_cbuffer_cbuffer(
@@ -21852,35 +21859,35 @@ def cbufferset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.cbufferset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbufferset_make(values: list[Annotated[_ffi.CData, "struct Cbuffer"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.cbufferset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbuffer_to_set(cb: Annotated[_ffi.CData, "const struct Cbuffer *"]) -> Annotated[_ffi.CData, "Set *"]:
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.cbuffer_to_set(cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbufferset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.cbufferset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbufferset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.cbufferset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def cbufferset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Cbuffer **"] | None:
@@ -21911,7 +21918,7 @@ def cbuffer_union_transfn(
     _disown(state)
     result = _lib.cbuffer_union_transfn(state_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contained_cbuffer_set(
@@ -21941,7 +21948,7 @@ def intersection_cbuffer_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_cbuffer_set(cb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_cbuffer(
@@ -21951,7 +21958,7 @@ def intersection_set_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.intersection_set_cbuffer(s_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_cbuffer_set(
@@ -21961,7 +21968,7 @@ def minus_cbuffer_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_cbuffer_set(cb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_cbuffer(
@@ -21971,7 +21978,7 @@ def minus_set_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.minus_set_cbuffer(s_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_cbuffer_set(
@@ -21981,7 +21988,7 @@ def union_cbuffer_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_cbuffer_set(cb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_cbuffer(
@@ -21991,7 +21998,7 @@ def union_set_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.union_set_cbuffer(s_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_cbufferset_cbufferset(
@@ -22008,14 +22015,14 @@ def tcbuffer_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tcbuffer_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tcbuffer_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbufferinst_make(
@@ -22025,7 +22032,7 @@ def tcbufferinst_make(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tcbufferinst_make(cb_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_make(
@@ -22035,7 +22042,7 @@ def tcbuffer_make(
     tfloat_converted = _ffi.cast("const Temporal *", tfloat)
     result = _lib.tcbuffer_make(tpoint_converted, tfloat_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_from_base_temp(
@@ -22045,7 +22052,7 @@ def tcbuffer_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_from_base_temp(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbufferseq_from_base_tstzset(
@@ -22055,7 +22062,7 @@ def tcbufferseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tcbufferseq_from_base_tstzset(cb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbufferseq_from_base_tstzspan(
@@ -22065,7 +22072,7 @@ def tcbufferseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tcbufferseq_from_base_tstzspan(cb_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbufferseqset_from_base_tstzspanset(
@@ -22077,28 +22084,28 @@ def tcbufferseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tcbufferseqset_from_base_tstzspanset(cb_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Set *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_points(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_radius(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Set *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_radius(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_space_time_volume(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"] | None:
@@ -22116,28 +22123,28 @@ def tcbuffer_traversed_area(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_traversed_area(temp_converted, unary_union)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_convex_hull(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_convex_hull(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Cbuffer *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_value_at_timestamptz(
@@ -22190,28 +22197,28 @@ def tcbuffer_to_tfloat(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_to_tfloat(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometry_to_tcbuffer(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeometry_to_tcbuffer(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_expand(
@@ -22220,7 +22227,7 @@ def tcbuffer_expand(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_expand(temp_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_rotate(
@@ -22229,7 +22236,7 @@ def tcbuffer_rotate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_rotate(temp_converted, angle, x0, y0)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_rotate_z(
@@ -22238,7 +22245,7 @@ def tcbuffer_rotate_z(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_rotate_z(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_translate(
@@ -22247,7 +22254,7 @@ def tcbuffer_translate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcbuffer_translate(temp_converted, deltax, deltay)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_at_cbuffer(
@@ -22257,7 +22264,7 @@ def tcbuffer_at_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tcbuffer_at_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_at_geom(
@@ -22267,7 +22274,7 @@ def tcbuffer_at_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tcbuffer_at_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_at_stbox(
@@ -22277,7 +22284,7 @@ def tcbuffer_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tcbuffer_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_minus_cbuffer(
@@ -22287,7 +22294,7 @@ def tcbuffer_minus_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tcbuffer_minus_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_minus_geom(
@@ -22297,7 +22304,7 @@ def tcbuffer_minus_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tcbuffer_minus_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcbuffer_minus_stbox(
@@ -22307,7 +22314,7 @@ def tcbuffer_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tcbuffer_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tcbuffer_cbuffer(
@@ -22317,7 +22324,7 @@ def tdistance_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tdistance_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tcbuffer_geo(
@@ -22327,7 +22334,7 @@ def tdistance_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdistance_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tcbuffer_tcbuffer(
@@ -22337,7 +22344,7 @@ def tdistance_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_tcbuffer_cbuffer(
@@ -22417,7 +22424,7 @@ def nai_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.nai_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tcbuffer_geo(
@@ -22427,7 +22434,7 @@ def nai_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.nai_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tcbuffer_tcbuffer(
@@ -22437,7 +22444,7 @@ def nai_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tcbuffer_cbuffer(
@@ -22447,7 +22454,7 @@ def shortestline_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.shortestline_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tcbuffer_geo(
@@ -22457,7 +22464,7 @@ def shortestline_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.shortestline_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tcbuffer_tcbuffer(
@@ -22467,7 +22474,7 @@ def shortestline_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def always_eq_cbuffer_tcbuffer(
@@ -22693,7 +22700,7 @@ def teq_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tcbuffer_cbuffer(
@@ -22703,7 +22710,7 @@ def teq_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.teq_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_cbuffer_tcbuffer(
@@ -22713,7 +22720,7 @@ def tne_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tcbuffer_cbuffer(
@@ -22723,7 +22730,7 @@ def tne_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tne_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def acontains_cbuffer_tcbuffer(
@@ -23453,7 +23460,7 @@ def tcontains_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcontains_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontains_geo_tcbuffer(
@@ -23463,7 +23470,7 @@ def tcontains_geo_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcontains_geo_tcbuffer(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontains_tcbuffer_geo(
@@ -23473,7 +23480,7 @@ def tcontains_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tcontains_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontains_tcbuffer_cbuffer(
@@ -23483,7 +23490,7 @@ def tcontains_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tcontains_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontains_tcbuffer_tcbuffer(
@@ -23493,7 +23500,7 @@ def tcontains_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tcontains_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_cbuffer_tcbuffer(
@@ -23503,7 +23510,7 @@ def tcovers_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcovers_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_geo_tcbuffer(
@@ -23513,7 +23520,7 @@ def tcovers_geo_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcovers_geo_tcbuffer(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_tcbuffer_geo(
@@ -23523,7 +23530,7 @@ def tcovers_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tcovers_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_tcbuffer_cbuffer(
@@ -23533,7 +23540,7 @@ def tcovers_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tcovers_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcovers_tcbuffer_tcbuffer(
@@ -23543,7 +23550,7 @@ def tcovers_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tcovers_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_cbuffer_tcbuffer(
@@ -23553,7 +23560,7 @@ def tdwithin_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdwithin_cbuffer_tcbuffer(cb_converted, temp_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_geo_tcbuffer(
@@ -23563,7 +23570,7 @@ def tdwithin_geo_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdwithin_geo_tcbuffer(gs_converted, temp_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_tcbuffer_geo(
@@ -23573,7 +23580,7 @@ def tdwithin_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdwithin_tcbuffer_geo(temp_converted, gs_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_tcbuffer_cbuffer(
@@ -23583,7 +23590,7 @@ def tdwithin_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tdwithin_tcbuffer_cbuffer(temp_converted, cb_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_tcbuffer_tcbuffer(
@@ -23593,7 +23600,7 @@ def tdwithin_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdwithin_tcbuffer_tcbuffer(temp1_converted, temp2_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_cbuffer_tcbuffer(
@@ -23603,7 +23610,7 @@ def tdisjoint_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdisjoint_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_geo_tcbuffer(
@@ -23613,7 +23620,7 @@ def tdisjoint_geo_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdisjoint_geo_tcbuffer(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_tcbuffer_geo(
@@ -23623,7 +23630,7 @@ def tdisjoint_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdisjoint_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_tcbuffer_cbuffer(
@@ -23633,7 +23640,7 @@ def tdisjoint_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tdisjoint_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_tcbuffer_tcbuffer(
@@ -23643,7 +23650,7 @@ def tdisjoint_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdisjoint_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_cbuffer_tcbuffer(
@@ -23653,7 +23660,7 @@ def tintersects_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tintersects_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_geo_tcbuffer(
@@ -23663,7 +23670,7 @@ def tintersects_geo_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tintersects_geo_tcbuffer(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_tcbuffer_geo(
@@ -23673,7 +23680,7 @@ def tintersects_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tintersects_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_tcbuffer_cbuffer(
@@ -23683,7 +23690,7 @@ def tintersects_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.tintersects_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_tcbuffer_tcbuffer(
@@ -23693,7 +23700,7 @@ def tintersects_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tintersects_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_geo_tcbuffer(
@@ -23703,7 +23710,7 @@ def ttouches_geo_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttouches_geo_tcbuffer(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_tcbuffer_geo(
@@ -23713,7 +23720,7 @@ def ttouches_tcbuffer_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.ttouches_tcbuffer_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_cbuffer_tcbuffer(
@@ -23723,7 +23730,7 @@ def ttouches_cbuffer_tcbuffer(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttouches_cbuffer_tcbuffer(cb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_tcbuffer_cbuffer(
@@ -23733,7 +23740,7 @@ def ttouches_tcbuffer_cbuffer(
     cb_converted = _ffi.cast("const struct Cbuffer *", cb)
     result = _lib.ttouches_tcbuffer_cbuffer(temp_converted, cb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttouches_tcbuffer_tcbuffer(
@@ -23743,21 +23750,21 @@ def ttouches_tcbuffer_tcbuffer(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.ttouches_tcbuffer_tcbuffer(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_get_resolution(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcellindex_get_resolution(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_is_valid_cell(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcellindex_is_valid_cell(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_cell_to_parent(
@@ -23767,28 +23774,28 @@ def tcellindex_cell_to_parent(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tcellindex_cell_to_parent(temp_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_cell_to_point(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcellindex_cell_to_point(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_cell_to_boundary(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcellindex_cell_to_boundary(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_cell_area(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tcellindex_cell_area(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_at_stbox(
@@ -23798,7 +23805,7 @@ def tcellindex_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tcellindex_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcellindex_minus_stbox(
@@ -23808,7 +23815,7 @@ def tcellindex_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tcellindex_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_overlaps_tcellindex_stbox(
@@ -23978,35 +23985,35 @@ def h3_grid_disk(origin: int, k: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("H3Index", origin)
     result = _lib.h3_grid_disk(origin_converted, k)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_cell_to_children(origin: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("H3Index", origin)
     result = _lib.h3_cell_to_children(origin_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_compact_cells(cells: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.h3_compact_cells(cells_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_uncompact_cells(cells: Annotated[_ffi.CData, "const Set *"], resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.h3_uncompact_cells(cells_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_grid_ring(origin: int, k: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("H3Index", origin)
     result = _lib.h3_grid_ring(origin_converted, k)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_grid_path_cells(start: int, end: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -24014,28 +24021,28 @@ def h3_grid_path_cells(start: int, end: int) -> Annotated[_ffi.CData, "Set *"]:
     end_converted = _ffi.cast("H3Index", end)
     result = _lib.h3_grid_path_cells(start_converted, end_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_origin_to_directed_edges(origin: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("H3Index", origin)
     result = _lib.h3_origin_to_directed_edges(origin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_cell_to_vertexes(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.h3_cell_to_vertexes(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3_get_icosahedron_faces(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.h3_get_icosahedron_faces(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_from_wkb(wkb: bytes) -> Annotated[int, "H3Index"]:
@@ -24090,14 +24097,14 @@ def h3index_cell_to_point(cell: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.h3index_cell_to_point(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_cell_to_boundary(cell: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.h3index_cell_to_boundary(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_cell_area(cell: int) -> Annotated[float, "double"]:
@@ -24111,35 +24118,35 @@ def th3index_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.th3index_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.th3indexinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.th3indexseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.th3indexseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.th3index_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexinst_make(value: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -24147,7 +24154,7 @@ def th3indexinst_make(value: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.th3indexinst_make(value_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_from_base_temp(
@@ -24157,7 +24164,7 @@ def th3index_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_from_base_temp(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseq_from_base_tstzset(
@@ -24167,7 +24174,7 @@ def th3indexseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.th3indexseq_from_base_tstzset(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseq_from_base_tstzspan(
@@ -24177,7 +24184,7 @@ def th3indexseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.th3indexseq_from_base_tstzspan(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseqset_from_base_tstzspanset(
@@ -24187,7 +24194,7 @@ def th3indexseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.th3indexseqset_from_base_tstzspanset(value_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseq_make(
@@ -24199,7 +24206,7 @@ def th3indexseq_make(
     times_converted = times
     result = _lib.th3indexseq_make(values_converted, times_converted, len(values), lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3indexseqset_make(
@@ -24208,7 +24215,7 @@ def th3indexseqset_make(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.th3indexseqset_make(sequences_converted, len(sequences))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "H3Index"]:
@@ -24280,14 +24287,14 @@ def tbigint_to_th3index(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Anno
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbigint_to_th3index(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_to_tbigint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_to_tbigint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_at_value(
@@ -24297,7 +24304,7 @@ def th3index_at_value(
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.th3index_at_value(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_minus_value(
@@ -24307,7 +24314,7 @@ def th3index_minus_value(
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.th3index_minus_value(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_h3index_th3index(cell: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -24421,7 +24428,7 @@ def teq_h3index_th3index(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_h3index_th3index(cell_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_th3index_h3index(
@@ -24431,7 +24438,7 @@ def teq_th3index_h3index(
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.teq_th3index_h3index(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_h3index_th3index(
@@ -24441,7 +24448,7 @@ def tne_h3index_th3index(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_h3index_th3index(cell_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_th3index_h3index(
@@ -24451,7 +24458,7 @@ def tne_th3index_h3index(
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.tne_th3index_h3index(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_get_base_cell_number(
@@ -24460,21 +24467,21 @@ def th3index_get_base_cell_number(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_get_base_cell_number(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_is_res_class_iii(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_is_res_class_iii(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_is_pentagon(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_is_pentagon(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cell_to_parent_next(
@@ -24483,7 +24490,7 @@ def th3index_cell_to_parent_next(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_cell_to_parent_next(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cell_to_center_child(
@@ -24493,7 +24500,7 @@ def th3index_cell_to_center_child(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.th3index_cell_to_center_child(temp_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cell_to_center_child_next(
@@ -24502,7 +24509,7 @@ def th3index_cell_to_center_child_next(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_cell_to_center_child_next(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cell_to_child_pos(
@@ -24512,7 +24519,7 @@ def th3index_cell_to_child_pos(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.th3index_cell_to_child_pos(temp_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_child_pos_to_cell(
@@ -24525,7 +24532,7 @@ def th3index_child_pos_to_cell(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.th3index_child_pos_to_cell(child_pos_converted, parent_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_to_th3index(
@@ -24535,7 +24542,7 @@ def tgeogpoint_to_th3index(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tgeogpoint_to_th3index(temp_converted, resolution_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_to_th3index(
@@ -24545,7 +24552,7 @@ def tgeompoint_to_th3index(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tgeompoint_to_th3index(temp_converted, resolution_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_h3index_split(
@@ -24576,35 +24583,35 @@ def th3index_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> A
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_to_set(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.h3index_to_set(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3indexset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.h3indexset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3indexset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.h3indexset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3indexset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "H3Index"]:
@@ -24662,7 +24669,7 @@ def intersection_h3index_set(cell: int, s: Annotated[_ffi.CData, "const Set *"])
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_h3index_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_h3index(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -24670,7 +24677,7 @@ def intersection_set_h3index(s: Annotated[_ffi.CData, "const Set *"], cell: int)
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.intersection_set_h3index(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_h3index_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -24678,7 +24685,7 @@ def minus_h3index_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Ann
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_h3index_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_h3index(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -24686,7 +24693,7 @@ def minus_set_h3index(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Ann
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.minus_set_h3index(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_h3index_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -24694,7 +24701,7 @@ def union_h3index_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Ann
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_h3index_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_h3index(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -24702,7 +24709,7 @@ def union_set_h3index(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Ann
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.union_set_h3index(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -24711,14 +24718,14 @@ def h3index_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, cell: in
     _disown(state)
     result = _lib.h3index_union_transfn(state_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3indexset_grid_disk(cells: Annotated[_ffi.CData, "const Set *"], k: int) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.h3indexset_grid_disk(cells_converted, k)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3indexset_cover_cells(
@@ -24728,7 +24735,7 @@ def h3indexset_cover_cells(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.h3indexset_cover_cells(cells_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_to_h3index_cell(
@@ -24750,7 +24757,7 @@ def geo_to_h3index_set(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.geo_to_h3index_set(gs_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_cell_to_cover(cell: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -24758,14 +24765,14 @@ def h3index_cell_to_cover(cell: int, resolution: int) -> Annotated[_ffi.CData, "
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.h3index_cell_to_cover(cell_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_to_stbox(cell: int) -> Annotated[_ffi.CData, "STBox *"]:
     cell_converted = _ffi.cast("H3Index", cell)
     result = _lib.h3index_to_stbox(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_timestamptz_to_stbox(cell: int, t: int) -> Annotated[_ffi.CData, "STBox *"]:
@@ -24773,7 +24780,7 @@ def h3index_timestamptz_to_stbox(cell: int, t: int) -> Annotated[_ffi.CData, "ST
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.h3index_timestamptz_to_stbox(cell_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def h3index_tstzspan_to_stbox(cell: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "STBox *"]:
@@ -24781,7 +24788,7 @@ def h3index_tstzspan_to_stbox(cell: int, s: Annotated[_ffi.CData, "const Span *"
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.h3index_tstzspan_to_stbox(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_h3indexset_th3index(
@@ -24839,7 +24846,7 @@ def th3index_are_neighbor_cells(
     dest_converted = _ffi.cast("const Temporal *", dest)
     result = _lib.th3index_are_neighbor_cells(origin_converted, dest_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cells_to_directed_edge(
@@ -24849,7 +24856,7 @@ def th3index_cells_to_directed_edge(
     dest_converted = _ffi.cast("const Temporal *", dest)
     result = _lib.th3index_cells_to_directed_edge(origin_converted, dest_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_is_valid_directed_edge(
@@ -24858,7 +24865,7 @@ def th3index_is_valid_directed_edge(
     edge_converted = _ffi.cast("const Temporal *", edge)
     result = _lib.th3index_is_valid_directed_edge(edge_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_get_directed_edge_origin(
@@ -24867,7 +24874,7 @@ def th3index_get_directed_edge_origin(
     edge_converted = _ffi.cast("const Temporal *", edge)
     result = _lib.th3index_get_directed_edge_origin(edge_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_get_directed_edge_destination(
@@ -24876,7 +24883,7 @@ def th3index_get_directed_edge_destination(
     edge_converted = _ffi.cast("const Temporal *", edge)
     result = _lib.th3index_get_directed_edge_destination(edge_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_directed_edge_to_boundary(
@@ -24885,7 +24892,7 @@ def th3index_directed_edge_to_boundary(
     edge_converted = _ffi.cast("const Temporal *", edge)
     result = _lib.th3index_directed_edge_to_boundary(edge_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cell_to_vertex(
@@ -24895,21 +24902,21 @@ def th3index_cell_to_vertex(
     vertex_num_converted = _ffi.cast("int32_t", vertex_num)
     result = _lib.th3index_cell_to_vertex(temp_converted, vertex_num_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_vertex_to_latlng(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_vertex_to_latlng(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_is_valid_vertex(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_is_valid_vertex(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_grid_distance(
@@ -24919,7 +24926,7 @@ def th3index_grid_distance(
     dest_converted = _ffi.cast("const Temporal *", dest)
     result = _lib.th3index_grid_distance(origin_converted, dest_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_cell_to_local_ij(
@@ -24929,7 +24936,7 @@ def th3index_cell_to_local_ij(
     cell_converted = _ffi.cast("const Temporal *", cell)
     result = _lib.th3index_cell_to_local_ij(origin_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_local_ij_to_cell(
@@ -24939,14 +24946,14 @@ def th3index_local_ij_to_cell(
     coord_converted = _ffi.cast("const Temporal *", coord)
     result = _lib.th3index_local_ij_to_cell(origin_converted, coord_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def th3index_edge_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.th3index_edge_length(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_great_circle_distance(
@@ -24956,7 +24963,7 @@ def tgeogpoint_great_circle_distance(
     b_converted = _ffi.cast("const Temporal *", b)
     result = _lib.tgeogpoint_great_circle_distance(a_converted, b_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def meos_array_add_intl(
@@ -24987,13 +24994,13 @@ def meos_array_count_intl(array: Annotated[_ffi.CData, "const struct MeosArray *
 def prng_get_generation_rng() -> Annotated[_ffi.CData, "struct pg_prng_state *"]:
     result = _lib.prng_get_generation_rng()
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def prng_get_aggregation_rng() -> Annotated[_ffi.CData, "struct pg_prng_state *"]:
     result = _lib.prng_get_aggregation_rng()
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def meos_random_double(rng: Annotated[_ffi.CData, "struct pg_prng_state *"]) -> Annotated[float, "double"]:
@@ -25097,7 +25104,7 @@ def set_in(string: str, settype: Annotated[_ffi.CData, "MeosType"]) -> Annotated
     settype_converted = _ffi.cast("MeosType", settype)
     result = _lib.set_in(string_converted, settype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_in(string: str, spantype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -25105,7 +25112,7 @@ def span_in(string: str, spantype: Annotated[_ffi.CData, "MeosType"]) -> Annotat
     spantype_converted = _ffi.cast("MeosType", spantype)
     result = _lib.span_in(string_converted, spantype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_in(string: str, spantype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -25113,7 +25120,7 @@ def spanset_in(string: str, spantype: Annotated[_ffi.CData, "MeosType"]) -> Anno
     spantype_converted = _ffi.cast("MeosType", spantype)
     result = _lib.spanset_in(string_converted, spantype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_make(
@@ -25123,7 +25130,7 @@ def set_make(
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.set_make(values_converted, count, basetype_converted, order)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_make_exp(
@@ -25137,7 +25144,7 @@ def set_make_exp(
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.set_make_exp(values_converted, count, maxcount, basetype_converted, order)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_make_free(
@@ -25147,7 +25154,7 @@ def set_make_free(
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.set_make_free(values_converted, count, basetype_converted, order)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_make(
@@ -25158,7 +25165,7 @@ def span_make(
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.span_make(lower_converted, upper_converted, lower_inc, upper_inc, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_set(
@@ -25187,7 +25194,7 @@ def spanset_make_exp(
     spans_converted = _ffi.cast("Span *", spans)
     result = _lib.spanset_make_exp(spans_converted, count, maxcount, normalize, order)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_make_free(
@@ -25196,7 +25203,7 @@ def spanset_make_free(
     spans_converted = _ffi.cast("Span *", spans)
     result = _lib.spanset_make_free(spans_converted, count, normalize, order)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_sortkey_intl(s: Annotated[_ffi.CData, "const Set *"]) -> bytes:
@@ -25227,14 +25234,14 @@ def set_span(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_span(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_spanset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_spanset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def value_set_span(value: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -25251,7 +25258,7 @@ def value_set(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.value_set(d_converted, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def value_span(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -25259,7 +25266,7 @@ def value_span(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.value_span(d_converted, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def value_spanset(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -25267,7 +25274,7 @@ def value_spanset(d: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Annota
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.value_spanset(d_converted, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numspan_width(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "Datum"]:
@@ -25330,7 +25337,7 @@ def set_vals(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_vals(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_values(
@@ -25438,7 +25445,7 @@ def numset_shift_scale(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.numset_shift_scale(s_converted, shift_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzset_shift_scale_intl(
@@ -25451,7 +25458,7 @@ def tstzset_shift_scale_intl(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzset_shift_scale_intl(s_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -25459,7 +25466,7 @@ def numspan_expand(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Anno
     value_converted = _ffi.cast("Datum", value)
     result = _lib.numspan_expand(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numspan_shift_scale(
@@ -25470,7 +25477,7 @@ def numspan_shift_scale(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.numspan_shift_scale(s_converted, shift_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_shift_scale_intl(
@@ -25483,7 +25490,7 @@ def tstzspan_shift_scale_intl(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzspan_shift_scale_intl(s_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numspanset_shift_scale(
@@ -25494,7 +25501,7 @@ def numspanset_shift_scale(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.numspanset_shift_scale(ss_converted, shift_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspanset_shift_scale_intl(
@@ -25507,14 +25514,14 @@ def tstzspanset_shift_scale_intl(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tstzspanset_shift_scale_intl(ss_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def set_compact(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.set_compact(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def span_expand(
@@ -25533,14 +25540,14 @@ def super_union_span_span(
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.super_union_span_span(s1_converted, s2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def spanset_compact(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.spanset_compact(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_expand_value(
@@ -25551,7 +25558,7 @@ def tbox_expand_value(
     basetyp_converted = _ffi.cast("MeosType", basetyp)
     result = _lib.tbox_expand_value(bbox_converted, value_converted, basetyp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textcat_textset_text_common(
@@ -25561,7 +25568,7 @@ def textcat_textset_text_common(
     txt_converted = cstring_to_text(txt)
     result = _lib.textcat_textset_text_common(s_converted, txt_converted, invert)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tstzspan_set_datespan(
@@ -26210,7 +26217,7 @@ def intersection_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) 
     value_converted = _ffi.cast("Datum", value)
     result = _lib.intersection_set_value(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_span_value(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -26218,7 +26225,7 @@ def intersection_span_value(s: Annotated[_ffi.CData, "const Span *"], value: int
     value_converted = _ffi.cast("Datum", value)
     result = _lib.intersection_span_value(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_spanset_value(
@@ -26228,7 +26235,7 @@ def intersection_spanset_value(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.intersection_spanset_value(ss_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_value_set(value: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -26236,7 +26243,7 @@ def intersection_value_set(value: int, s: Annotated[_ffi.CData, "const Set *"]) 
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_value_set(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_value_span(value: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -26244,7 +26251,7 @@ def intersection_value_span(value: int, s: Annotated[_ffi.CData, "const Span *"]
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.intersection_value_span(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_value_spanset(
@@ -26254,7 +26261,7 @@ def intersection_value_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.intersection_value_spanset(value_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mi_span_span(
@@ -26273,7 +26280,7 @@ def minus_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) -> Anno
     value_converted = _ffi.cast("Datum", value)
     result = _lib.minus_set_value(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_span_value(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26281,7 +26288,7 @@ def minus_span_value(s: Annotated[_ffi.CData, "const Span *"], value: int) -> An
     value_converted = _ffi.cast("Datum", value)
     result = _lib.minus_span_value(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_spanset_value(ss: Annotated[_ffi.CData, "const SpanSet *"], value: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26289,7 +26296,7 @@ def minus_spanset_value(ss: Annotated[_ffi.CData, "const SpanSet *"], value: int
     value_converted = _ffi.cast("Datum", value)
     result = _lib.minus_spanset_value(ss_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_value_set(value: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -26297,7 +26304,7 @@ def minus_value_set(value: int, s: Annotated[_ffi.CData, "const Set *"]) -> Anno
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_value_set(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_value_span(value: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26305,7 +26312,7 @@ def minus_value_span(value: int, s: Annotated[_ffi.CData, "const Span *"]) -> An
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.minus_value_span(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_value_spanset(value: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26313,7 +26320,7 @@ def minus_value_spanset(value: int, ss: Annotated[_ffi.CData, "const SpanSet *"]
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.minus_value_spanset(value_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -26321,7 +26328,7 @@ def union_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) -> Anno
     value_converted = _ffi.cast("Datum", value)
     result = _lib.union_set_value(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_span_value(s: Annotated[_ffi.CData, "const Span *"], value: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26329,7 +26336,7 @@ def union_span_value(s: Annotated[_ffi.CData, "const Span *"], value: int) -> An
     value_converted = _ffi.cast("Datum", value)
     result = _lib.union_span_value(s_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_spanset_value(ss: Annotated[_ffi.CData, "const SpanSet *"], value: int) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26337,7 +26344,7 @@ def union_spanset_value(ss: Annotated[_ffi.CData, "const SpanSet *"], value: int
     value_converted = _ffi.cast("Datum", value)
     result = _lib.union_spanset_value(ss_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_value_set(value: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -26345,7 +26352,7 @@ def union_value_set(value: int, s: Annotated[_ffi.CData, "const Set *"]) -> Anno
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_value_set(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_value_span(value: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26353,7 +26360,7 @@ def union_value_span(value: int, s: Annotated[_ffi.CData, "const Span *"]) -> An
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.union_value_span(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_value_spanset(value: int, ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "SpanSet *"]:
@@ -26361,7 +26368,7 @@ def union_value_spanset(value: int, ss: Annotated[_ffi.CData, "const SpanSet *"]
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.union_value_spanset(value_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_set_set(
@@ -26466,7 +26473,7 @@ def spanbase_extent_transfn(
     _disown(state)
     result = _lib.spanbase_extent_transfn(state_converted, value_converted, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def value_union_transfn(
@@ -26478,7 +26485,7 @@ def value_union_transfn(
     _disown(state)
     result = _lib.value_union_transfn(state_converted, value_converted, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def number_tstzspan_to_tbox(
@@ -26489,7 +26496,7 @@ def number_tstzspan_to_tbox(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.number_tstzspan_to_tbox(d_converted, basetype_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def number_timestamptz_to_tbox(
@@ -26500,7 +26507,7 @@ def number_timestamptz_to_tbox(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.number_timestamptz_to_tbox(d_converted, basetype_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_set(
@@ -26542,7 +26549,7 @@ def number_tbox(value: int, basetype: Annotated[_ffi.CData, "MeosType"]) -> Anno
     basetype_converted = _ffi.cast("MeosType", basetype)
     result = _lib.number_tbox(value_converted, basetype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def numset_set_tbox(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "TBox *"]:
@@ -26603,7 +26610,7 @@ def tbox_shift_scale_time_intl(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tbox_shift_scale_time_intl(bbox_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_shift_scale_value(
@@ -26614,7 +26621,7 @@ def tbox_shift_scale_value(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.tbox_shift_scale_value(bbox_converted, shift_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_expand(
@@ -26781,28 +26788,28 @@ def tboolinst_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"])
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tboolinst_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tboolinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tboolseq_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tboolseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseqset_from_mfjson(
@@ -26811,14 +26818,14 @@ def tboolseqset_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tboolseqset_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tboolseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tboolseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_in(string: str, temptype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -26826,7 +26833,7 @@ def temporal_in(string: str, temptype: Annotated[_ffi.CData, "MeosType"]) -> Ann
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.temporal_in(string_converted, temptype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatinst_from_mfjson(
@@ -26835,14 +26842,14 @@ def tfloatinst_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tfloatinst_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloatinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseq_from_mfjson(
@@ -26851,14 +26858,14 @@ def tfloatseq_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tfloatseq_from_mfjson(mfjson_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloatseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseqset_from_mfjson(
@@ -26867,14 +26874,14 @@ def tfloatseqset_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tfloatseqset_from_mfjson(mfjson_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloatseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tfloatseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_from_mfjson(
@@ -26888,7 +26895,7 @@ def tinstant_from_mfjson(
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.tinstant_from_mfjson(mfjson_converted, spatial, srid_converted, temptype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_in(string: str, temptype: Annotated[_ffi.CData, "MeosType"]) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -26896,7 +26903,7 @@ def tinstant_in(string: str, temptype: Annotated[_ffi.CData, "MeosType"]) -> Ann
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.tinstant_in(string_converted, temptype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_out(inst: Annotated[_ffi.CData, "const TInstant *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -26914,14 +26921,14 @@ def tbigintinst_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tbigintinst_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigintinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseq_from_mfjson(
@@ -26930,14 +26937,14 @@ def tbigintseq_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tbigintseq_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigintseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseqset_from_mfjson(
@@ -26946,42 +26953,42 @@ def tbigintseqset_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tbigintseqset_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigintseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tbigintseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintinst_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tintinst_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tintinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tintseq_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tintseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseqset_from_mfjson(
@@ -26990,14 +26997,14 @@ def tintseqset_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tintseqset_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tintseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_from_mfjson(
@@ -27012,7 +27019,7 @@ def tsequence_from_mfjson(
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.tsequence_from_mfjson(mfjson_converted, spatial, srid_converted, temptype_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_in(
@@ -27022,7 +27029,7 @@ def tsequence_in(
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.tsequence_in(string_converted, temptype_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_out(seq: Annotated[_ffi.CData, "const TSequence *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -27046,7 +27053,7 @@ def tsequenceset_from_mfjson(
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.tsequenceset_from_mfjson(mfjson_converted, spatial, srid_converted, temptype_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_in(
@@ -27056,7 +27063,7 @@ def tsequenceset_in(
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.tsequenceset_in(string_converted, temptype_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_out(ss: Annotated[_ffi.CData, "const TSequenceSet *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -27072,28 +27079,28 @@ def ttextinst_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"])
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.ttextinst_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttextinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseq_from_mfjson(mfjson: Annotated[_ffi.CData, "struct json_object *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.ttextseq_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttextseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseqset_from_mfjson(
@@ -27102,14 +27109,14 @@ def ttextseqset_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.ttextseqset_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttextseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ttextseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbinst_from_mfjson(
@@ -27118,7 +27125,7 @@ def tjsonbinst_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tjsonbinst_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseq_from_mfjson(
@@ -27127,7 +27134,7 @@ def tjsonbseq_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tjsonbseq_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseqset_from_mfjson(
@@ -27136,7 +27143,7 @@ def tjsonbseqset_from_mfjson(
     mfjson_converted = _ffi.cast("struct json_object *", mfjson)
     result = _lib.tjsonbseqset_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_from_mfjson(
@@ -27146,7 +27153,7 @@ def temporal_from_mfjson(
     temptype_converted = _ffi.cast("MeosType", temptype)
     result = _lib.temporal_from_mfjson(mfjson_converted, temptype_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_from_base_temp(
@@ -27157,14 +27164,14 @@ def temporal_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_from_base_temp(value_converted, temptype_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_copy(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_copy(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_make(
@@ -27175,7 +27182,7 @@ def tinstant_make(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tinstant_make(value_converted, temptype_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_make_intl(
@@ -27186,7 +27193,7 @@ def tinstant_make_intl(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tinstant_make_intl(value_converted, temptype_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_make_free(
@@ -27197,14 +27204,14 @@ def tinstant_make_free(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tinstant_make_free(value_converted, temptype_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_copy(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_copy(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_derivative(
@@ -27213,7 +27220,7 @@ def tsequence_derivative(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_derivative(seq_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_from_base_temp(
@@ -27224,7 +27231,7 @@ def tsequence_from_base_temp(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_from_base_temp(value_converted, temptype_converted, seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_from_base_tstzset(
@@ -27235,7 +27242,7 @@ def tsequence_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tsequence_from_base_tstzset(value_converted, temptype_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_from_base_tstzspan(
@@ -27249,7 +27256,7 @@ def tsequence_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tsequence_from_base_tstzspan(value_converted, temptype_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_make_exp(
@@ -27264,7 +27271,7 @@ def tsequence_make_exp(
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
     result = _lib.tsequence_make_exp(instants_converted, count, maxcount, lower_inc, upper_inc, interp, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_make_free(
@@ -27278,14 +27285,14 @@ def tsequence_make_free(
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
     result = _lib.tsequence_make_free(instants_converted, count, lower_inc, upper_inc, interp, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_copy(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_copy(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_derivative(
@@ -27294,7 +27301,7 @@ def tsequenceset_derivative(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_derivative(ss_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tseqsetarr_to_tseqset(
@@ -27303,7 +27310,7 @@ def tseqsetarr_to_tseqset(
     seqsets_converted = [_ffi.cast("TSequenceSet *", x) for x in seqsets]
     result = _lib.tseqsetarr_to_tseqset(seqsets_converted, count, totalseqs)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_from_base_temp(
@@ -27314,7 +27321,7 @@ def tsequenceset_from_base_temp(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_from_base_temp(value_converted, temptype_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_from_base_tstzspanset(
@@ -27328,7 +27335,7 @@ def tsequenceset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tsequenceset_from_base_tstzspanset(value_converted, temptype_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_make_exp(
@@ -27337,7 +27344,7 @@ def tsequenceset_make_exp(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.tsequenceset_make_exp(sequences_converted, count, maxcount, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_make_free(
@@ -27346,7 +27353,7 @@ def tsequenceset_make_free(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.tsequenceset_make_free(sequences_converted, count, normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_set_tstzspan(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -27417,7 +27424,7 @@ def tinstant_spans(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_spans(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_spans(
@@ -27484,7 +27491,7 @@ def tnumberinst_tboxes(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annot
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tnumberinst_tboxes(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseq_tboxes(
@@ -27829,7 +27836,7 @@ def tinstant_time(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_time(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_timestamps(
@@ -27891,7 +27898,7 @@ def tnumberinst_valuespans(inst: Annotated[_ffi.CData, "const TInstant *"]) -> A
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tnumberinst_valuespans(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseq_avg_val(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[float, "double"]:
@@ -27905,7 +27912,7 @@ def tnumberseq_valuespans(seq: Annotated[_ffi.CData, "const TSequence *"]) -> An
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tnumberseq_valuespans(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_avg_val(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[float, "double"]:
@@ -27919,14 +27926,14 @@ def tnumberseqset_valuespans(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) 
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tnumberseqset_valuespans(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_duration(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "Interval *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_duration(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_end_timestamptz(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[int, "TimestampTz"]:
@@ -28020,7 +28027,7 @@ def tsequence_time(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_time(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_timestamps(
@@ -28062,7 +28069,7 @@ def tsequenceset_duration(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_duration(ss_converted, boundspan)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_end_timestamptz(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[int, "TimestampTz"]:
@@ -28184,7 +28191,7 @@ def tsequenceset_time(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Anno
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_time(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_timestamptz_n(
@@ -28264,7 +28271,7 @@ def temporal_tsequence(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_tsequence(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_tsequenceset(
@@ -28273,7 +28280,7 @@ def temporal_tsequenceset(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_tsequenceset(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_unnest(
@@ -28294,7 +28301,7 @@ def tinstant_shift_time(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.tinstant_shift_time(inst_converted, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_as_tsequence(
@@ -28303,7 +28310,7 @@ def tinstant_as_tsequence(
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_as_tsequence(inst_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_to_tsequence_free(
@@ -28312,7 +28319,7 @@ def tinstant_to_tsequence_free(
     inst_converted = _ffi.cast("TInstant *", inst)
     result = _lib.tinstant_to_tsequence_free(inst_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_as_tsequenceset(
@@ -28321,7 +28328,7 @@ def tinstant_as_tsequenceset(
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tinstant_as_tsequenceset(inst_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_shift_scale_time_intl(
@@ -28334,7 +28341,7 @@ def temporal_shift_scale_time_intl(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.temporal_shift_scale_time_intl(temp_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_shift_scale_value(
@@ -28345,7 +28352,7 @@ def tnumber_shift_scale_value(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.tnumber_shift_scale_value(temp_converted, shift_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberinst_shift_value(
@@ -28355,7 +28362,7 @@ def tnumberinst_shift_value(
     shift_converted = _ffi.cast("Datum", shift)
     result = _lib.tnumberinst_shift_value(inst_converted, shift_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseq_shift_scale_value(
@@ -28366,7 +28373,7 @@ def tnumberseq_shift_scale_value(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.tnumberseq_shift_scale_value(seq_converted, shift_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_shift_scale_value(
@@ -28377,7 +28384,7 @@ def tnumberseqset_shift_scale_value(
     width_converted = _ffi.cast("Datum", width)
     result = _lib.tnumberseqset_shift_scale_value(ss_converted, start_converted, width_converted, hasshift, haswidth)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_restart(seq: Annotated[_ffi.CData, "TSequence *"], count: int) -> Annotated[None, "void"]:
@@ -28392,7 +28399,7 @@ def tsequence_set_interp(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_set_interp(seq_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_shift_scale_time(
@@ -28405,7 +28412,7 @@ def tsequence_shift_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tsequence_shift_scale_time(seq_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_subseq(
@@ -28414,14 +28421,14 @@ def tsequence_subseq(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_subseq(seq_converted, origin, to, lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_as_tinstant(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_as_tinstant(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_as_tsequenceset(
@@ -28430,7 +28437,7 @@ def tsequence_as_tsequenceset(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_as_tsequenceset(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_to_tsequenceset_free(
@@ -28439,7 +28446,7 @@ def tsequence_to_tsequenceset_free(
     seq_converted = _ffi.cast("TSequence *", seq)
     result = _lib.tsequence_to_tsequenceset_free(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_to_tsequenceset_interp(
@@ -28448,7 +28455,7 @@ def tsequence_to_tsequenceset_interp(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_to_tsequenceset_interp(seq_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restart(ss: Annotated[_ffi.CData, "TSequenceSet *"], count: int) -> Annotated[None, "void"]:
@@ -28463,7 +28470,7 @@ def tsequenceset_set_interp(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_set_interp(ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_shift_scale_time(
@@ -28476,14 +28483,14 @@ def tsequenceset_shift_scale_time(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.tsequenceset_shift_scale_time(ss_converted, start_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_to_discrete(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_to_discrete(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_to_linear(
@@ -28492,21 +28499,21 @@ def tsequenceset_to_linear(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_to_linear(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_to_step(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_to_step(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_as_tinstant(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_as_tinstant(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_as_tsequence(
@@ -28515,7 +28522,7 @@ def tsequenceset_as_tsequence(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_as_tsequence(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_merge(
@@ -28525,14 +28532,14 @@ def tinstant_merge(
     inst2_converted = _ffi.cast("const TInstant *", inst2)
     result = _lib.tinstant_merge(inst1_converted, inst2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_merge_array(instants: Annotated[list, "TInstant **"], count: int) -> Annotated[_ffi.CData, "Temporal *"]:
     instants_converted = [_ffi.cast("TInstant *", x) for x in instants]
     result = _lib.tinstant_merge_array(instants_converted, count)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_append_tinstant(
@@ -28547,7 +28554,7 @@ def tsequence_append_tinstant(
     maxt_converted = _ffi.cast("const Interval *", maxt) if maxt is not None else _ffi.NULL
     result = _lib.tsequence_append_tinstant(seq_converted, inst_converted, maxdist, maxt_converted, expand)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_append_tsequence(
@@ -28557,7 +28564,7 @@ def tsequence_append_tsequence(
     seq2_converted = _ffi.cast("const TSequence *", seq2)
     result = _lib.tsequence_append_tsequence(seq1_converted, seq2_converted, expand)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_delete_timestamptz(
@@ -28567,7 +28574,7 @@ def tsequence_delete_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tsequence_delete_timestamptz(seq_converted, t_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_delete_tstzset(
@@ -28577,7 +28584,7 @@ def tsequence_delete_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tsequence_delete_tstzset(seq_converted, s_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_delete_tstzspan(
@@ -28587,7 +28594,7 @@ def tsequence_delete_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tsequence_delete_tstzspan(seq_converted, s_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_delete_tstzspanset(
@@ -28597,7 +28604,7 @@ def tsequence_delete_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tsequence_delete_tstzspanset(seq_converted, ss_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_insert(
@@ -28607,7 +28614,7 @@ def tsequence_insert(
     seq2_converted = _ffi.cast("const TSequence *", seq2)
     result = _lib.tsequence_insert(seq1_converted, seq2_converted, connect)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_merge(
@@ -28617,7 +28624,7 @@ def tsequence_merge(
     seq2_converted = _ffi.cast("const TSequence *", seq2)
     result = _lib.tsequence_merge(seq1_converted, seq2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_merge_array(
@@ -28626,7 +28633,7 @@ def tsequence_merge_array(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.tsequence_merge_array(sequences_converted, count)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_append_tinstant(
@@ -28642,7 +28649,7 @@ def tsequenceset_append_tinstant(
     _disown(ss)
     result = _lib.tsequenceset_append_tinstant(ss_converted, inst_converted, maxdist, maxt_converted, expand)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_append_tsequence(
@@ -28653,7 +28660,7 @@ def tsequenceset_append_tsequence(
     _disown(ss)
     result = _lib.tsequenceset_append_tsequence(ss_converted, seq_converted, expand)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_delete_timestamptz(
@@ -28663,7 +28670,7 @@ def tsequenceset_delete_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tsequenceset_delete_timestamptz(ss_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_delete_tstzset(
@@ -28673,7 +28680,7 @@ def tsequenceset_delete_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tsequenceset_delete_tstzset(ss_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_delete_tstzspan(
@@ -28683,7 +28690,7 @@ def tsequenceset_delete_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tsequenceset_delete_tstzspan(ss_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_delete_tstzspanset(
@@ -28693,7 +28700,7 @@ def tsequenceset_delete_tstzspanset(
     ps_converted = _ffi.cast("const SpanSet *", ps)
     result = _lib.tsequenceset_delete_tstzspanset(ss_converted, ps_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_insert(
@@ -28703,7 +28710,7 @@ def tsequenceset_insert(
     ss2_converted = _ffi.cast("const TSequenceSet *", ss2)
     result = _lib.tsequenceset_insert(ss1_converted, ss2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_merge(
@@ -28713,7 +28720,7 @@ def tsequenceset_merge(
     ss2_converted = _ffi.cast("const TSequenceSet *", ss2)
     result = _lib.tsequenceset_merge(ss1_converted, ss2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_merge_array(
@@ -28722,7 +28729,7 @@ def tsequenceset_merge_array(
     seqsets_converted = [_ffi.cast("TSequenceSet *", x) for x in seqsets]
     result = _lib.tsequenceset_merge_array(seqsets_converted, count)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_expand_bbox(
@@ -28766,7 +28773,7 @@ def tcontseq_after_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tcontseq_after_timestamptz(seq_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontseq_before_timestamptz(
@@ -28776,7 +28783,7 @@ def tcontseq_before_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tcontseq_before_timestamptz(seq_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tcontseq_restrict_minmax(
@@ -28785,7 +28792,7 @@ def tcontseq_restrict_minmax(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tcontseq_restrict_minmax(seq_converted, min, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdiscseq_after_timestamptz(
@@ -28795,7 +28802,7 @@ def tdiscseq_after_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tdiscseq_after_timestamptz(seq_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdiscseq_before_timestamptz(
@@ -28805,7 +28812,7 @@ def tdiscseq_before_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tdiscseq_before_timestamptz(seq_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdiscseq_restrict_minmax(
@@ -28814,7 +28821,7 @@ def tdiscseq_restrict_minmax(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tdiscseq_restrict_minmax(seq_converted, min, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_bbox_restrict_set(
@@ -28833,7 +28840,7 @@ def temporal_restrict_minmax(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_restrict_minmax(temp_converted, min, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_restrict_timestamptz(
@@ -28843,7 +28850,7 @@ def temporal_restrict_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.temporal_restrict_timestamptz(temp_converted, t_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_restrict_tstzset(
@@ -28853,7 +28860,7 @@ def temporal_restrict_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.temporal_restrict_tstzset(temp_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_restrict_tstzspan(
@@ -28863,7 +28870,7 @@ def temporal_restrict_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.temporal_restrict_tstzspan(temp_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_restrict_tstzspanset(
@@ -28873,7 +28880,7 @@ def temporal_restrict_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.temporal_restrict_tstzspanset(temp_converted, ss_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_restrict_value(
@@ -28883,7 +28890,7 @@ def temporal_restrict_value(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.temporal_restrict_value(temp_converted, value_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_restrict_values(
@@ -28893,7 +28900,7 @@ def temporal_restrict_values(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.temporal_restrict_values(temp_converted, set_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_value_at_timestamptz(
@@ -28916,7 +28923,7 @@ def tinstant_after_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tinstant_after_timestamptz(inst_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_before_timestamptz(
@@ -28926,7 +28933,7 @@ def tinstant_before_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tinstant_before_timestamptz(inst_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_restrict_tstzspan(
@@ -28936,7 +28943,7 @@ def tinstant_restrict_tstzspan(
     period_converted = _ffi.cast("const Span *", period)
     result = _lib.tinstant_restrict_tstzspan(inst_converted, period_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_restrict_tstzspanset(
@@ -28946,7 +28953,7 @@ def tinstant_restrict_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tinstant_restrict_tstzspanset(inst_converted, ss_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_restrict_timestamptz(
@@ -28956,7 +28963,7 @@ def tinstant_restrict_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tinstant_restrict_timestamptz(inst_converted, t_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_restrict_tstzset(
@@ -28966,7 +28973,7 @@ def tinstant_restrict_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tinstant_restrict_tstzset(inst_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_restrict_value(
@@ -28976,7 +28983,7 @@ def tinstant_restrict_value(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tinstant_restrict_value(inst_converted, value_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_restrict_values(
@@ -28986,7 +28993,7 @@ def tinstant_restrict_values(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.tinstant_restrict_values(inst_converted, set_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_restrict_span(
@@ -28996,7 +29003,7 @@ def tnumber_restrict_span(
     span_converted = _ffi.cast("const Span *", span)
     result = _lib.tnumber_restrict_span(temp_converted, span_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumber_restrict_spanset(
@@ -29006,7 +29013,7 @@ def tnumber_restrict_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tnumber_restrict_spanset(temp_converted, ss_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberinst_restrict_span(
@@ -29016,7 +29023,7 @@ def tnumberinst_restrict_span(
     span_converted = _ffi.cast("const Span *", span)
     result = _lib.tnumberinst_restrict_span(inst_converted, span_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberinst_restrict_spanset(
@@ -29026,7 +29033,7 @@ def tnumberinst_restrict_spanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tnumberinst_restrict_spanset(inst_converted, ss_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_restrict_span(
@@ -29036,7 +29043,7 @@ def tnumberseqset_restrict_span(
     span_converted = _ffi.cast("const Span *", span)
     result = _lib.tnumberseqset_restrict_span(ss_converted, span_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_restrict_spanset(
@@ -29046,7 +29053,7 @@ def tnumberseqset_restrict_spanset(
     spanset_converted = _ffi.cast("const SpanSet *", spanset)
     result = _lib.tnumberseqset_restrict_spanset(ss_converted, spanset_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_at_timestamptz(
@@ -29056,7 +29063,7 @@ def tsequence_at_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tsequence_at_timestamptz(seq_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_restrict_tstzspan(
@@ -29066,7 +29073,7 @@ def tsequence_restrict_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tsequence_restrict_tstzspan(seq_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_restrict_tstzspanset(
@@ -29076,7 +29083,7 @@ def tsequence_restrict_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tsequence_restrict_tstzspanset(seq_converted, ss_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_after_timestamptz(
@@ -29086,7 +29093,7 @@ def tsequenceset_after_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tsequenceset_after_timestamptz(ss_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_before_timestamptz(
@@ -29096,7 +29103,7 @@ def tsequenceset_before_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tsequenceset_before_timestamptz(ss_converted, t_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_minmax(
@@ -29105,7 +29112,7 @@ def tsequenceset_restrict_minmax(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_restrict_minmax(ss_converted, min, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_tstzspan(
@@ -29115,7 +29122,7 @@ def tsequenceset_restrict_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tsequenceset_restrict_tstzspan(ss_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_tstzspanset(
@@ -29125,7 +29132,7 @@ def tsequenceset_restrict_tstzspanset(
     ps_converted = _ffi.cast("const SpanSet *", ps)
     result = _lib.tsequenceset_restrict_tstzspanset(ss_converted, ps_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_timestamptz(
@@ -29135,7 +29142,7 @@ def tsequenceset_restrict_timestamptz(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tsequenceset_restrict_timestamptz(ss_converted, t_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_tstzset(
@@ -29145,7 +29152,7 @@ def tsequenceset_restrict_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tsequenceset_restrict_tstzset(ss_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_value(
@@ -29155,7 +29162,7 @@ def tsequenceset_restrict_value(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tsequenceset_restrict_value(ss_converted, value_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_restrict_values(
@@ -29165,7 +29172,7 @@ def tsequenceset_restrict_values(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tsequenceset_restrict_values(ss_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tinstant_cmp(
@@ -29435,7 +29442,7 @@ def teq_base_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_base_temporal(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_temporal_base(
@@ -29445,7 +29452,7 @@ def teq_temporal_base(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.teq_temporal_base(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_base_temporal(
@@ -29455,7 +29462,7 @@ def tne_base_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_base_temporal(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_temporal_base(
@@ -29465,7 +29472,7 @@ def tne_temporal_base(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tne_temporal_base(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_base_temporal(
@@ -29475,7 +29482,7 @@ def tlt_base_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tlt_base_temporal(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tlt_temporal_base(
@@ -29485,7 +29492,7 @@ def tlt_temporal_base(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tlt_temporal_base(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_base_temporal(
@@ -29495,7 +29502,7 @@ def tle_base_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tle_base_temporal(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tle_temporal_base(
@@ -29505,7 +29512,7 @@ def tle_temporal_base(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tle_temporal_base(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_base_temporal(
@@ -29515,7 +29522,7 @@ def tgt_base_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgt_base_temporal(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgt_temporal_base(
@@ -29525,7 +29532,7 @@ def tgt_temporal_base(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tgt_temporal_base(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_base_temporal(
@@ -29535,7 +29542,7 @@ def tge_base_temporal(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tge_base_temporal(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tge_temporal_base(
@@ -29545,14 +29552,14 @@ def tge_temporal_base(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tge_temporal_base(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberinst_abs(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tnumberinst_abs(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberinst_distance(
@@ -29569,7 +29576,7 @@ def tnumberseq_abs(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tnumberseq_abs(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseq_angular_difference(
@@ -29578,21 +29585,21 @@ def tnumberseq_angular_difference(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tnumberseq_angular_difference(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseq_delta_value(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tnumberseq_delta_value(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_abs(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tnumberseqset_abs(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_angular_difference(
@@ -29601,7 +29608,7 @@ def tnumberseqset_angular_difference(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tnumberseqset_angular_difference(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnumberseqset_delta_value(
@@ -29610,7 +29617,7 @@ def tnumberseqset_delta_value(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tnumberseqset_delta_value(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tnumber_number(
@@ -29620,7 +29627,7 @@ def tdistance_tnumber_number(
     value_converted = _ffi.cast("Datum", value)
     result = _lib.tdistance_tnumber_number(temp_converted, value_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_tbox_tbox_intl(
@@ -29713,21 +29720,21 @@ def temporal_compact(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotat
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.temporal_compact(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequence_compact(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[_ffi.CData, "TSequence *"]:
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tsequence_compact(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tsequenceset_compact(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tsequenceset_compact(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def temporal_skiplist_make() -> Annotated[_ffi.CData, "struct SkipList *"]:
@@ -29938,7 +29945,7 @@ def tbox_value_time_tile(
         spantype_converted,
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbox_value_time_tiles(
@@ -30016,7 +30023,7 @@ def point_round(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], maxdd: int) ->
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.point_round(gs_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_centroid(
@@ -30025,7 +30032,7 @@ def geog_centroid(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geog_centroid(gs_converted, use_spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_shortestline(
@@ -30037,14 +30044,14 @@ def geog_shortestline(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geog_shortestline(gs1_converted, gs2_converted, use_spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_centroid(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_centroid(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_shortestline(
@@ -30054,7 +30061,7 @@ def geom_shortestline(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_shortestline(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_shortestline2d(
@@ -30064,7 +30071,7 @@ def geom_shortestline2d(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_shortestline2d(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_shortestline3d(
@@ -30074,7 +30081,7 @@ def geom_shortestline3d(
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
     result = _lib.geom_shortestline3d(gs1_converted, gs2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geog_contains(
@@ -30401,7 +30408,7 @@ def geo_scale_geo_intl(
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     result = _lib.geo_scale_geo_intl(gs_converted, scale_converted, sorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_set(
@@ -30570,7 +30577,7 @@ def stbox_shift_scale_time_intl(
     duration_converted = _ffi.cast("const Interval *", duration)
     result = _lib.stbox_shift_scale_time_intl(bbox_converted, shift_converted, duration_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_contains(
@@ -30800,7 +30807,7 @@ def stbox_geo(bbox: Annotated[_ffi.CData, "const STBox *"]) -> Annotated[_ffi.CD
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.stbox_geo(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def stbox_sortkey_intl(bbox: Annotated[_ffi.CData, "const STBox *"]) -> bytes:
@@ -30818,14 +30825,14 @@ def tgeogpointinst_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeogpointinst_from_mfjson(mfjson_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpointinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpointseq_from_mfjson(
@@ -30835,14 +30842,14 @@ def tgeogpointseq_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeogpointseq_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpointseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpointseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpointseqset_from_mfjson(
@@ -30852,14 +30859,14 @@ def tgeogpointseqset_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeogpointseqset_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpointseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeogpointseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompointinst_from_mfjson(
@@ -30869,14 +30876,14 @@ def tgeompointinst_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeompointinst_from_mfjson(mfjson_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompointinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompointseq_from_mfjson(
@@ -30886,14 +30893,14 @@ def tgeompointseq_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeompointseq_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompointseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompointseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompointseqset_from_mfjson(
@@ -30903,14 +30910,14 @@ def tgeompointseqset_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeompointseqset_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompointseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeompointseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeographyinst_from_mfjson(
@@ -30920,14 +30927,14 @@ def tgeographyinst_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeographyinst_from_mfjson(mfjson_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeographyinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeographyinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeographyseq_from_mfjson(
@@ -30937,14 +30944,14 @@ def tgeographyseq_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeographyseq_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeographyseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeographyseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeographyseqset_from_mfjson(
@@ -30954,14 +30961,14 @@ def tgeographyseqset_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeographyseqset_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeographyseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeographyseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometryinst_from_mfjson(
@@ -30971,14 +30978,14 @@ def tgeometryinst_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeometryinst_from_mfjson(mfjson_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometryinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometryinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometryseq_from_mfjson(
@@ -30988,14 +30995,14 @@ def tgeometryseq_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeometryseq_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometryseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometryseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometryseqset_from_mfjson(
@@ -31005,14 +31012,14 @@ def tgeometryseqset_from_mfjson(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.tgeometryseqset_from_mfjson(mfjson_converted, srid_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeometryseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tgeometryseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_tfloat_to_geomeas_intl(
@@ -31038,7 +31045,7 @@ def tgeo_scale_geo_intl(
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     result = _lib.tgeo_scale_geo_intl(temp_converted, scale_converted, sorigin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatial_set_stbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "STBox *"]:
@@ -31080,7 +31087,7 @@ def tgeo_restrict_elevation(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tgeo_restrict_elevation(temp_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_restrict_elevation_intl(
@@ -31090,7 +31097,7 @@ def tgeo_restrict_elevation_intl(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tgeo_restrict_elevation_intl(temp_converted, s_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_restrict_geom(
@@ -31100,7 +31107,7 @@ def tgeo_restrict_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tgeo_restrict_geom(temp_converted, gs_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_restrict_stbox(
@@ -31113,7 +31120,7 @@ def tgeo_restrict_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tgeo_restrict_stbox(temp_converted, bbox_converted, border_inc, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoinst_restrict_geom(
@@ -31123,7 +31130,7 @@ def tgeoinst_restrict_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tgeoinst_restrict_geom(inst_converted, gs_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoinst_restrict_stbox(
@@ -31136,7 +31143,7 @@ def tgeoinst_restrict_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tgeoinst_restrict_stbox(inst_converted, bbox_converted, border_inc, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseq_restrict_geom(
@@ -31146,7 +31153,7 @@ def tgeoseq_restrict_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tgeoseq_restrict_geom(seq_converted, gs_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseq_restrict_stbox(
@@ -31159,7 +31166,7 @@ def tgeoseq_restrict_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tgeoseq_restrict_stbox(seq_converted, bbox_converted, border_inc, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseqset_restrict_geom(
@@ -31169,7 +31176,7 @@ def tgeoseqset_restrict_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tgeoseqset_restrict_geom(ss_converted, gs_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseqset_restrict_stbox(
@@ -31182,7 +31189,7 @@ def tgeoseqset_restrict_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tgeoseqset_restrict_stbox(ss_converted, bbox_converted, border_inc, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_edge_ctx_make(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "void *"]:
@@ -31241,7 +31248,7 @@ def geo_points_covered(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_points_covered(pts_converted, gs_converted, covered)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_clip_linear_geom(
@@ -31251,7 +31258,7 @@ def geo_clip_linear_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geo_clip_linear_geom(line_converted, gs_converted, inside)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geo_edge_ctx_free(ctx: Annotated[_ffi.CData, "void *"]) -> Annotated[None, "void"]:
@@ -31277,7 +31284,7 @@ def tpoint_linear_inter_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tpoint_linear_inter_geom(temp_converted, gs_converted, clip)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_linear_inter_geom_ctx(
@@ -31287,7 +31294,7 @@ def tpoint_linear_inter_geom_ctx(
     ctx_converted = _ffi.cast("const void *", ctx)
     result = _lib.tpoint_linear_inter_geom_ctx(temp_converted, ctx_converted, clip)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_linear_dwithin_geom(
@@ -31297,7 +31304,7 @@ def tpoint_linear_dwithin_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tpoint_linear_dwithin_geom(temp_converted, gs_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_linear_dwithin_geom_ctx(
@@ -31307,7 +31314,7 @@ def tpoint_linear_dwithin_geom_ctx(
     ctx_converted = _ffi.cast("const void *", ctx)
     result = _lib.tpoint_linear_dwithin_geom_ctx(temp_converted, ctx_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_linear_distance_geom(
@@ -31317,7 +31324,7 @@ def tpoint_linear_distance_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tpoint_linear_distance_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_linear_restrict_geom(
@@ -31327,7 +31334,7 @@ def tpoint_linear_restrict_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tpoint_linear_restrict_geom(temp_converted, gs_converted, atfunc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_meos_coverage(geom: Annotated[_ffi.CData, "const LWGEOM *"]) -> Annotated[int, "int"]:
@@ -31375,7 +31382,7 @@ def tpointseq_azimuth(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annota
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tpointseq_azimuth(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseq_cumulative_length(
@@ -31384,7 +31391,7 @@ def tpointseq_cumulative_length(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tpointseq_cumulative_length(seq_converted, prevlength, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseq_is_simple(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Annotated[bool, "bool"]:
@@ -31411,14 +31418,14 @@ def tpointseq_linear_trajectory(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tpointseq_linear_trajectory(seq_converted, unary_union)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoinst_stboxes(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "STBox *"]:
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tgeoinst_stboxes(inst_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeoseq_stboxes(
@@ -31455,7 +31462,7 @@ def tpointseqset_azimuth(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> A
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tpointseqset_azimuth(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseqset_cumulative_length(
@@ -31464,7 +31471,7 @@ def tpointseqset_cumulative_length(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tpointseqset_cumulative_length(ss_converted, spheroid)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseqset_is_simple(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[bool, "bool"]:
@@ -31582,7 +31589,7 @@ def tpoint_get_coord(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpoint_get_coord(temp_converted, coord)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeominst_tgeoginst(
@@ -31591,7 +31598,7 @@ def tgeominst_tgeoginst(
     inst_converted = _ffi.cast("const TInstant *", inst)
     result = _lib.tgeominst_tgeoginst(inst_converted, oper)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeomseq_tgeogseq(
@@ -31600,7 +31607,7 @@ def tgeomseq_tgeogseq(
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tgeomseq_tgeogseq(seq_converted, oper)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeomseqset_tgeogseqset(
@@ -31609,21 +31616,21 @@ def tgeomseqset_tgeogseqset(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tgeomseqset_tgeogseqset(ss_converted, oper)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeom_tgeog(temp: Annotated[_ffi.CData, "const Temporal *"], oper: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeom_tgeog(temp_converted, oper)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeo_tpoint(temp: Annotated[_ffi.CData, "const Temporal *"], oper: bool) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeo_tpoint(temp_converted, oper)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tspatialinst_set_srid(inst: Annotated[_ffi.CData, "TInstant *"], srid: int) -> Annotated[None, "void"]:
@@ -31671,7 +31678,7 @@ def tpointseq_twcentroid(seq: Annotated[_ffi.CData, "const TSequence *"]) -> Ann
     seq_converted = _ffi.cast("const TSequence *", seq)
     result = _lib.tpointseq_twcentroid(seq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointseqset_twcentroid(
@@ -31680,7 +31687,7 @@ def tpointseqset_twcentroid(
     ss_converted = _ffi.cast("const TSequenceSet *", ss)
     result = _lib.tpointseqset_twcentroid(ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def json_in(string: str) -> Annotated[str, "text *"]:
@@ -31704,14 +31711,14 @@ def jsonb_from_text(txt: str, unique_keys: bool) -> Annotated[_ffi.CData, "Jsonb
     txt_converted = cstring_to_text(txt)
     result = _lib.jsonb_from_text(txt_converted, unique_keys)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_in(string: str) -> Annotated[_ffi.CData, "Jsonb *"]:
     string_converted = string.encode("utf-8")
     result = _lib.jsonb_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_out(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "char *"]:
@@ -31746,14 +31753,14 @@ def jsonb_copy(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[_ffi.CDa
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_copy(jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_make(keys_vals: list[str]) -> Annotated[_ffi.CData, "Jsonb *"]:
     keys_vals_converted = [cstring_to_text(x) for x in keys_vals]
     result = _lib.jsonb_make(keys_vals_converted, len(keys_vals))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_make_two_arg(keys: list[str], values: list[str]) -> Annotated[_ffi.CData, "Jsonb *"]:
@@ -31763,7 +31770,7 @@ def jsonb_make_two_arg(keys: list[str], values: list[str]) -> Annotated[_ffi.CDa
     values_converted = [cstring_to_text(x) for x in values]
     result = _lib.jsonb_make_two_arg(keys_converted, values_converted, len(keys))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_to_bool(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[bool, "bool"]:
@@ -31821,7 +31828,7 @@ def jsonb_to_numeric(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[_f
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_to_numeric(jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_to_text(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "text *"]:
@@ -31949,7 +31956,7 @@ def jsonb_array_element(jb: Annotated[_ffi.CData, "const Jsonb *"], element: int
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_array_element(jb_converted, element)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_array_element_text(jb: Annotated[_ffi.CData, "const Jsonb *"], element: int) -> Annotated[str, "text *"]:
@@ -32054,7 +32061,7 @@ def jsonb_extract_path(
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.jsonb_extract_path(jb_converted, path_elems_converted, len(path_elems))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_extract_path_text(
@@ -32095,7 +32102,7 @@ def jsonb_object_field(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> 
     key_converted = cstring_to_text(key)
     result = _lib.jsonb_object_field(jb_converted, key_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_object_field_text(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> Annotated[str, "text *"]:
@@ -32132,7 +32139,7 @@ def jsonb_concat(
     jb2_converted = _ffi.cast("const Jsonb *", jb2)
     result = _lib.jsonb_concat(jb1_converted, jb2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_delete(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> Annotated[_ffi.CData, "Jsonb *"]:
@@ -32140,7 +32147,7 @@ def jsonb_delete(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> Annota
     key_converted = cstring_to_text(key)
     result = _lib.jsonb_delete(jb_converted, key_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_delete_array(
@@ -32150,14 +32157,14 @@ def jsonb_delete_array(
     keys_elems_converted = [cstring_to_text(x) for x in keys_elems]
     result = _lib.jsonb_delete_array(jb_converted, keys_elems_converted, len(keys_elems))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_delete_index(jb: Annotated[_ffi.CData, "const Jsonb *"], idx: int) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_delete_index(jb_converted, idx)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_delete_path(
@@ -32167,7 +32174,7 @@ def jsonb_delete_path(
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.jsonb_delete_path(jb_converted, path_elems_converted, len(path_elems))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_insert(
@@ -32181,7 +32188,7 @@ def jsonb_insert(
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonb_insert(jb_converted, path_elems_converted, len(path_elems), newjb_converted, after)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_pretty(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "text *"]:
@@ -32203,7 +32210,7 @@ def jsonb_set(
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonb_set(jb_converted, path_elems_converted, len(path_elems), newjb_converted, create)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_set_lax(
@@ -32221,7 +32228,7 @@ def jsonb_set_lax(
         jb_converted, path_elems_converted, len(path_elems), newjb_converted, create, handle_null_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_strip_nulls(
@@ -32230,7 +32237,7 @@ def jsonb_strip_nulls(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_strip_nulls(jb_converted, strip_in_arrays)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_cmp(
@@ -32365,7 +32372,7 @@ def jsonb_path_query_array(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.jsonb_path_query_array(jb_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_path_query_first(
@@ -32380,21 +32387,21 @@ def jsonb_path_query_first(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.jsonb_path_query_first(jb_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonpath_in(string: str) -> Annotated[_ffi.CData, "JsonPath *"]:
     string_converted = string.encode("utf-8")
     result = _lib.jsonpath_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonpath_copy(jp: Annotated[_ffi.CData, "const JsonPath *"]) -> Annotated[_ffi.CData, "JsonPath *"]:
     jp_converted = _ffi.cast("const JsonPath *", jp)
     result = _lib.jsonpath_copy(jp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonpath_mem_size(jp: Annotated[_ffi.CData, "const JsonPath *"]) -> Annotated[int, "int"]:
@@ -32417,49 +32424,49 @@ def jsonbset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.jsonbset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_make(values: list[Annotated[_ffi.CData, "Jsonb *"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = [_ffi.cast("Jsonb *", x) for x in values]
     result = _lib.jsonbset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_to_set(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[_ffi.CData, "Set *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_to_set(jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_to_textset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.jsonbset_to_textset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def textset_to_jsonbset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textset_to_jsonbset(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Jsonb *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.jsonbset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Jsonb *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.jsonbset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "Jsonb **"] | None:
@@ -32489,7 +32496,7 @@ def concat_jsonb_jsonbset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.concat_jsonb_jsonbset(jb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def concat_jsonbset_jsonb(
@@ -32499,14 +32506,14 @@ def concat_jsonbset_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.concat_jsonbset_jsonb(s_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_array_length(set: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.jsonbset_array_length(set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_object_field(
@@ -32517,7 +32524,7 @@ def jsonbset_object_field(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_object_field(set_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_object_field_text(
@@ -32528,7 +32535,7 @@ def jsonbset_object_field_text(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_object_field_text(set_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_array_element(
@@ -32538,7 +32545,7 @@ def jsonbset_array_element(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_array_element(set_converted, idx, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_array_element_text(
@@ -32548,14 +32555,14 @@ def jsonbset_array_element_text(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_array_element_text(set_converted, idx, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_delete_index(set: Annotated[_ffi.CData, "const Set *"], idx: int) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.jsonbset_delete_index(set_converted, idx)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_delete(set: Annotated[_ffi.CData, "const Set *"], key: str) -> Annotated[_ffi.CData, "Set *"]:
@@ -32563,7 +32570,7 @@ def jsonbset_delete(set: Annotated[_ffi.CData, "const Set *"], key: str) -> Anno
     key_converted = cstring_to_text(key)
     result = _lib.jsonbset_delete(set_converted, key_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_delete_array(set: Annotated[_ffi.CData, "const Set *"], keys: list[str]) -> Annotated[_ffi.CData, "Set *"]:
@@ -32571,7 +32578,7 @@ def jsonbset_delete_array(set: Annotated[_ffi.CData, "const Set *"], keys: list[
     keys_converted = [cstring_to_text(x) for x in keys]
     result = _lib.jsonbset_delete_array(set_converted, keys_converted, len(keys))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_exists(
@@ -32607,7 +32614,7 @@ def jsonbset_set(
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonbset_set(set_converted, keys_converted, len(keys), newjb_converted, create)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_set_lax(
@@ -32625,7 +32632,7 @@ def jsonbset_set_lax(
         set_converted, keys_converted, len(keys), newjb_converted, create, null_handle_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_to_alphanumset(
@@ -32640,7 +32647,7 @@ def jsonbset_to_alphanumset(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_to_alphanumset(set_converted, key_converted, settype_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_to_intset(
@@ -32651,7 +32658,7 @@ def jsonbset_to_intset(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_to_intset(set_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_to_bigintset(
@@ -32662,7 +32669,7 @@ def jsonbset_to_bigintset(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_to_bigintset(set_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_to_floatset(
@@ -32673,7 +32680,7 @@ def jsonbset_to_floatset(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_to_floatset(set_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_to_textset_key(
@@ -32684,7 +32691,7 @@ def jsonbset_to_textset_key(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_to_textset_key(set_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_strip_nulls(
@@ -32693,14 +32700,14 @@ def jsonbset_strip_nulls(
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.jsonbset_strip_nulls(set_converted, strip_in_arrays)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_pretty(set: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
     result = _lib.jsonbset_pretty(set_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_delete_path(
@@ -32710,7 +32717,7 @@ def jsonbset_delete_path(
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.jsonbset_delete_path(set_converted, path_elems_converted, len(path_elems))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_extract_path(
@@ -32723,7 +32730,7 @@ def jsonbset_extract_path(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_extract_path(set_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_extract_path_text(
@@ -32738,7 +32745,7 @@ def jsonbset_extract_path_text(
         set_converted, path_elems_converted, len(path_elems), null_handle_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_insert(
@@ -32752,7 +32759,7 @@ def jsonbset_insert(
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonbset_insert(set_converted, path_elems_converted, len(path_elems), newjb_converted, after)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_path_exists(
@@ -32799,7 +32806,7 @@ def jsonbset_path_query_array(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.jsonbset_path_query_array(set_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_path_query_first(
@@ -32814,7 +32821,7 @@ def jsonbset_path_query_first(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.jsonbset_path_query_first(set_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_array_element_common(
@@ -32827,7 +32834,7 @@ def jsonbset_array_element_common(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_array_element_common(set_converted, idx, astext, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_extract_path_common(
@@ -32844,7 +32851,7 @@ def jsonbset_extract_path_common(
         set_converted, path_elems_converted, path_len, astext, null_handle_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_object_field_common(
@@ -32858,7 +32865,7 @@ def jsonbset_object_field_common(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_object_field_common(set_converted, key_converted, astext, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonbset_path_exists_intl(
@@ -32910,7 +32917,7 @@ def jsonbset_set_intl(
         set_converted, keys_converted, count, newjb_converted, create, null_handle_converted, lax
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contained_jsonb_set(
@@ -32940,7 +32947,7 @@ def intersection_jsonb_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_jsonb_set(jb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_jsonb(
@@ -32950,7 +32957,7 @@ def intersection_set_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.intersection_set_jsonb(s_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def jsonb_union_transfn(
@@ -32961,7 +32968,7 @@ def jsonb_union_transfn(
     _disown(state)
     result = _lib.jsonb_union_transfn(state_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_jsonb_set(
@@ -32971,7 +32978,7 @@ def minus_jsonb_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_jsonb_set(jb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_jsonb(
@@ -32981,7 +32988,7 @@ def minus_set_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.minus_set_jsonb(s_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_jsonb_set(
@@ -32991,7 +32998,7 @@ def union_jsonb_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_jsonb_set(jb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_jsonb(
@@ -33001,42 +33008,42 @@ def union_set_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.union_set_jsonb(s_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tjsonb_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tjsonb_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tjsonbinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tjsonbseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tjsonbseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_from_base_temp(
@@ -33046,7 +33053,7 @@ def tjsonb_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_from_base_temp(jsonb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbinst_make(jsonb: Annotated[_ffi.CData, "const Jsonb *"], t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -33054,7 +33061,7 @@ def tjsonbinst_make(jsonb: Annotated[_ffi.CData, "const Jsonb *"], t: int) -> An
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tjsonbinst_make(jsonb_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseq_from_base_tstzset(
@@ -33064,7 +33071,7 @@ def tjsonbseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tjsonbseq_from_base_tstzset(jsonb_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseq_from_base_tstzspan(
@@ -33074,7 +33081,7 @@ def tjsonbseq_from_base_tstzspan(
     sp_converted = _ffi.cast("const Span *", sp)
     result = _lib.tjsonbseq_from_base_tstzspan(jsonb_converted, sp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonbseqset_from_base_tstzspanset(
@@ -33084,42 +33091,42 @@ def tjsonbseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tjsonbseqset_from_base_tstzspanset(jsonb_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_ttext(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_to_ttext(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ttext_to_tjsonb(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_to_tjsonb(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Jsonb *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Jsonb *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Jsonb *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_value_at_timestamptz(
@@ -33173,7 +33180,7 @@ def concat_jsonb_tjsonb(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.concat_jsonb_tjsonb(jb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def concat_tjsonb_jsonb(
@@ -33183,7 +33190,7 @@ def concat_tjsonb_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.concat_tjsonb_jsonb(temp_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def concat_tjsonb_tjsonb(
@@ -33193,7 +33200,7 @@ def concat_tjsonb_tjsonb(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.concat_tjsonb_tjsonb(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contained_jsonb_tjsonb(
@@ -33203,7 +33210,7 @@ def contained_jsonb_tjsonb(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.contained_jsonb_tjsonb(jb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contained_tjsonb_jsonb(
@@ -33213,7 +33220,7 @@ def contained_tjsonb_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.contained_tjsonb_jsonb(temp_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contained_tjsonb_tjsonb(
@@ -33223,7 +33230,7 @@ def contained_tjsonb_tjsonb(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.contained_tjsonb_tjsonb(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contains_jsonb_tjsonb(
@@ -33233,7 +33240,7 @@ def contains_jsonb_tjsonb(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.contains_jsonb_tjsonb(jb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contains_tjsonb_jsonb(
@@ -33243,7 +33250,7 @@ def contains_tjsonb_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.contains_tjsonb_jsonb(temp_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contains_tjsonb_tjsonb(
@@ -33253,7 +33260,7 @@ def contains_tjsonb_tjsonb(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.contains_tjsonb_tjsonb(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nullhandletype_name(handletype: Annotated[_ffi.CData, "nullHandleType"]) -> Annotated[str, "const char *"]:
@@ -33278,14 +33285,14 @@ def tjson_array_element(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjson_array_element(temp_converted, idx, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjson_array_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjson_array_length(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjson_extract_path(
@@ -33298,7 +33305,7 @@ def tjson_extract_path(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjson_extract_path(temp_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjson_object_field(
@@ -33309,7 +33316,7 @@ def tjson_object_field(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjson_object_field(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjson_strip_nulls(
@@ -33318,7 +33325,7 @@ def tjson_strip_nulls(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjson_strip_nulls(temp_converted, strip_in_arrays)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_array_element(
@@ -33328,7 +33335,7 @@ def tjsonb_array_element(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_array_element(temp_converted, idx, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_array_element_text(
@@ -33338,14 +33345,14 @@ def tjsonb_array_element_text(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_array_element_text(temp_converted, idx, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_array_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_array_length(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_delete(temp: Annotated[_ffi.CData, "const Temporal *"], key: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -33353,7 +33360,7 @@ def tjsonb_delete(temp: Annotated[_ffi.CData, "const Temporal *"], key: str) -> 
     key_converted = cstring_to_text(key)
     result = _lib.tjsonb_delete(temp_converted, key_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_delete_array(
@@ -33363,7 +33370,7 @@ def tjsonb_delete_array(
     keys_converted = [cstring_to_text(x) for x in keys]
     result = _lib.tjsonb_delete_array(temp_converted, keys_converted, len(keys))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_delete_index(
@@ -33372,7 +33379,7 @@ def tjsonb_delete_index(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_delete_index(temp_converted, idx)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_delete_path(
@@ -33382,7 +33389,7 @@ def tjsonb_delete_path(
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.tjsonb_delete_path(temp_converted, path_elems_converted, len(path_elems))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_exists(temp: Annotated[_ffi.CData, "const Temporal *"], key: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -33390,7 +33397,7 @@ def tjsonb_exists(temp: Annotated[_ffi.CData, "const Temporal *"], key: str) -> 
     key_converted = cstring_to_text(key)
     result = _lib.tjsonb_exists(temp_converted, key_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_exists_all(
@@ -33400,7 +33407,7 @@ def tjsonb_exists_all(
     keys_converted = [cstring_to_text(x) for x in keys]
     result = _lib.tjsonb_exists_all(temp_converted, keys_converted, len(keys))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_exists_any(
@@ -33410,7 +33417,7 @@ def tjsonb_exists_any(
     keys_converted = [cstring_to_text(x) for x in keys]
     result = _lib.tjsonb_exists_any(temp_converted, keys_converted, len(keys))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_exists_array(
@@ -33420,7 +33427,7 @@ def tjsonb_exists_array(
     keys_converted = [cstring_to_text(x) for x in keys]
     result = _lib.tjsonb_exists_array(temp_converted, keys_converted, len(keys), any)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_extract_path(
@@ -33433,7 +33440,7 @@ def tjsonb_extract_path(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_extract_path(temp_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_extract_path_text(
@@ -33446,7 +33453,7 @@ def tjsonb_extract_path_text(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_extract_path_text(temp_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_insert(
@@ -33460,7 +33467,7 @@ def tjsonb_insert(
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.tjsonb_insert(temp_converted, keys_converted, len(keys), newjb_converted, after)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_object_field(
@@ -33471,7 +33478,7 @@ def tjsonb_object_field(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_object_field(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_object_field_text(
@@ -33482,7 +33489,7 @@ def tjsonb_object_field_text(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_object_field_text(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_path_exists(
@@ -33497,7 +33504,7 @@ def tjsonb_path_exists(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.tjsonb_path_exists(temp_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_path_match(
@@ -33512,7 +33519,7 @@ def tjsonb_path_match(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.tjsonb_path_match(temp_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_path_query_array(
@@ -33527,7 +33534,7 @@ def tjsonb_path_query_array(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.tjsonb_path_query_array(temp_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_path_query_first(
@@ -33542,14 +33549,14 @@ def tjsonb_path_query_first(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.tjsonb_path_query_first(temp_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_pretty(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_pretty(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_set(
@@ -33563,7 +33570,7 @@ def tjsonb_set(
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.tjsonb_set(temp_converted, keys_converted, len(keys), newjb_converted, create)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_set_lax(
@@ -33581,7 +33588,7 @@ def tjsonb_set_lax(
         temp_converted, keys_converted, len(keys), newjb_converted, create, null_handle_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_strip_nulls(
@@ -33590,7 +33597,7 @@ def tjsonb_strip_nulls(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tjsonb_strip_nulls(temp_converted, strip_in_arrays)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tbigint(
@@ -33601,7 +33608,7 @@ def tjsonb_to_tbigint(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tbigint(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tbool(
@@ -33612,7 +33619,7 @@ def tjsonb_to_tbool(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tbool(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tfloat(
@@ -33626,7 +33633,7 @@ def tjsonb_to_tfloat(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tfloat(temp_converted, key_converted, interp, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tgeogpoint(
@@ -33640,7 +33647,7 @@ def tjsonb_to_tgeogpoint(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tgeogpoint(temp_converted, key_converted, interp, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tgeography(
@@ -33651,7 +33658,7 @@ def tjsonb_to_tgeography(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tgeography(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tgeometry(
@@ -33662,7 +33669,7 @@ def tjsonb_to_tgeometry(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tgeometry(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tgeompoint(
@@ -33676,7 +33683,7 @@ def tjsonb_to_tgeompoint(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tgeompoint(temp_converted, key_converted, interp, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_tint(
@@ -33687,7 +33694,7 @@ def tjsonb_to_tint(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_tint(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_to_ttext_key(
@@ -33698,7 +33705,7 @@ def tjsonb_to_ttext_key(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_to_ttext_key(temp_converted, key_converted, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjson_object_field_common(
@@ -33712,7 +33719,7 @@ def tjson_object_field_common(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjson_object_field_common(temp_converted, key_converted, astext, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_array_element_common(
@@ -33725,7 +33732,7 @@ def tjsonb_array_element_common(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_array_element_common(temp_converted, idx, astext, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_extract_path_common(
@@ -33742,7 +33749,7 @@ def tjsonb_extract_path_common(
         temp_converted, path_elems_converted, path_len, astext, null_handle_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_object_field_common(
@@ -33756,7 +33763,7 @@ def tjsonb_object_field_common(
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_object_field_common(temp_converted, key_converted, astext, null_handle_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_path_exists_intl(
@@ -33771,7 +33778,7 @@ def tjsonb_path_exists_intl(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.tjsonb_path_exists_intl(temp_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_path_match_intl(
@@ -33786,7 +33793,7 @@ def tjsonb_path_match_intl(
     vars_converted = _ffi.cast("const Jsonb *", vars)
     result = _lib.tjsonb_path_match_intl(temp_converted, jp_converted, vars_converted, silent, tz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_set_intl(
@@ -33806,7 +33813,7 @@ def tjsonb_set_intl(
         temp_converted, keys_converted, count, newjb_converted, create, null_handle_converted, lax
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_at_value(
@@ -33816,7 +33823,7 @@ def tjsonb_at_value(
     jsb_converted = _ffi.cast("const Jsonb *", jsb)
     result = _lib.tjsonb_at_value(temp_converted, jsb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tjsonb_minus_value(
@@ -33826,7 +33833,7 @@ def tjsonb_minus_value(
     jsb_converted = _ffi.cast("const Jsonb *", jsb)
     result = _lib.tjsonb_minus_value(temp_converted, jsb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def always_eq_jsonb_tjsonb(
@@ -33980,7 +33987,7 @@ def teq_jsonb_tjsonb(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_jsonb_tjsonb(jb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tjsonb_jsonb(
@@ -33990,7 +33997,7 @@ def teq_tjsonb_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.teq_tjsonb_jsonb(temp_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_jsonb_tjsonb(
@@ -34000,7 +34007,7 @@ def tne_jsonb_tjsonb(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_jsonb_tjsonb(jb_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tjsonb_jsonb(
@@ -34010,7 +34017,7 @@ def tne_tjsonb_jsonb(
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.tne_tjsonb_jsonb(temp_converted, jb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_as_ewkb(np: Annotated[_ffi.CData, "const Npoint *"], variant: int) -> bytes:
@@ -34087,21 +34094,21 @@ def npoint_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "Npoint *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.npoint_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "Npoint *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.npoint_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_in(string: str) -> Annotated[_ffi.CData, "Npoint *"]:
     string_converted = string.encode("utf-8")
     result = _lib.npoint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_out(np: Annotated[_ffi.CData, "const Npoint *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -34146,21 +34153,21 @@ def nsegment_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "Nsegment *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.nsegment_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "Nsegment *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.nsegment_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_in(string: str) -> Annotated[_ffi.CData, "Nsegment *"]:
     string_converted = string.encode("utf-8")
     result = _lib.nsegment_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_out(ns: Annotated[_ffi.CData, "const Nsegment *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -34203,35 +34210,35 @@ def npoint_copy(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[_ffi.C
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_copy(np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_make(rid: int, pos: float) -> Annotated[_ffi.CData, "Npoint *"]:
     rid_converted = _ffi.cast("int64_t", rid)
     result = _lib.npoint_make(rid_converted, pos)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_copy(ns: Annotated[_ffi.CData, "const Nsegment *"]) -> Annotated[_ffi.CData, "Nsegment *"]:
     ns_converted = _ffi.cast("const Nsegment *", ns)
     result = _lib.nsegment_copy(ns_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_make(rid: int, pos1: float, pos2: float) -> Annotated[_ffi.CData, "Nsegment *"]:
     rid_converted = _ffi.cast("int64_t", rid)
     result = _lib.nsegment_make(rid_converted, pos1, pos2)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geompoint_to_npoint(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "Npoint *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geompoint_to_npoint(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geompoint_to_npoint_tolerance(
@@ -34240,63 +34247,63 @@ def geompoint_to_npoint_tolerance(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geompoint_to_npoint_tolerance(gs_converted, tolerance)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geom_to_nsegment(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "Nsegment *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.geom_to_nsegment(gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_to_geompoint(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_to_geompoint(np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_to_geog(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_to_geog(np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_to_nsegment(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[_ffi.CData, "Nsegment *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_to_nsegment(np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_to_stbox(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[_ffi.CData, "STBox *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_to_stbox(np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_to_geom(ns: Annotated[_ffi.CData, "const Nsegment *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     ns_converted = _ffi.cast("const Nsegment *", ns)
     result = _lib.nsegment_to_geom(ns_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_to_geog(ns: Annotated[_ffi.CData, "const Nsegment *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     ns_converted = _ffi.cast("const Nsegment *", ns)
     result = _lib.nsegment_to_geog(ns_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_to_stbox(ns: Annotated[_ffi.CData, "const Nsegment *"]) -> Annotated[_ffi.CData, "STBox *"]:
     ns_converted = _ffi.cast("const Nsegment *", ns)
     result = _lib.nsegment_to_stbox(ns_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_hash(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[int, "uint32_t"]:
@@ -34374,14 +34381,14 @@ def npoint_round(np: Annotated[_ffi.CData, "const Npoint *"], maxdd: int) -> Ann
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_round(np_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nsegment_round(ns: Annotated[_ffi.CData, "const Nsegment *"], maxdd: int) -> Annotated[_ffi.CData, "Nsegment *"]:
     ns_converted = _ffi.cast("const Nsegment *", ns)
     result = _lib.nsegment_round(ns_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def get_srid_ways() -> Annotated[int, "int32_t"]:
@@ -34411,7 +34418,7 @@ def npoint_timestamptz_to_stbox(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.npoint_timestamptz_to_stbox(np_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_tstzspan_to_stbox(
@@ -34421,7 +34428,7 @@ def npoint_tstzspan_to_stbox(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.npoint_tstzspan_to_stbox(np_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_cmp(
@@ -34591,42 +34598,42 @@ def npointset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.npointset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npointset_make(values: list[Annotated[_ffi.CData, "Npoint"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.npointset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_to_set(np: Annotated[_ffi.CData, "const Npoint *"]) -> Annotated[_ffi.CData, "Set *"]:
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.npoint_to_set(np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npointset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Npoint *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.npointset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npointset_routes(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.npointset_routes(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npointset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Npoint *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.npointset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "Npoint **"] | None:
@@ -34676,7 +34683,7 @@ def intersection_npoint_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_npoint_set(np_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_npoint(
@@ -34686,7 +34693,7 @@ def intersection_set_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.intersection_set_npoint(s_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_npoint_set(
@@ -34696,7 +34703,7 @@ def minus_npoint_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_npoint_set(np_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_npoint(
@@ -34706,7 +34713,7 @@ def minus_set_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.minus_set_npoint(s_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def npoint_union_transfn(
@@ -34717,7 +34724,7 @@ def npoint_union_transfn(
     _disown(state)
     result = _lib.npoint_union_transfn(state_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_npoint_set(
@@ -34727,7 +34734,7 @@ def union_npoint_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_npoint_set(np_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_npoint(
@@ -34737,7 +34744,7 @@ def union_set_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.union_set_npoint(s_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_npointset_npointset(
@@ -34754,14 +34761,14 @@ def tnpoint_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tnpoint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tnpoint_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpointinst_make(np: Annotated[_ffi.CData, "const Npoint *"], t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -34769,7 +34776,7 @@ def tnpointinst_make(np: Annotated[_ffi.CData, "const Npoint *"], t: int) -> Ann
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tnpointinst_make(np_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_from_base_temp(
@@ -34779,7 +34786,7 @@ def tnpoint_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_from_base_temp(np_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpointseq_from_base_tstzset(
@@ -34789,7 +34796,7 @@ def tnpointseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tnpointseq_from_base_tstzset(np_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpointseq_from_base_tstzspan(
@@ -34799,7 +34806,7 @@ def tnpointseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tnpointseq_from_base_tstzspan(np_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpointseqset_from_base_tstzspanset(
@@ -34809,42 +34816,42 @@ def tnpointseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tnpointseqset_from_base_tstzspanset(np_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_to_tnpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tgeompoint_to_tnpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_cumulative_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_cumulative_length(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Npoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"] | None:
@@ -34877,35 +34884,35 @@ def tnpoint_routes(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_routes(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_speed(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_speed(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Npoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_trajectory(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_trajectory(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Npoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_value_at_timestamptz(
@@ -34956,7 +34963,7 @@ def tnpoint_twcentroid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tnpoint_twcentroid(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_at_geom(
@@ -34966,7 +34973,7 @@ def tnpoint_at_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tnpoint_at_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_at_npoint(
@@ -34976,7 +34983,7 @@ def tnpoint_at_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.tnpoint_at_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_at_npointset(
@@ -34986,7 +34993,7 @@ def tnpoint_at_npointset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tnpoint_at_npointset(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_at_stbox(
@@ -34996,7 +35003,7 @@ def tnpoint_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tnpoint_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_minus_geom(
@@ -35006,7 +35013,7 @@ def tnpoint_minus_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tnpoint_minus_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_minus_npoint(
@@ -35016,7 +35023,7 @@ def tnpoint_minus_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.tnpoint_minus_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_minus_npointset(
@@ -35026,7 +35033,7 @@ def tnpoint_minus_npointset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tnpoint_minus_npointset(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_minus_stbox(
@@ -35036,7 +35043,7 @@ def tnpoint_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tnpoint_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tnpoint_npoint(
@@ -35046,7 +35053,7 @@ def tdistance_tnpoint_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.tdistance_tnpoint_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tnpoint_geo(
@@ -35056,7 +35063,7 @@ def tdistance_tnpoint_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdistance_tnpoint_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tnpoint_tnpoint(
@@ -35066,7 +35073,7 @@ def tdistance_tnpoint_tnpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tnpoint_tnpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_tnpoint_geo(
@@ -35124,7 +35131,7 @@ def nai_tnpoint_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.nai_tnpoint_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tnpoint_npoint(
@@ -35134,7 +35141,7 @@ def nai_tnpoint_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.nai_tnpoint_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tnpoint_tnpoint(
@@ -35144,7 +35151,7 @@ def nai_tnpoint_tnpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_tnpoint_tnpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tnpoint_geo(
@@ -35154,7 +35161,7 @@ def shortestline_tnpoint_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.shortestline_tnpoint_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tnpoint_npoint(
@@ -35164,7 +35171,7 @@ def shortestline_tnpoint_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.shortestline_tnpoint_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tnpoint_tnpoint(
@@ -35174,7 +35181,7 @@ def shortestline_tnpoint_tnpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_tnpoint_tnpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tnpoint_tcentroid_transfn(
@@ -35395,7 +35402,7 @@ def teq_tnpoint_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.teq_tnpoint_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tnpoint_npoint(
@@ -35405,7 +35412,7 @@ def tne_tnpoint_npoint(
     np_converted = _ffi.cast("const Npoint *", np)
     result = _lib.tne_tnpoint_npoint(temp_converted, np_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contained_rid_bigint_tnpoint(rid: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[bool, "bool"]:
@@ -35604,7 +35611,7 @@ def pcpoint_hex_in(string: str) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pcpoint_hex_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_hex_out(pt: Annotated[_ffi.CData, "const struct Pcpoint *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -35639,14 +35646,14 @@ def pcpoint_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Pcpoint *"
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.pcpoint_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.pcpoint_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_make(pcid: int, values: list[float]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
@@ -35654,14 +35661,14 @@ def pcpoint_make(pcid: int, values: list[float]) -> Annotated[_ffi.CData, "struc
     values_converted = values
     result = _lib.pcpoint_make(pcid_converted, values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_copy(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.pcpoint_copy(pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_get_pcid(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[int, "uint32_t"]:
@@ -35740,7 +35747,7 @@ def pcpoint_to_tpcbox(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> An
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.pcpoint_to_tpcbox(pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_transform(
@@ -35750,7 +35757,7 @@ def pcpoint_transform(
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.pcpoint_transform(pt_converted, pcid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def meos_pc_schema(pcid: int) -> Annotated[_ffi.CData, "struct PCSCHEMA *"]:
@@ -35942,7 +35949,7 @@ def pcpatch_hex_in(string: str) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pcpatch_hex_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_hex_out(pa: Annotated[_ffi.CData, "const struct Pcpatch *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -35977,21 +35984,21 @@ def pcpatch_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Pcpatch *"
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.pcpatch_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.pcpatch_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_make(points: list[Annotated[_ffi.CData, "struct Pcpoint *"]]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     points_converted = [_ffi.cast("struct Pcpoint *", x) for x in points]
     result = _lib.pcpatch_make(points_converted, len(points))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_make_coords(pcid: int, values: list[float]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
@@ -35999,14 +36006,14 @@ def pcpatch_make_coords(pcid: int, values: list[float]) -> Annotated[_ffi.CData,
     values_converted = values
     result = _lib.pcpatch_make_coords(pcid_converted, values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_copy(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_copy(pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_get_pcid(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "uint32_t"]:
@@ -36029,7 +36036,7 @@ def pcpatch_point_n(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_point_n(pa_converted, n)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_points(
@@ -36068,14 +36075,14 @@ def pcpatch_to_geom(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Anno
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_to_geom(pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_to_geog(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_to_geog(pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_transform(
@@ -36085,7 +36092,7 @@ def pcpatch_transform(
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.pcpatch_transform(pa_converted, pcid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_cmp(
@@ -36162,35 +36169,35 @@ def pcpointset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pcpointset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpointset_make(values: list[Annotated[_ffi.CData, "struct Pcpoint *"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = [_ffi.cast("struct Pcpoint *", x) for x in values]
     result = _lib.pcpointset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_to_set(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[_ffi.CData, "Set *"]:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.pcpoint_to_set(pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpointset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpointset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpointset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpointset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpoint **"] | None:
@@ -36240,7 +36247,7 @@ def intersection_pcpoint_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_pcpoint_set(pt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_pcpoint(
@@ -36250,7 +36257,7 @@ def intersection_set_pcpoint(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.intersection_set_pcpoint(s_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_pcpoint_set(
@@ -36260,7 +36267,7 @@ def minus_pcpoint_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_pcpoint_set(pt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_pcpoint(
@@ -36270,7 +36277,7 @@ def minus_set_pcpoint(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.minus_set_pcpoint(s_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_pcpoint_set(
@@ -36280,7 +36287,7 @@ def union_pcpoint_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_pcpoint_set(pt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_pcpoint(
@@ -36290,7 +36297,7 @@ def union_set_pcpoint(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.union_set_pcpoint(s_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpoint_union_transfn(
@@ -36301,42 +36308,42 @@ def pcpoint_union_transfn(
     _disown(state)
     result = _lib.pcpoint_union_transfn(state_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatchset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pcpatchset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatchset_make(values: list[Annotated[_ffi.CData, "struct Pcpatch *"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = [_ffi.cast("struct Pcpatch *", x) for x in values]
     result = _lib.pcpatchset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_to_set(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[_ffi.CData, "Set *"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_to_set(pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatchset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpatchset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatchset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.pcpatchset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatchset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pcpatch **"] | None:
@@ -36386,7 +36393,7 @@ def intersection_pcpatch_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_pcpatch_set(pa_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_pcpatch(
@@ -36396,7 +36403,7 @@ def intersection_set_pcpatch(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.intersection_set_pcpatch(s_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_pcpatch_set(
@@ -36406,7 +36413,7 @@ def minus_pcpatch_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_pcpatch_set(pa_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_pcpatch(
@@ -36416,7 +36423,7 @@ def minus_set_pcpatch(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.minus_set_pcpatch(s_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_pcpatch_set(
@@ -36426,7 +36433,7 @@ def union_pcpatch_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_pcpatch_set(pa_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_pcpatch(
@@ -36436,7 +36443,7 @@ def union_set_pcpatch(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.union_set_pcpatch(s_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_union_transfn(
@@ -36447,7 +36454,7 @@ def pcpatch_union_transfn(
     _disown(state)
     result = _lib.pcpatch_union_transfn(state_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pointcloudset_transform(s: Annotated[_ffi.CData, "const Set *"], pcid: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -36455,7 +36462,7 @@ def pointcloudset_transform(s: Annotated[_ffi.CData, "const Set *"], pcid: int) 
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.pointcloudset_transform(s_converted, pcid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_as_ewkb(bbox: Annotated[_ffi.CData, "const TPCBox *"], variant: int) -> bytes:
@@ -36500,14 +36507,14 @@ def tpcbox_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "TPCBox *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.tpcbox_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "TPCBox *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.tpcbox_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_as_text(bbox: Annotated[_ffi.CData, "const TPCBox *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -36523,7 +36530,7 @@ def tpcbox_in(string: str) -> Annotated[_ffi.CData, "TPCBox *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcbox_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_out(bbox: Annotated[_ffi.CData, "const TPCBox *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -36554,28 +36561,28 @@ def tpcbox_make(
         hasx, hasz, geodetic, pcid_converted, xmin, xmax, ymin, ymax, zmin, zmax, period_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_copy(bbox: Annotated[_ffi.CData, "const TPCBox *"]) -> Annotated[_ffi.CData, "TPCBox *"]:
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcbox_copy(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pcpatch_to_tpcbox(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[_ffi.CData, "TPCBox *"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.pcpatch_to_tpcbox(pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointcloud_to_tpcbox(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TPCBox *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpointcloud_to_tpcbox(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointcloud_transform(
@@ -36585,7 +36592,7 @@ def tpointcloud_transform(
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.tpointcloud_transform(temp_converted, pcid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpointcloud_tpcboxes(
@@ -36795,14 +36802,14 @@ def tpcbox_to_stbox(bbox: Annotated[_ffi.CData, "const TPCBox *"]) -> Annotated[
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcbox_to_stbox(bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_round(bbox: Annotated[_ffi.CData, "const TPCBox *"], maxdd: int) -> Annotated[_ffi.CData, "TPCBox *"]:
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcbox_round(bbox_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_transform(bbox: Annotated[_ffi.CData, "const TPCBox *"], pcid: int) -> Annotated[_ffi.CData, "TPCBox *"]:
@@ -36810,7 +36817,7 @@ def tpcbox_transform(bbox: Annotated[_ffi.CData, "const TPCBox *"], pcid: int) -
     pcid_converted = _ffi.cast("uint32_t", pcid)
     result = _lib.tpcbox_transform(bbox_converted, pcid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_tpcbox_tpcbox(
@@ -36820,7 +36827,7 @@ def union_tpcbox_tpcbox(
     box2_converted = _ffi.cast("const TPCBox *", box2)
     result = _lib.union_tpcbox_tpcbox(box1_converted, box2_converted, strict)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def inter_tpcbox_tpcbox(
@@ -36843,7 +36850,7 @@ def intersection_tpcbox_tpcbox(
     box2_converted = _ffi.cast("const TPCBox *", box2)
     result = _lib.intersection_tpcbox_tpcbox(box1_converted, box2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def contains_tpcbox_tpcbox(
@@ -37138,98 +37145,98 @@ def tpcpoint_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpoint_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tpcpoint_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpatch_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tpcpatch_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpointinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpointseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpointseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatchinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpatchinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatchseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpatchseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatchseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpcpatchseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_to_tgeometry(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_to_tgeometry(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_to_tgeography(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_to_tgeography(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointinst_make(
@@ -37239,7 +37246,7 @@ def tpcpointinst_make(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tpcpointinst_make(pt_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointseq_from_base_tstzset(
@@ -37249,7 +37256,7 @@ def tpcpointseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tpcpointseq_from_base_tstzset(pt_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointseq_from_base_tstzspan(
@@ -37259,7 +37266,7 @@ def tpcpointseq_from_base_tstzspan(
     sp_converted = _ffi.cast("const Span *", sp)
     result = _lib.tpcpointseq_from_base_tstzspan(pt_converted, sp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpointseqset_from_base_tstzspanset(
@@ -37271,7 +37278,7 @@ def tpcpointseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tpcpointseqset_from_base_tstzspanset(pt_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_from_base_temp(
@@ -37281,49 +37288,49 @@ def tpcpoint_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_from_base_temp(pt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpoint *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_get_x(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_get_x(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_get_y(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_get_y(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_get_z(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpoint_get_z(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_get_dim(temp: Annotated[_ffi.CData, "const Temporal *"], name: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -37331,7 +37338,7 @@ def tpcpoint_get_dim(temp: Annotated[_ffi.CData, "const Temporal *"], name: str)
     name_converted = name.encode("utf-8")
     result = _lib.tpcpoint_get_dim(temp_converted, name_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_value_n(
@@ -37387,7 +37394,7 @@ def tpcpoint_at_value(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.tpcpoint_at_value(temp_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_minus_value(
@@ -37397,7 +37404,7 @@ def tpcpoint_minus_value(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.tpcpoint_minus_value(temp_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_at_tpcbox(
@@ -37407,7 +37414,7 @@ def tpcpoint_at_tpcbox(
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcpoint_at_tpcbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_minus_tpcbox(
@@ -37417,7 +37424,7 @@ def tpcpoint_minus_tpcbox(
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcpoint_minus_tpcbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpoint_pcid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
@@ -37434,7 +37441,7 @@ def tpcpatchinst_make(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tpcpatchinst_make(pa_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatchseq_from_base_tstzset(
@@ -37444,7 +37451,7 @@ def tpcpatchseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tpcpatchseq_from_base_tstzset(pa_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatchseq_from_base_tstzspan(
@@ -37454,7 +37461,7 @@ def tpcpatchseq_from_base_tstzspan(
     sp_converted = _ffi.cast("const Span *", sp)
     result = _lib.tpcpatchseq_from_base_tstzspan(pa_converted, sp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatchseqset_from_base_tstzspanset(
@@ -37464,7 +37471,7 @@ def tpcpatchseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tpcpatchseqset_from_base_tstzspanset(pa_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_from_base_temp(
@@ -37474,28 +37481,28 @@ def tpcpatch_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_from_base_temp(pa_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pcpatch *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpcpatch_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_value_n(
@@ -37551,7 +37558,7 @@ def tpcpatch_at_value(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.tpcpatch_at_value(temp_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_minus_value(
@@ -37561,7 +37568,7 @@ def tpcpatch_minus_value(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.tpcpatch_minus_value(temp_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_at_tpcbox(
@@ -37571,7 +37578,7 @@ def tpcpatch_at_tpcbox(
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcpatch_at_tpcbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_minus_tpcbox(
@@ -37581,7 +37588,7 @@ def tpcpatch_minus_tpcbox(
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcpatch_minus_tpcbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_at_tpcbox_fine(
@@ -37591,7 +37598,7 @@ def tpcpatch_at_tpcbox_fine(
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcpatch_at_tpcbox_fine(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_minus_tpcbox_fine(
@@ -37601,7 +37608,7 @@ def tpcpatch_minus_tpcbox_fine(
     bbox_converted = _ffi.cast("const TPCBox *", bbox)
     result = _lib.tpcpatch_minus_tpcbox_fine(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_pcid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
@@ -37639,7 +37646,7 @@ def tpcpatch_swath(
     maxt_converted = _ffi.cast("const Interval *", maxt) if maxt is not None else _ffi.NULL
     result = _lib.tpcpatch_swath(temp_converted, maxt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_pcpoint_tpcpoint(
@@ -38033,7 +38040,7 @@ def teq_pcpoint_tpcpoint(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_pcpoint_tpcpoint(pt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tpcpoint_pcpoint(
@@ -38043,7 +38050,7 @@ def teq_tpcpoint_pcpoint(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.teq_tpcpoint_pcpoint(temp_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_pcpoint_tpcpoint(
@@ -38053,7 +38060,7 @@ def tne_pcpoint_tpcpoint(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_pcpoint_tpcpoint(pt_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tpcpoint_pcpoint(
@@ -38063,7 +38070,7 @@ def tne_tpcpoint_pcpoint(
     pt_converted = _ffi.cast("const struct Pcpoint *", pt)
     result = _lib.tne_tpcpoint_pcpoint(temp_converted, pt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_pcpatch_tpcpatch(
@@ -38073,7 +38080,7 @@ def teq_pcpatch_tpcpatch(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_pcpatch_tpcpatch(pa_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tpcpatch_pcpatch(
@@ -38083,7 +38090,7 @@ def teq_tpcpatch_pcpatch(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.teq_tpcpatch_pcpatch(temp_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_pcpatch_tpcpatch(
@@ -38093,7 +38100,7 @@ def tne_pcpatch_tpcpatch(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_pcpatch_tpcpatch(pa_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tpcpatch_pcpatch(
@@ -38103,7 +38110,7 @@ def tne_tpcpatch_pcpatch(
     pa_converted = _ffi.cast("const struct Pcpatch *", pa)
     result = _lib.tne_tpcpatch_pcpatch(temp_converted, pa_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def adjacent_tpcbox_tpointcloud(
@@ -38780,7 +38787,7 @@ def tpc_extent_transfn(
     _disown(state)
     result = _lib.tpc_extent_transfn(state_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcbox_extent_transfn(
@@ -38791,7 +38798,7 @@ def tpcbox_extent_transfn(
     _disown(state)
     result = _lib.tpcbox_extent_transfn(state_converted, bbox_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpcpatch_tdensity_transfn(
@@ -38916,28 +38923,28 @@ def pose_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Pose *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.pose_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.pose_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_from_text(string: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pose_from_text(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_in(string: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     string_converted = string.encode("utf-8")
     result = _lib.pose_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_out(pose: Annotated[_ffi.CData, "const struct Pose *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -38953,7 +38960,7 @@ def pose_from_geopose(json: str) -> Annotated[_ffi.CData, "struct Pose *"]:
     json_converted = json.encode("utf-8")
     result = _lib.pose_from_geopose(json_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_as_geopose(
@@ -38971,7 +38978,7 @@ def tpose_from_geopose(json: str) -> Annotated[_ffi.CData, "Temporal *"]:
     json_converted = json.encode("utf-8")
     result = _lib.tpose_from_geopose(json_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_as_geopose(
@@ -39061,7 +39068,7 @@ def pose_apply_geo(
     body_converted = _ffi.cast("const GSERIALIZED *", body)
     result = _lib.pose_apply_geo(pose_converted, body_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_apply_geo(
@@ -39071,7 +39078,7 @@ def tpose_apply_geo(
     body_converted = _ffi.cast("const GSERIALIZED *", body)
     result = _lib.tpose_apply_geo(temp_converted, body_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_compose_pose(
@@ -39081,7 +39088,7 @@ def tpose_compose_pose(
     frame_converted = _ffi.cast("const struct Pose *", frame)
     result = _lib.tpose_compose_pose(body_converted, frame_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_compose_tpose(
@@ -39091,7 +39098,7 @@ def pose_compose_tpose(
     frame_converted = _ffi.cast("const Temporal *", frame)
     result = _lib.pose_compose_tpose(body_converted, frame_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_compose_tpose(
@@ -39101,14 +39108,14 @@ def tpose_compose_tpose(
     frame_converted = _ffi.cast("const Temporal *", frame)
     result = _lib.tpose_compose_tpose(body_converted, frame_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_inverse(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_inverse(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_rotate(
@@ -39117,7 +39124,7 @@ def tpose_rotate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_rotate(temp_converted, angle, x0, y0)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_rotate_x(
@@ -39126,7 +39133,7 @@ def tpose_rotate_x(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_rotate_x(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_rotate_y(
@@ -39135,14 +39142,14 @@ def tpose_rotate_y(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_rotate_y(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_force2d(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_force2d(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_rotate_z(
@@ -39151,7 +39158,7 @@ def tpose_rotate_z(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_rotate_z(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_translate(
@@ -39160,21 +39167,21 @@ def tpose_translate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_translate(temp_converted, deltax, deltay, deltaz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_copy(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_copy(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_make_2d(x: float, y: float, theta: float, geodetic: bool, srid: int) -> Annotated[_ffi.CData, "struct Pose *"]:
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_make_2d(x, y, theta, geodetic, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_make_3d(
@@ -39183,7 +39190,7 @@ def pose_make_3d(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_make_point2d(
@@ -39192,7 +39199,7 @@ def pose_make_point2d(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.pose_make_point2d(gs_converted, theta)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_make_point3d(
@@ -39201,7 +39208,7 @@ def pose_make_point3d(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.pose_make_point3d(gs_converted, W, X, Y, Z)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_make_point3d_ypr(
@@ -39210,28 +39217,28 @@ def pose_make_point3d_ypr(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.pose_make_point3d_ypr(gs_converted, yaw, pitch, roll)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_to_geog(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_geog(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_to_point(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_point(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_to_stbox(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "STBox *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_stbox(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_hash(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[int, "uint32_t"]:
@@ -39314,21 +39321,21 @@ def pose_compose(
     frame_converted = _ffi.cast("const struct Pose *", frame)
     result = _lib.pose_compose(body_converted, frame_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_inverse(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_inverse(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_normalize(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_normalize(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_round(
@@ -39337,7 +39344,7 @@ def pose_round(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_round(pose_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posearr_round(
@@ -39356,7 +39363,7 @@ def pose_set_srid(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_set_srid(pose_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_srid(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[int, "int32_t"]:
@@ -39373,7 +39380,7 @@ def pose_transform(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_transform(pose_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_transform_pipeline(
@@ -39384,7 +39391,7 @@ def pose_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.pose_transform_pipeline(pose_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_tstzspan_to_stbox(
@@ -39394,7 +39401,7 @@ def pose_tstzspan_to_stbox(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.pose_tstzspan_to_stbox(pose_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_timestamptz_to_stbox(
@@ -39404,7 +39411,7 @@ def pose_timestamptz_to_stbox(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.pose_timestamptz_to_stbox(pose_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_pose_geo(
@@ -39517,35 +39524,35 @@ def poseset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.poseset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def poseset_make(values: list[Annotated[_ffi.CData, "struct Pose *"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = [_ffi.cast("struct Pose *", x) for x in values]
     result = _lib.poseset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_to_set(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "Set *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_set(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def poseset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.poseset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def poseset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.poseset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def poseset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated[list, "struct Pose **"] | None:
@@ -39595,7 +39602,7 @@ def intersection_pose_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_pose_set(pose_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_pose(
@@ -39605,7 +39612,7 @@ def intersection_set_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.intersection_set_pose(s_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_pose_set(
@@ -39615,7 +39622,7 @@ def minus_pose_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_pose_set(pose_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_pose(
@@ -39625,7 +39632,7 @@ def minus_set_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.minus_set_pose(s_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_union_transfn(
@@ -39636,7 +39643,7 @@ def pose_union_transfn(
     _disown(state)
     result = _lib.pose_union_transfn(state_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_pose_set(
@@ -39646,7 +39653,7 @@ def union_pose_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_pose_set(pose_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_pose(
@@ -39656,7 +39663,7 @@ def union_set_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.union_set_pose(s_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_poseset_poseset(
@@ -39673,14 +39680,14 @@ def tpose_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpose_from_mfjson(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tpose_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposeinst_make(pose: Annotated[_ffi.CData, "const struct Pose *"], t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -39688,7 +39695,7 @@ def tposeinst_make(pose: Annotated[_ffi.CData, "const struct Pose *"], t: int) -
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tposeinst_make(pose_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_from_base_temp(
@@ -39698,7 +39705,7 @@ def tpose_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_from_base_temp(pose_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposeseq_from_base_tstzset(
@@ -39708,7 +39715,7 @@ def tposeseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tposeseq_from_base_tstzset(pose_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposeseq_from_base_tstzspan(
@@ -39718,7 +39725,7 @@ def tposeseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tposeseq_from_base_tstzspan(pose_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposeseqset_from_base_tstzspanset(
@@ -39728,7 +39735,7 @@ def tposeseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tposeseqset_from_base_tstzspanset(pose_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_make(
@@ -39738,98 +39745,98 @@ def tpose_make(
     ttheta_converted = _ffi.cast("const Temporal *", ttheta)
     result = _lib.tpose_make(tpoint_converted, ttheta_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_to_tpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_to_tpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Set *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_points(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_yaw(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_yaw(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_pitch(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_pitch(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_roll(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_roll(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_speed(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_speed(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_angular_speed(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_angular_speed(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_trajectory(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_trajectory(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tpose_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_value_at_timestamptz(
@@ -39883,7 +39890,7 @@ def tpose_at_elevation(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tpose_at_elevation(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_at_geom(
@@ -39893,7 +39900,7 @@ def tpose_at_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tpose_at_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_at_stbox(
@@ -39903,7 +39910,7 @@ def tpose_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tpose_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_at_pose(
@@ -39913,7 +39920,7 @@ def tpose_at_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.tpose_at_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_minus_elevation(
@@ -39923,7 +39930,7 @@ def tpose_minus_elevation(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tpose_minus_elevation(temp_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_minus_geom(
@@ -39933,7 +39940,7 @@ def tpose_minus_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tpose_minus_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_minus_pose(
@@ -39943,7 +39950,7 @@ def tpose_minus_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.tpose_minus_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tpose_minus_stbox(
@@ -39953,7 +39960,7 @@ def tpose_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tpose_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tpose_pose(
@@ -39963,7 +39970,7 @@ def tdistance_tpose_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.tdistance_tpose_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tpose_geo(
@@ -39973,7 +39980,7 @@ def tdistance_tpose_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdistance_tpose_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tpose_tpose(
@@ -39983,7 +39990,7 @@ def tdistance_tpose_tpose(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tpose_tpose(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_tpose_geo(
@@ -40041,7 +40048,7 @@ def nai_tpose_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.nai_tpose_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tpose_pose(
@@ -40051,7 +40058,7 @@ def nai_tpose_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.nai_tpose_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tpose_tpose(
@@ -40061,7 +40068,7 @@ def nai_tpose_tpose(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_tpose_tpose(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tpose_geo(
@@ -40071,7 +40078,7 @@ def shortestline_tpose_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.shortestline_tpose_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tpose_pose(
@@ -40081,7 +40088,7 @@ def shortestline_tpose_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.shortestline_tpose_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tpose_tpose(
@@ -40091,7 +40098,7 @@ def shortestline_tpose_tpose(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_tpose_tpose(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def always_eq_pose_tpose(
@@ -40317,7 +40324,7 @@ def teq_pose_tpose(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_pose_tpose(pose_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tpose_pose(
@@ -40327,7 +40334,7 @@ def teq_tpose_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.teq_tpose_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_pose_tpose(
@@ -40337,7 +40344,7 @@ def tne_pose_tpose(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_pose_tpose(pose_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tpose_pose(
@@ -40347,14 +40354,14 @@ def tne_tpose_pose(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.tne_tpose_pose(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_in(string: str) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     string_converted = string.encode("utf-8")
     result = _lib.posechain_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_out(pc: Annotated[_ffi.CData, "const struct PoseChain *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -40448,21 +40455,21 @@ def posechain_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct PoseChain *"
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.posechain_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.posechain_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_make(poses: list[Annotated[_ffi.CData, "struct Pose *"]]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     poses_converted = [_ffi.cast("struct Pose *", x) for x in poses]
     result = _lib.posechain_make(poses_converted, len(poses))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_copy(
@@ -40471,7 +40478,7 @@ def posechain_copy(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_copy(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_append(
@@ -40481,7 +40488,7 @@ def posechain_append(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.posechain_append(pc_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def pose_to_posechain(
@@ -40490,14 +40497,14 @@ def pose_to_posechain(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_posechain(pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_to_pose(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_to_pose(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_prefix_pose(
@@ -40506,28 +40513,28 @@ def posechain_prefix_pose(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_prefix_pose(pc_converted, n)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_to_point(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_to_point(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_to_geog(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_to_geog(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_to_stbox(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "STBox *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_to_stbox(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_timestamptz_to_stbox(
@@ -40537,7 +40544,7 @@ def posechain_timestamptz_to_stbox(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.posechain_timestamptz_to_stbox(pc_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_tstzspan_to_stbox(
@@ -40547,7 +40554,7 @@ def posechain_tstzspan_to_stbox(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.posechain_tstzspan_to_stbox(pc_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_num_poses(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[int, "int"]:
@@ -40563,14 +40570,14 @@ def posechain_start_pose(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_start_pose(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_end_pose(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_end_pose(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_pose_n(
@@ -40579,7 +40586,7 @@ def posechain_pose_n(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_pose_n(pc_converted, n)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_poses(
@@ -40622,7 +40629,7 @@ def posechain_round(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_round(pc_converted, maxdd)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_srid(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[int, "int32_t"]:
@@ -40639,7 +40646,7 @@ def posechain_set_srid(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.posechain_set_srid(pc_converted, srid_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_transform(
@@ -40649,7 +40656,7 @@ def posechain_transform(
     srid_to_converted = _ffi.cast("int32_t", srid_to)
     result = _lib.posechain_transform(pc_converted, srid_to_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_transform_pipeline(
@@ -40660,14 +40667,14 @@ def posechain_transform_pipeline(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.posechain_transform_pipeline(pc_converted, pipelinestr_converted, srid_converted, is_forward)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_from_geopose(json: str) -> Annotated[_ffi.CData, "Temporal *"]:
     json_converted = json.encode("utf-8")
     result = _lib.tposechain_from_geopose(json_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_as_geopose(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -40800,35 +40807,35 @@ def posechainset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.posechainset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechainset_make(values: list[Annotated[_ffi.CData, "struct PoseChain *"]]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = [_ffi.cast("struct PoseChain *", x) for x in values]
     result = _lib.posechainset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_to_set(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[_ffi.CData, "Set *"]:
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.posechain_to_set(pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechainset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.posechainset_end_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechainset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.posechainset_start_value(s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechainset_value_n(
@@ -40880,7 +40887,7 @@ def intersection_posechain_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_posechain_set(pc_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_posechain(
@@ -40890,7 +40897,7 @@ def intersection_set_posechain(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.intersection_set_posechain(s_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_posechain_set(
@@ -40900,7 +40907,7 @@ def minus_posechain_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_posechain_set(pc_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_posechain(
@@ -40910,7 +40917,7 @@ def minus_set_posechain(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.minus_set_posechain(s_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def posechain_union_transfn(
@@ -40921,7 +40928,7 @@ def posechain_union_transfn(
     _disown(state)
     result = _lib.posechain_union_transfn(state_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_posechain_set(
@@ -40931,7 +40938,7 @@ def union_posechain_set(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_posechain_set(pc_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_posechain(
@@ -40941,7 +40948,7 @@ def union_set_posechain(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.union_set_posechain(s_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def distance_posechainset_posechainset(
@@ -40958,14 +40965,14 @@ def tposechain_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tposechain_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tposechain_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechaininst_make(
@@ -40975,7 +40982,7 @@ def tposechaininst_make(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tposechaininst_make(pc_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_from_base_temp(
@@ -40985,7 +40992,7 @@ def tposechain_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_from_base_temp(pc_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechainseq_from_base_tstzset(
@@ -40995,7 +41002,7 @@ def tposechainseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tposechainseq_from_base_tstzset(pc_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechainseq_from_base_tstzspan(
@@ -41005,7 +41012,7 @@ def tposechainseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tposechainseq_from_base_tstzspan(pc_converted, s_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechainseqset_from_base_tstzspanset(
@@ -41017,28 +41024,28 @@ def tposechainseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tposechainseqset_from_base_tstzspanset(pc_converted, ss_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_to_tpose(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_to_tpose(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_end_value(
@@ -41047,7 +41054,7 @@ def tposechain_end_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_num_poses(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -41063,14 +41070,14 @@ def tposechain_start_value(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct PoseChain *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_value_at_timestamptz(
@@ -41125,7 +41132,7 @@ def tposechain_rotate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_rotate(temp_converted, angle, x0, y0)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_rotate_x(
@@ -41134,7 +41141,7 @@ def tposechain_rotate_x(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_rotate_x(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_rotate_y(
@@ -41143,7 +41150,7 @@ def tposechain_rotate_y(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_rotate_y(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_rotate_z(
@@ -41152,7 +41159,7 @@ def tposechain_rotate_z(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_rotate_z(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_translate(
@@ -41161,7 +41168,7 @@ def tposechain_translate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tposechain_translate(temp_converted, deltax, deltay, deltaz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_at_stbox(
@@ -41171,7 +41178,7 @@ def tposechain_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tposechain_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_at_value(
@@ -41181,7 +41188,7 @@ def tposechain_at_value(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.tposechain_at_value(temp_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_minus_stbox(
@@ -41191,7 +41198,7 @@ def tposechain_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.tposechain_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tposechain_minus_value(
@@ -41201,7 +41208,7 @@ def tposechain_minus_value(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.tposechain_minus_value(temp_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tposechain_geo(
@@ -41211,7 +41218,7 @@ def tdistance_tposechain_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdistance_tposechain_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tposechain_posechain(
@@ -41221,7 +41228,7 @@ def tdistance_tposechain_posechain(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.tdistance_tposechain_posechain(temp_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_tposechain_tposechain(
@@ -41231,7 +41238,7 @@ def tdistance_tposechain_tposechain(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_tposechain_tposechain(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_tposechain_geo(
@@ -41289,7 +41296,7 @@ def nai_tposechain_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.nai_tposechain_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tposechain_posechain(
@@ -41299,7 +41306,7 @@ def nai_tposechain_posechain(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.nai_tposechain_posechain(temp_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_tposechain_tposechain(
@@ -41309,7 +41316,7 @@ def nai_tposechain_tposechain(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_tposechain_tposechain(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tposechain_geo(
@@ -41319,7 +41326,7 @@ def shortestline_tposechain_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.shortestline_tposechain_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tposechain_posechain(
@@ -41329,7 +41336,7 @@ def shortestline_tposechain_posechain(
     pc_converted = _ffi.cast("const struct PoseChain *", pc)
     result = _lib.shortestline_tposechain_posechain(temp_converted, pc_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_tposechain_tposechain(
@@ -41339,7 +41346,7 @@ def shortestline_tposechain_tposechain(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_tposechain_tposechain(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def always_eq_posechain_tposechain(
@@ -41541,7 +41548,7 @@ def teq_posechain_tposechain(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_posechain_tposechain(posechain_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tposechain_posechain(
@@ -41551,7 +41558,7 @@ def teq_tposechain_posechain(
     posechain_converted = _ffi.cast("const struct PoseChain *", posechain)
     result = _lib.teq_tposechain_posechain(temp_converted, posechain_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_posechain_tposechain(
@@ -41561,7 +41568,7 @@ def tne_posechain_tposechain(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_posechain_tposechain(posechain_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tposechain_posechain(
@@ -41571,7 +41578,7 @@ def tne_tposechain_posechain(
     posechain_converted = _ffi.cast("const struct PoseChain *", posechain)
     result = _lib.tne_tposechain_posechain(temp_converted, posechain_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_as_hexwkb(cell: int, variant: int) -> Annotated[str, "char *"]:
@@ -41800,21 +41807,21 @@ def geo_to_quadbin_set(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.geo_to_quadbin_set(gs_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_cell_to_geompoint(cell: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.quadbin_cell_to_geompoint(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_cell_to_geom(cell: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.quadbin_cell_to_geom(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_quadbinset_tquadbin(
@@ -41869,7 +41876,7 @@ def quadbin_to_stbox(cell: int) -> Annotated[_ffi.CData, "STBox *"]:
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.quadbin_to_stbox(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_timestamptz_to_stbox(cell: int, t: int) -> Annotated[_ffi.CData, "STBox *"]:
@@ -41877,7 +41884,7 @@ def quadbin_timestamptz_to_stbox(cell: int, t: int) -> Annotated[_ffi.CData, "ST
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.quadbin_timestamptz_to_stbox(cell_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_tstzspan_to_stbox(cell: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "STBox *"]:
@@ -41885,7 +41892,7 @@ def quadbin_tstzspan_to_stbox(cell: int, s: Annotated[_ffi.CData, "const Span *"
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.quadbin_tstzspan_to_stbox(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_cell_area(cell: int) -> Annotated[float, "double"]:
@@ -41924,28 +41931,28 @@ def quadbin_grid_disk(origin: int, k: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("Quadbin", origin)
     result = _lib.quadbin_grid_disk(origin_converted, k)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_grid_disk(cells: Annotated[_ffi.CData, "const Set *"], k: int) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.quadbinset_grid_disk(cells_converted, k)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_cell_to_children_set(origin: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     origin_converted = _ffi.cast("Quadbin", origin)
     result = _lib.quadbin_cell_to_children_set(origin_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_compact_cells(cells: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.quadbinset_compact_cells(cells_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_uncompact_cells(
@@ -41954,14 +41961,14 @@ def quadbinset_uncompact_cells(
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.quadbinset_uncompact_cells(cells_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_cell_to_cover(cell: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.quadbin_cell_to_cover(cell_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_cover_cells(
@@ -41970,21 +41977,21 @@ def quadbinset_cover_cells(
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.quadbinset_cover_cells(cells_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.quadbinset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.quadbinset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbinset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "Quadbin"]:
@@ -42042,7 +42049,7 @@ def intersection_quadbin_set(cell: int, s: Annotated[_ffi.CData, "const Set *"])
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_quadbin_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_quadbin(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -42050,7 +42057,7 @@ def intersection_set_quadbin(s: Annotated[_ffi.CData, "const Set *"], cell: int)
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.intersection_set_quadbin(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_quadbin_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -42058,7 +42065,7 @@ def minus_quadbin_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Ann
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_quadbin_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_quadbin(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -42066,7 +42073,7 @@ def minus_set_quadbin(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Ann
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.minus_set_quadbin(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_quadbin_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -42074,7 +42081,7 @@ def union_quadbin_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Ann
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_quadbin_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_quadbin(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -42082,7 +42089,7 @@ def union_set_quadbin(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Ann
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.union_set_quadbin(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def quadbin_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -42091,42 +42098,42 @@ def quadbin_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, cell: in
     _disown(state)
     result = _lib.quadbin_union_transfn(state_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tquadbin_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbininst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tquadbininst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tquadbinseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.tquadbinseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.tquadbin_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbininst_make(value: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -42134,7 +42141,7 @@ def tquadbininst_make(value: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.tquadbininst_make(value_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_from_base_temp(
@@ -42144,7 +42151,7 @@ def tquadbin_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tquadbin_from_base_temp(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseq_from_base_tstzset(
@@ -42154,7 +42161,7 @@ def tquadbinseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.tquadbinseq_from_base_tstzset(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseq_from_base_tstzspan(
@@ -42164,7 +42171,7 @@ def tquadbinseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.tquadbinseq_from_base_tstzspan(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseqset_from_base_tstzspanset(
@@ -42174,7 +42181,7 @@ def tquadbinseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.tquadbinseqset_from_base_tstzspanset(value_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseq_make(
@@ -42186,7 +42193,7 @@ def tquadbinseq_make(
     times_converted = times
     result = _lib.tquadbinseq_make(values_converted, times_converted, len(values), lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbinseqset_make(
@@ -42195,7 +42202,7 @@ def tquadbinseqset_make(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.tquadbinseqset_make(sequences_converted, len(sequences))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "Quadbin"]:
@@ -42267,28 +42274,28 @@ def quadbin_to_set(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.quadbin_to_set(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_to_tquadbin(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbigint_to_tquadbin(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_to_tbigint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tquadbin_to_tbigint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tquadbin_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_at_value(
@@ -42298,7 +42305,7 @@ def tquadbin_at_value(
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.tquadbin_at_value(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_minus_value(
@@ -42308,7 +42315,7 @@ def tquadbin_minus_value(
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.tquadbin_minus_value(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_quadbin_tquadbin(cell: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -42422,7 +42429,7 @@ def teq_quadbin_tquadbin(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_quadbin_tquadbin(cell_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_tquadbin_quadbin(
@@ -42432,7 +42439,7 @@ def teq_tquadbin_quadbin(
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.teq_tquadbin_quadbin(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_quadbin_tquadbin(
@@ -42442,7 +42449,7 @@ def tne_quadbin_tquadbin(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_quadbin_tquadbin(cell_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_tquadbin_quadbin(
@@ -42452,7 +42459,7 @@ def tne_tquadbin_quadbin(
     cell_converted = _ffi.cast("Quadbin", cell)
     result = _lib.tne_tquadbin_quadbin(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_to_tquadbin(
@@ -42462,7 +42469,7 @@ def tgeogpoint_to_tquadbin(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tgeogpoint_to_tquadbin(temp_converted, resolution_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_to_tquadbin(
@@ -42472,7 +42479,7 @@ def tgeompoint_to_tquadbin(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tgeompoint_to_tquadbin(temp_converted, resolution_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_quadbin_split(
@@ -42503,7 +42510,7 @@ def tquadbin_cell_to_quadkey(temp: Annotated[_ffi.CData, "const Temporal *"]) ->
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tquadbin_cell_to_quadkey(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tquadbin_grid_distance(
@@ -42513,7 +42520,7 @@ def tquadbin_grid_distance(
     dest_converted = _ffi.cast("const Temporal *", dest)
     result = _lib.tquadbin_grid_distance(origin_converted, dest_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_pixtype_size(pixtype: Annotated[_ffi.CData, "MeosPixType"]) -> Annotated[int, "size_t"]:
@@ -42542,7 +42549,7 @@ def raquet_in(string: str) -> Annotated[_ffi.CData, "struct Raquet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.raquet_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_out(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annotated[str, "char *"]:
@@ -42558,14 +42565,14 @@ def raquet_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Raquet *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.raquet_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Raquet *"]:
     hexwkb_converted = hexwkb.encode("utf-8")
     result = _lib.raquet_from_hexwkb(hexwkb_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_as_wkb(rq: Annotated[_ffi.CData, "const struct Raquet *"], variant: int) -> bytes:
@@ -42621,14 +42628,14 @@ def raquet_make(
         len(pixels),
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_copy(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annotated[_ffi.CData, "struct Raquet *"]:
     rq_converted = _ffi.cast("const struct Raquet *", rq)
     result = _lib.raquet_copy(rq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_read(path: str, quadbin: int) -> Annotated[_ffi.CData, "struct Raquet *"]:
@@ -42636,7 +42643,7 @@ def raquet_read(path: str, quadbin: int) -> Annotated[_ffi.CData, "struct Raquet
     quadbin_converted = _ffi.cast("Quadbin", quadbin)
     result = _lib.raquet_read(path_converted, quadbin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_read_bytes(data: bytes, quadbin: int) -> Annotated[_ffi.CData, "struct Raquet *"]:
@@ -42644,7 +42651,7 @@ def raquet_read_bytes(data: bytes, quadbin: int) -> Annotated[_ffi.CData, "struc
     quadbin_converted = _ffi.cast("Quadbin", quadbin)
     result = _lib.raquet_read_bytes(data_converted, len(data), quadbin_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_from_row(block: int, data: bytes, metadata: str, band: int) -> Annotated[_ffi.CData, "struct Raquet *"]:
@@ -42653,7 +42660,7 @@ def raquet_from_row(block: int, data: bytes, metadata: str, band: int) -> Annota
     metadata_converted = metadata.encode("utf-8")
     result = _lib.raquet_from_row(block_converted, data_converted, len(data), metadata_converted, band)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raquet_quadbin(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annotated[int, "Quadbin"]:
@@ -43103,7 +43110,7 @@ def bandstats_in(string: str) -> Annotated[_ffi.CData, "BandStats *"]:
     string_converted = string.encode("utf-8")
     result = _lib.bandstats_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bandstats_out(stats: Annotated[_ffi.CData, "const BandStats *"]) -> Annotated[str, "char *"]:
@@ -43119,7 +43126,7 @@ def bandstats_copy(stats: Annotated[_ffi.CData, "const BandStats *"]) -> Annotat
     stats_converted = _ffi.cast("const BandStats *", stats)
     result = _lib.bandstats_copy(stats_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_clip(
@@ -43253,7 +43260,7 @@ def raster_summary_stats(
     rast_converted = _ffi.cast("const struct Raster *", rast)
     result = _lib.raster_summary_stats(rast_converted, band, exclude_nodata)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_value_count(
@@ -43604,7 +43611,7 @@ def raster_summary_stats_combinefn(
     _disown(state1)
     result = _lib.raster_summary_stats_combinefn(state1_converted, state2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_summary_stats_finalfn(
@@ -43614,7 +43621,7 @@ def raster_summary_stats_finalfn(
     _disown(state)
     result = _lib.raster_summary_stats_finalfn(state_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_summary_stats_transfn(
@@ -43628,7 +43635,7 @@ def raster_summary_stats_transfn(
     _disown(state)
     result = _lib.raster_summary_stats_transfn(state_converted, rast_converted, band, exclude_nodata)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_union_combinefn(
@@ -43687,7 +43694,7 @@ def rasterstatsstate_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "RasterS
     bytes_converted = _ffi.new("uint8_t []", bytes)
     result = _lib.rasterstatsstate_deserialize(bytes_converted, len(bytes))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def rasterstatsstate_serialize(state: Annotated[_ffi.CData, "const RasterStatsState *"]) -> bytes:
@@ -43717,14 +43724,14 @@ def raquet_to_stbox(rq: Annotated[_ffi.CData, "const struct Raquet *"]) -> Annot
     rq_converted = _ffi.cast("const struct Raquet *", rq)
     result = _lib.raquet_to_stbox(rq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_to_stbox(rast: Annotated[_ffi.CData, "const struct Raster *"]) -> Annotated[_ffi.CData, "STBox *"]:
     rast_converted = _ffi.cast("const struct Raster *", rast)
     result = _lib.raster_to_stbox(rast_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_eq(
@@ -43852,7 +43859,7 @@ def raster_value(
     resample_converted = resample.encode("utf-8")
     result = _lib.raster_value(traj_converted, rast_converted, band, exclude_nodata, resample_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_at_value(
@@ -43866,7 +43873,7 @@ def raster_at_value(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_at_value(traj_converted, rast_converted, band, vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_minus_value(
@@ -43880,7 +43887,7 @@ def raster_minus_value(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_minus_value(traj_converted, rast_converted, band, vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def eraster_value(
@@ -43922,7 +43929,7 @@ def raster_value_gdal(
     path_converted = path.encode("utf-8")
     result = _lib.raster_value_gdal(traj_converted, path_converted, band)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_at_value_gdal(
@@ -43933,7 +43940,7 @@ def raster_at_value_gdal(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_at_value_gdal(traj_converted, path_converted, band, vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_minus_value_gdal(
@@ -43944,7 +43951,7 @@ def raster_minus_value_gdal(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_minus_value_gdal(traj_converted, path_converted, band, vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def eraster_value_gdal(
@@ -44001,7 +44008,7 @@ def raster_tile_value_quadbin(
         has_nodata,
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tfloat_as_coveragejson(
@@ -44023,7 +44030,7 @@ def raster_tile_value(
     rq_converted = _ffi.cast("const struct Raquet *", rq)
     result = _lib.raster_tile_value(traj_converted, rq_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_tile_value_array(
@@ -44033,7 +44040,7 @@ def raster_tile_value_array(
     rqarr_converted = [_ffi.cast("struct Raquet *", x) for x in rqarr]
     result = _lib.raster_tile_value_array(traj_converted, rqarr_converted, len(rqarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_tile_at_value(
@@ -44046,7 +44053,7 @@ def raster_tile_at_value(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_tile_at_value(traj_converted, rq_converted, vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_tile_minus_value(
@@ -44059,7 +44066,7 @@ def raster_tile_minus_value(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_tile_minus_value(traj_converted, rq_converted, vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def eraster_tile_value(
@@ -44102,7 +44109,7 @@ def raster_tile_at_value_array(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_tile_at_value_array(traj_converted, rqarr_converted, len(rqarr), vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_tile_minus_value_array(
@@ -44115,7 +44122,7 @@ def raster_tile_minus_value_array(
     vspan_converted = _ffi.cast("const Span *", vspan)
     result = _lib.raster_tile_minus_value_array(traj_converted, rqarr_converted, len(rqarr), vspan_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def eraster_tile_value_array(
@@ -44161,7 +44168,7 @@ def raster_value_series(
     spans_converted = spans
     result = _lib.raster_value_series(traj_converted, rasts_converted, spans_converted, len(rasts), band)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_at_value_series(
@@ -44181,7 +44188,7 @@ def raster_at_value_series(
         traj_converted, rasts_converted, spans_converted, len(rasts), band, vspan_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_minus_value_series(
@@ -44201,7 +44208,7 @@ def raster_minus_value_series(
         traj_converted, rasts_converted, spans_converted, len(rasts), band, vspan_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def eraster_value_series(
@@ -44260,7 +44267,7 @@ def raster_tile_value_series(
     spans_converted = spans
     result = _lib.raster_tile_value_series(traj_converted, rqarr_converted, spans_converted, len(rqarr))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_tile_at_value_series(
@@ -44279,7 +44286,7 @@ def raster_tile_at_value_series(
         traj_converted, rqarr_converted, spans_converted, len(rqarr), vspan_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def raster_tile_minus_value_series(
@@ -44298,7 +44305,7 @@ def raster_tile_minus_value_series(
         traj_converted, rqarr_converted, spans_converted, len(rqarr), vspan_converted
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def eraster_tile_value_series(
@@ -44347,14 +44354,14 @@ def trgeometry_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.trgeometry_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.trgeometry_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_out(temp: Annotated[_ffi.CData, "const Temporal *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -44392,7 +44399,7 @@ def trgeometryinst_make(
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.trgeometryinst_make(geom_converted, pose_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometryseq_make(
@@ -44409,7 +44416,7 @@ def trgeometryseq_make(
         geom_converted, instants_converted, len(instants), lower_inc, upper_inc, interp, normalize
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometryseqset_make(
@@ -44421,7 +44428,7 @@ def trgeometryseqset_make(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.trgeometryseqset_make(geom_converted, sequences_converted, len(sequences), normalize)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometryseqset_make_gaps(
@@ -44438,7 +44445,7 @@ def trgeometryseqset_make_gaps(
         geom_converted, instants_converted, len(instants), interp, maxt_converted, maxdist
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def geometry_tpose_to_trgeometry(
@@ -44448,84 +44455,84 @@ def geometry_tpose_to_trgeometry(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.geometry_tpose_to_trgeometry(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_to_tpose(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_to_tpose(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_to_tgeogpoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_to_tgeometry(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_to_tgeometry(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_to_tgeography(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_to_tgeography(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_end_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_geom(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_geom(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Set *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_points(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_yaw(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_yaw(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_pitch(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_pitch(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_roll(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_roll(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_space_time_volume(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"] | None:
@@ -44541,14 +44548,14 @@ def trgeometry_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> A
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_start_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "struct Pose *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_value(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_values(
@@ -44603,21 +44610,21 @@ def trgeometry_traversed_area(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_traversed_area(temp_converted, unary_union)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_centroid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_centroid(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_convex_hull(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_convex_hull(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_body_point_trajectory(
@@ -44627,7 +44634,7 @@ def trgeometry_body_point_trajectory(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.trgeometry_body_point_trajectory(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_space_boxes(
@@ -44775,35 +44782,35 @@ def trgeometry_cumulative_length(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_cumulative_length(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_angular_speed(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_angular_speed(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_speed(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_speed(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_twcentroid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_twcentroid(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_force2d(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_force2d(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_rotate(
@@ -44812,7 +44819,7 @@ def trgeometry_rotate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_rotate(temp_converted, angle, x0, y0)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_rotate_x(
@@ -44821,7 +44828,7 @@ def trgeometry_rotate_x(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_rotate_x(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_rotate_y(
@@ -44830,7 +44837,7 @@ def trgeometry_rotate_y(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_rotate_y(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_rotate_z(
@@ -44839,7 +44846,7 @@ def trgeometry_rotate_z(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_rotate_z(temp_converted, angle)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_translate(
@@ -44848,14 +44855,14 @@ def trgeometry_translate(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_translate(temp_converted, deltax, deltay, deltaz)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_as_tinstant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_as_tinstant(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_as_tsequence(
@@ -44864,7 +44871,7 @@ def trgeometry_as_tsequence(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_as_tsequence(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_as_tsequenceset(
@@ -44873,7 +44880,7 @@ def trgeometry_as_tsequenceset(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.trgeometry_as_tsequenceset(temp_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_at_geom(
@@ -44883,7 +44890,7 @@ def trgeometry_at_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.trgeometry_at_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_minus_geom(
@@ -44893,7 +44900,7 @@ def trgeometry_minus_geom(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.trgeometry_minus_geom(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_at_stbox(
@@ -44903,7 +44910,7 @@ def trgeometry_at_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.trgeometry_at_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_minus_stbox(
@@ -44913,7 +44920,7 @@ def trgeometry_minus_stbox(
     bbox_converted = _ffi.cast("const STBox *", bbox)
     result = _lib.trgeometry_minus_stbox(temp_converted, bbox_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_at_value(
@@ -44923,7 +44930,7 @@ def trgeometry_at_value(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.trgeometry_at_value(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def trgeometry_minus_value(
@@ -44933,7 +44940,7 @@ def trgeometry_minus_value(
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.trgeometry_minus_value(temp_converted, pose_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_trgeometry_geo(
@@ -44943,7 +44950,7 @@ def tdistance_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdistance_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_trgeometry_tpoint(
@@ -44953,7 +44960,7 @@ def tdistance_trgeometry_tpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_trgeometry_tpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdistance_trgeometry_trgeometry(
@@ -44963,7 +44970,7 @@ def tdistance_trgeometry_trgeometry(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdistance_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nad_stbox_trgeometry(
@@ -45031,7 +45038,7 @@ def nai_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.nai_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_trgeometry_tpoint(
@@ -45041,7 +45048,7 @@ def nai_trgeometry_tpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_trgeometry_tpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def nai_trgeometry_trgeometry(
@@ -45051,7 +45058,7 @@ def nai_trgeometry_trgeometry(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.nai_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_trgeometry_geo(
@@ -45061,7 +45068,7 @@ def shortestline_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.shortestline_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_trgeometry_tpoint(
@@ -45071,7 +45078,7 @@ def shortestline_trgeometry_tpoint(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_trgeometry_tpoint(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def shortestline_trgeometry_trgeometry(
@@ -45081,7 +45088,7 @@ def shortestline_trgeometry_trgeometry(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.shortestline_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_geo_trgeometry(
@@ -45091,7 +45098,7 @@ def tdisjoint_geo_trgeometry(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdisjoint_geo_trgeometry(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_trgeometry_geo(
@@ -45101,7 +45108,7 @@ def tdisjoint_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdisjoint_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdisjoint_trgeometry_trgeometry(
@@ -45111,7 +45118,7 @@ def tdisjoint_trgeometry_trgeometry(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdisjoint_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_geo_trgeometry(
@@ -45121,7 +45128,7 @@ def tintersects_geo_trgeometry(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tintersects_geo_trgeometry(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_trgeometry_geo(
@@ -45131,7 +45138,7 @@ def tintersects_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tintersects_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tintersects_trgeometry_trgeometry(
@@ -45141,7 +45148,7 @@ def tintersects_trgeometry_trgeometry(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tintersects_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_geo_trgeometry(
@@ -45151,7 +45158,7 @@ def tdwithin_geo_trgeometry(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tdwithin_geo_trgeometry(gs_converted, temp_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_trgeometry_geo(
@@ -45161,7 +45168,7 @@ def tdwithin_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tdwithin_trgeometry_geo(temp_converted, gs_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tdwithin_trgeometry_trgeometry(
@@ -45171,7 +45178,7 @@ def tdwithin_trgeometry_trgeometry(
     temp2_converted = _ffi.cast("const Temporal *", temp2)
     result = _lib.tdwithin_trgeometry_trgeometry(temp1_converted, temp2_converted, dist)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def always_eq_geo_trgeometry(
@@ -45373,7 +45380,7 @@ def teq_geo_trgeometry(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_geo_trgeometry(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_trgeometry_geo(
@@ -45383,7 +45390,7 @@ def teq_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.teq_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_geo_trgeometry(
@@ -45393,7 +45400,7 @@ def tne_geo_trgeometry(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_geo_trgeometry(gs_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_trgeometry_geo(
@@ -45403,7 +45410,7 @@ def tne_trgeometry_geo(
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     result = _lib.tne_trgeometry_geo(temp_converted, gs_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def econtains_geo_trgeometry(
@@ -45915,21 +45922,21 @@ def geo_to_s2cell_set(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.geo_to_s2cell_set(gs_converted, resolution_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_cell_to_geogpoint(cell: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_cell_to_geogpoint(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_cell_to_geog(cell: int) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_cell_to_geog(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_s2cellset_ts2cell(
@@ -45984,7 +45991,7 @@ def s2cell_to_stbox(cell: int) -> Annotated[_ffi.CData, "STBox *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_to_stbox(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_timestamptz_to_stbox(cell: int, t: int) -> Annotated[_ffi.CData, "STBox *"]:
@@ -45992,7 +45999,7 @@ def s2cell_timestamptz_to_stbox(cell: int, t: int) -> Annotated[_ffi.CData, "STB
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.s2cell_timestamptz_to_stbox(cell_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_tstzspan_to_stbox(cell: int, s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "STBox *"]:
@@ -46000,28 +46007,28 @@ def s2cell_tstzspan_to_stbox(cell: int, s: Annotated[_ffi.CData, "const Span *"]
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.s2cell_tstzspan_to_stbox(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_edge_neighbors_set(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_edge_neighbors_set(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_cell_to_children_set(cell: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_cell_to_children_set(cell_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cellset_compact_cells(cells: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.s2cellset_compact_cells(cells_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cellset_uncompact_cells(
@@ -46030,14 +46037,14 @@ def s2cellset_uncompact_cells(
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.s2cellset_uncompact_cells(cells_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_cell_to_cover(cell: int, resolution: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_cell_to_cover(cell_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cellset_cover_cells(
@@ -46046,21 +46053,21 @@ def s2cellset_cover_cells(
     cells_converted = _ffi.cast("const Set *", cells)
     result = _lib.s2cellset_cover_cells(cells_converted, resolution)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cellset_in(string: str) -> Annotated[_ffi.CData, "Set *"]:
     string_converted = string.encode("utf-8")
     result = _lib.s2cellset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cellset_make(values: list[int]) -> Annotated[_ffi.CData, "Set *"]:
     values_converted = values
     result = _lib.s2cellset_make(values_converted, len(values))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cellset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "S2CellId"]:
@@ -46118,7 +46125,7 @@ def intersection_s2cell_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) 
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.intersection_s2cell_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def intersection_set_s2cell(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -46126,7 +46133,7 @@ def intersection_set_s2cell(s: Annotated[_ffi.CData, "const Set *"], cell: int) 
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.intersection_set_s2cell(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_s2cell_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -46134,7 +46141,7 @@ def minus_s2cell_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Anno
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.minus_s2cell_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_set_s2cell(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -46142,7 +46149,7 @@ def minus_set_s2cell(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Anno
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.minus_set_s2cell(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_s2cell_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
@@ -46150,7 +46157,7 @@ def union_s2cell_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Anno
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.union_s2cell_set(cell_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def union_set_s2cell(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -46158,7 +46165,7 @@ def union_set_s2cell(s: Annotated[_ffi.CData, "const Set *"], cell: int) -> Anno
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.union_set_s2cell(s_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def s2cell_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, cell: int) -> Annotated[_ffi.CData, "Set *"]:
@@ -46167,42 +46174,42 @@ def s2cell_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, cell: int
     _disown(state)
     result = _lib.s2cell_union_transfn(state_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_in(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ts2cell_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellinst_in(string: str) -> Annotated[_ffi.CData, "TInstant *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ts2cellinst_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseq_in(string: str, interp: interpType) -> Annotated[_ffi.CData, "TSequence *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ts2cellseq_in(string_converted, interp)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8")
     result = _lib.ts2cellseqset_in(string_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_from_mfjson(mfjson: str) -> Annotated[_ffi.CData, "Temporal *"]:
     mfjson_converted = mfjson.encode("utf-8")
     result = _lib.ts2cell_from_mfjson(mfjson_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellinst_make(value: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -46210,7 +46217,7 @@ def ts2cellinst_make(value: int, t: int) -> Annotated[_ffi.CData, "TInstant *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     result = _lib.ts2cellinst_make(value_converted, t_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_from_base_temp(
@@ -46220,7 +46227,7 @@ def ts2cell_from_base_temp(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ts2cell_from_base_temp(value_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseq_from_base_tstzset(
@@ -46230,7 +46237,7 @@ def ts2cellseq_from_base_tstzset(
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.ts2cellseq_from_base_tstzset(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseq_from_base_tstzspan(
@@ -46240,7 +46247,7 @@ def ts2cellseq_from_base_tstzspan(
     s_converted = _ffi.cast("const Span *", s)
     result = _lib.ts2cellseq_from_base_tstzspan(value_converted, s_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseqset_from_base_tstzspanset(
@@ -46250,7 +46257,7 @@ def ts2cellseqset_from_base_tstzspanset(
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.ts2cellseqset_from_base_tstzspanset(value_converted, ss_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseq_make(
@@ -46262,7 +46269,7 @@ def ts2cellseq_make(
     times_converted = times
     result = _lib.ts2cellseq_make(values_converted, times_converted, len(values), lower_inc, upper_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cellseqset_make(
@@ -46271,7 +46278,7 @@ def ts2cellseqset_make(
     sequences_converted = [_ffi.cast("TSequence *", x) for x in sequences]
     result = _lib.ts2cellseqset_make(sequences_converted, len(sequences))
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "S2CellId"]:
@@ -46343,28 +46350,28 @@ def s2cell_to_set(cell: int) -> Annotated[_ffi.CData, "Set *"]:
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.s2cell_to_set(cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tbigint_to_ts2cell(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tbigint_to_ts2cell(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_to_tbigint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ts2cell_to_tbigint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ts2cell_to_tgeompoint(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_to_ts2cell(
@@ -46374,7 +46381,7 @@ def tgeogpoint_to_ts2cell(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tgeogpoint_to_ts2cell(temp_converted, resolution_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeompoint_to_ts2cell(
@@ -46384,7 +46391,7 @@ def tgeompoint_to_ts2cell(
     resolution_converted = _ffi.cast("int32_t", resolution)
     result = _lib.tgeompoint_to_ts2cell(temp_converted, resolution_converted, border_inc)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tgeogpoint_s2cell_split(
@@ -46416,7 +46423,7 @@ def ts2cell_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], cell: int)
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.ts2cell_at_value(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_minus_value(
@@ -46426,7 +46433,7 @@ def ts2cell_minus_value(
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.ts2cell_minus_value(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ever_eq_s2cell_ts2cell(cell: int, temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int"]:
@@ -46540,7 +46547,7 @@ def teq_s2cell_ts2cell(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.teq_s2cell_ts2cell(cell_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def teq_ts2cell_s2cell(
@@ -46550,7 +46557,7 @@ def teq_ts2cell_s2cell(
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.teq_ts2cell_s2cell(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_s2cell_ts2cell(
@@ -46560,7 +46567,7 @@ def tne_s2cell_ts2cell(
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.tne_s2cell_ts2cell(cell_converted, temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def tne_ts2cell_s2cell(
@@ -46570,14 +46577,14 @@ def tne_ts2cell_s2cell(
     cell_converted = _ffi.cast("S2CellId", cell)
     result = _lib.tne_ts2cell_s2cell(temp_converted, cell_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_cell_to_token(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ts2cell_cell_to_token(temp_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ts2cell_grid_distance(
@@ -46587,7 +46594,7 @@ def ts2cell_grid_distance(
     dest_converted = _ffi.cast("const Temporal *", dest)
     result = _lib.ts2cell_grid_distance(origin_converted, dest_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def bool_eq(arg1: bool, arg2: bool) -> Annotated[bool, "bool"]:
@@ -46707,7 +46714,7 @@ def date_extract(date: int, units: str) -> Annotated[_ffi.CData, "struct Numeric
     units_converted = cstring_to_text(units)
     result = _lib.date_extract(date_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def date_hash(date: int) -> Annotated[int, "uint32_t"]:
@@ -48963,7 +48970,7 @@ def add_interval_interval(
     interv2_converted = _ffi.cast("const Interval *", interv2)
     result = _lib.add_interval_interval(interv1_converted, interv2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def div_interval_float8(
@@ -48972,14 +48979,14 @@ def div_interval_float8(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.div_interval_float8(interv_converted, factor)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_copy(interv: Annotated[_ffi.CData, "const Interval *"]) -> Annotated[_ffi.CData, "Interval *"]:
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.interval_copy(interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_eq(
@@ -48999,7 +49006,7 @@ def interval_extract(
     units_converted = cstring_to_text(units)
     result = _lib.interval_extract(interv_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_ge(
@@ -49048,21 +49055,21 @@ def interval_justify_days(interv: Annotated[_ffi.CData, "const Interval *"]) -> 
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.interval_justify_days(interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_justify_hours(interv: Annotated[_ffi.CData, "const Interval *"]) -> Annotated[_ffi.CData, "Interval *"]:
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.interval_justify_hours(interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_justify_interval(interv: Annotated[_ffi.CData, "const Interval *"]) -> Annotated[_ffi.CData, "Interval *"]:
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.interval_justify_interval(interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_larger(
@@ -49072,7 +49079,7 @@ def interval_larger(
     interv2_converted = _ffi.cast("const Interval *", interv2)
     result = _lib.interval_larger(interv1_converted, interv2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_le(
@@ -49108,7 +49115,7 @@ def interval_make(
         years_converted, months_converted, weeks_converted, days_converted, hours_converted, mins_converted, secs
     )
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_ne(
@@ -49125,7 +49132,7 @@ def interval_negate(interv: Annotated[_ffi.CData, "const Interval *"]) -> Annota
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.interval_negate(interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_part(interv: Annotated[_ffi.CData, "const Interval *"], units: str) -> Annotated[float, "double"]:
@@ -49143,7 +49150,7 @@ def interval_scale(
     typmod_converted = _ffi.cast("int32_t", typmod)
     result = _lib.interval_scale(interv_converted, typmod_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_smaller(
@@ -49153,7 +49160,7 @@ def interval_smaller(
     interv2_converted = _ffi.cast("const Interval *", interv2)
     result = _lib.interval_smaller(interv1_converted, interv2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def interval_trunc(
@@ -49163,7 +49170,7 @@ def interval_trunc(
     units_converted = cstring_to_text(units)
     result = _lib.interval_trunc(interv_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_interval_interval(
@@ -49173,7 +49180,7 @@ def minus_interval_interval(
     interv2_converted = _ffi.cast("const Interval *", interv2)
     result = _lib.minus_interval_interval(interv1_converted, interv2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_float8_interval(
@@ -49182,7 +49189,7 @@ def mul_float8_interval(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.mul_float8_interval(factor, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def mul_interval_float8(
@@ -49191,7 +49198,7 @@ def mul_interval_float8(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.mul_interval_float8(interv_converted, factor)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def char_hash(c: int) -> Annotated[int, "uint32_t"]:
@@ -49584,7 +49591,7 @@ def minus_time_time(time1: int, time2: int) -> Annotated[_ffi.CData, "Interval *
     time2_converted = _ffi.cast("TimeADT", time2)
     result = _lib.minus_time_time(time1_converted, time2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_timetz_interval(
@@ -49594,7 +49601,7 @@ def minus_timetz_interval(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.minus_timetz_interval(timetz_converted, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def plus_time_interval(time: int, interv: Annotated[_ffi.CData, "Interval *"]) -> Annotated[int, "TimeADT"]:
@@ -49612,7 +49619,7 @@ def plus_timetz_interval(
     interv_converted = _ffi.cast("const Interval *", interv)
     result = _lib.plus_timetz_interval(timetz_converted, interv_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def time_cmp(time1: int, time2: int) -> Annotated[int, "int32_t"]:
@@ -49636,7 +49643,7 @@ def time_extract(time: int, units: str) -> Annotated[_ffi.CData, "struct Numeric
     units_converted = cstring_to_text(units)
     result = _lib.time_extract(time_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def time_from_parts(us: int) -> Annotated[int, "TimeADT"]:
@@ -49753,7 +49760,7 @@ def time_to_interval(time: int) -> Annotated[_ffi.CData, "Interval *"]:
     time_converted = _ffi.cast("TimeADT", time)
     result = _lib.time_to_interval(time_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def time_to_parts(time: int) -> Annotated[int, "int64_t"] | None:
@@ -49770,7 +49777,7 @@ def time_to_timetz(time: int) -> Annotated[_ffi.CData, "TimeTzADT *"]:
     time_converted = _ffi.cast("TimeADT", time)
     result = _lib.time_to_timetz(time_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamp_to_time(ts: int) -> Annotated[int, "TimeADT"]:
@@ -49791,14 +49798,14 @@ def timestamptz_to_timetz(tztz: int) -> Annotated[_ffi.CData, "TimeTzADT *"]:
     tztz_converted = _ffi.cast("TimestampTz", tztz)
     result = _lib.timestamptz_to_timetz(tztz_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_at_local(timetz: Annotated[_ffi.CData, "const TimeTzADT *"]) -> Annotated[_ffi.CData, "TimeTzADT *"]:
     timetz_converted = _ffi.cast("const TimeTzADT *", timetz)
     result = _lib.timetz_at_local(timetz_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_cmp(
@@ -49828,7 +49835,7 @@ def timetz_extract(
     units_converted = cstring_to_text(units)
     result = _lib.timetz_extract(timetz_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_ge(
@@ -49871,7 +49878,7 @@ def timetz_in(string: str, typmod: int) -> Annotated[_ffi.CData, "TimeTzADT *"]:
     typmod_converted = _ffi.cast("int32_t", typmod)
     result = _lib.timetz_in(string_converted, typmod_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_izone(
@@ -49881,7 +49888,7 @@ def timetz_izone(
     zone_converted = _ffi.cast("const Interval *", zone)
     result = _lib.timetz_izone(timetz_converted, zone_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_larger(
@@ -49891,7 +49898,7 @@ def timetz_larger(
     timetz2_converted = _ffi.cast("const TimeTzADT *", timetz2)
     result = _lib.timetz_larger(timetz1_converted, timetz2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_le(
@@ -49928,7 +49935,7 @@ def timetz_copy(timetz: Annotated[_ffi.CData, "const TimeTzADT *"]) -> Annotated
     timetz_converted = _ffi.cast("const TimeTzADT *", timetz)
     result = _lib.timetz_copy(timetz_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_from_parts(us: int, offset: int) -> Annotated[_ffi.CData, "TimeTzADT *"]:
@@ -49936,7 +49943,7 @@ def timetz_from_parts(us: int, offset: int) -> Annotated[_ffi.CData, "TimeTzADT 
     offset_converted = _ffi.cast("int32_t", offset)
     result = _lib.timetz_from_parts(us_converted, offset_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_out(timetz: Annotated[_ffi.CData, "const TimeTzADT *"]) -> Annotated[str, "char *"]:
@@ -49978,7 +49985,7 @@ def timetz_scale(
     typmod_converted = _ffi.cast("int32_t", typmod)
     result = _lib.timetz_scale(timetz_converted, typmod_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_smaller(
@@ -49988,7 +49995,7 @@ def timetz_smaller(
     timetz2_converted = _ffi.cast("const TimeTzADT *", timetz2)
     result = _lib.timetz_smaller(timetz1_converted, timetz2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timetz_to_parts(
@@ -50014,7 +50021,7 @@ def timetz_zone(timetz: Annotated[_ffi.CData, "const TimeTzADT *"], zone: str) -
     zone_converted = cstring_to_text(zone)
     result = _lib.timetz_zone(timetz_converted, zone_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def add_timestamp_interval(ts: int, interv: Annotated[_ffi.CData, "const Interval *"]) -> Annotated[int, "Timestamp"]:
@@ -50217,7 +50224,7 @@ def minus_timestamp_timestamp(ts1: int, ts2: int) -> Annotated[_ffi.CData, "Inte
     ts2_converted = _ffi.cast("Timestamp", ts2)
     result = _lib.minus_timestamp_timestamp(ts1_converted, ts2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def minus_timestamptz_interval(
@@ -50246,7 +50253,7 @@ def minus_timestamptz_timestamptz(tstz1: int, tstz2: int) -> Annotated[_ffi.CDat
     tstz2_converted = _ffi.cast("TimestampTz", tstz2)
     result = _lib.minus_timestamptz_timestamptz(tstz1_converted, tstz2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def ne_timestamp_timestamp(ts1: int, ts2: int) -> Annotated[bool, "bool"]:
@@ -50278,7 +50285,7 @@ def timestamp_age(ts1: int, ts2: int) -> Annotated[_ffi.CData, "Interval *"]:
     ts2_converted = _ffi.cast("Timestamp", ts2)
     result = _lib.timestamp_age(ts1_converted, ts2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamp_at_local(ts: int) -> Annotated[int, "TimestampTz"]:
@@ -50304,7 +50311,7 @@ def timestamp_extract(ts: int, units: str) -> Annotated[_ffi.CData, "struct Nume
     units_converted = cstring_to_text(units)
     result = _lib.timestamp_extract(ts_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamp_hash(ts: int) -> Annotated[int, "uint32_t"]:
@@ -50425,7 +50432,7 @@ def timestamptz_age(tstz1: int, tstz2: int) -> Annotated[_ffi.CData, "Interval *
     tstz2_converted = _ffi.cast("TimestampTz", tstz2)
     result = _lib.timestamptz_age(tstz1_converted, tstz2_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_at_local(tstz: int) -> Annotated[int, "TimestampTz"]:
@@ -50451,7 +50458,7 @@ def timestamptz_extract(tstz: int, units: str) -> Annotated[_ffi.CData, "struct 
     units_converted = cstring_to_text(units)
     result = _lib.timestamptz_extract(tstz_converted, units_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def timestamptz_hash(tstz: int) -> Annotated[int, "uint32_t"]:
@@ -50583,7 +50590,7 @@ def meos_pc_point_serialize(
     pcpt_converted = _ffi.cast("const PCPOINT *", pcpt)
     result = _lib.meos_pc_point_serialize(pcpt_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def meos_pc_point_deserialize(
@@ -50610,7 +50617,7 @@ def meos_pc_patch_serialize(
     userdata_converted = _ffi.cast("void *", userdata)
     result = _lib.meos_pc_patch_serialize(patch_in_converted, userdata_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def meos_pc_patch_serialize_to_uncompressed(
@@ -50619,7 +50626,7 @@ def meos_pc_patch_serialize_to_uncompressed(
     patch_in_converted = _ffi.cast("const PCPATCH *", patch_in)
     result = _lib.meos_pc_patch_serialize_to_uncompressed(patch_in_converted)
     _check_error()
-    return _own(result, _lib.free)
+    return _own(result, _lib.meos_free)
 
 
 def meos_pc_patch_deserialize(
