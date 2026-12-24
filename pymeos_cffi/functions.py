@@ -13563,6 +13563,16 @@ def ttext_lower(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_f
     return _own(result, _lib.meos_free)
 
 
+def tdistance_tbigint_bigint(
+    temp: Annotated[_ffi.CData, "const Temporal *"], i: int
+) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    i_converted = _ffi.cast("int64_t", i)
+    result = _lib.tdistance_tbigint_bigint(temp_converted, i_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
 def tdistance_tfloat_float(
     temp: Annotated[_ffi.CData, "const Temporal *"], d: float
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -25652,16 +25662,6 @@ def contains_spanset_value(ss: Annotated[_ffi.CData, "const SpanSet *"], value: 
     return result
 
 
-def ovadj_span_span(
-    s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[bool, "bool"]:
-    s1_converted = _ffi.cast("const Span *", s1)
-    s2_converted = _ffi.cast("const Span *", s2)
-    result = _lib.ovadj_span_span(s1_converted, s2_converted)
-    _check_error()
-    return result
-
-
 def left_set_value(s: Annotated[_ffi.CData, "const Set *"], value: int) -> Annotated[bool, "bool"]:
     s_converted = _ffi.cast("const Set *", s)
     value_converted = _ffi.cast("Datum", value)
@@ -25706,16 +25706,6 @@ def left_value_spanset(value: int, ss: Annotated[_ffi.CData, "const SpanSet *"])
     value_converted = _ffi.cast("Datum", value)
     ss_converted = _ffi.cast("const SpanSet *", ss)
     result = _lib.left_value_spanset(value_converted, ss_converted)
-    _check_error()
-    return result
-
-
-def lfnadj_span_span(
-    s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
-) -> Annotated[bool, "bool"]:
-    s1_converted = _ffi.cast("const Span *", s1)
-    s2_converted = _ffi.cast("const Span *", s2)
-    result = _lib.lfnadj_span_span(s1_converted, s2_converted)
     _check_error()
     return result
 
@@ -26148,12 +26138,32 @@ def span_adjacent(
     return result
 
 
+def span_contiguous(
+    s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    s1_converted = _ffi.cast("const Span *", s1)
+    s2_converted = _ffi.cast("const Span *", s2)
+    result = _lib.span_contiguous(s1_converted, s2_converted)
+    _check_error()
+    return result
+
+
 def span_left(
     s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
 ) -> Annotated[bool, "bool"]:
     s1_converted = _ffi.cast("const Span *", s1)
     s2_converted = _ffi.cast("const Span *", s2)
     result = _lib.span_left(s1_converted, s2_converted)
+    _check_error()
+    return result
+
+
+def span_left_gap(
+    s1: Annotated[_ffi.CData, "const Span *"], s2: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[bool, "bool"]:
+    s1_converted = _ffi.cast("const Span *", s1)
+    s2_converted = _ffi.cast("const Span *", s2)
+    result = _lib.span_left_gap(s1_converted, s2_converted)
     _check_error()
     return result
 
@@ -26679,6 +26689,16 @@ def tbox_adjacent(
     box1_converted = _ffi.cast("const TBox *", box1)
     box2_converted = _ffi.cast("const TBox *", box2)
     result = _lib.tbox_adjacent(box1_converted, box2_converted)
+    _check_error()
+    return result
+
+
+def tbox_contiguous(
+    box1: Annotated[_ffi.CData, "const TBox *"], box2: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[bool, "bool"]:
+    box1_converted = _ffi.cast("const TBox *", box1)
+    box2_converted = _ffi.cast("const TBox *", box2)
+    result = _lib.tbox_contiguous(box1_converted, box2_converted)
     _check_error()
     return result
 
@@ -30626,6 +30646,16 @@ def stbox_adjacent(
     box1_converted = _ffi.cast("const STBox *", box1)
     box2_converted = _ffi.cast("const STBox *", box2)
     result = _lib.stbox_adjacent(box1_converted, box2_converted)
+    _check_error()
+    return result
+
+
+def stbox_contiguous(
+    box1: Annotated[_ffi.CData, "const STBox *"], box2: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[bool, "bool"]:
+    box1_converted = _ffi.cast("const STBox *", box1)
+    box2_converted = _ffi.cast("const STBox *", box2)
+    result = _lib.stbox_contiguous(box1_converted, box2_converted)
     _check_error()
     return result
 
