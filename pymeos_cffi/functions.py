@@ -24976,6 +24976,69 @@ def tgeogpoint_great_circle_distance(
     return _own(result, _lib.meos_free)
 
 
+def meos_alloc(size: int) -> Annotated[_ffi.CData, "void *"]:
+    size_converted = _ffi.cast("size_t", size)
+    result = _lib.meos_alloc(size_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_alloc0(size: int) -> Annotated[_ffi.CData, "void *"]:
+    size_converted = _ffi.cast("size_t", size)
+    result = _lib.meos_alloc0(size_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_alloc_noexit(size: int) -> Annotated[_ffi.CData, "void *"]:
+    size_converted = _ffi.cast("size_t", size)
+    result = _lib.meos_alloc_noexit(size_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_realloc(ptr: Annotated[_ffi.CData, "void *"], size: int) -> Annotated[_ffi.CData, "void *"]:
+    ptr_converted = _ffi.cast("void *", ptr)
+    size_converted = _ffi.cast("size_t", size)
+    result = _lib.meos_realloc(ptr_converted, size_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_initialize_memory(
+    create_fn: Annotated[_ffi.CData, "meos_memory_create_fn"],
+    aggregate_fn: Annotated[_ffi.CData, "meos_memory_aggregate_fn"],
+    switch_fn: Annotated[_ffi.CData, "meos_memory_switch_fn"],
+) -> Annotated[None, "void"]:
+    create_fn_converted = _ffi.cast("meos_memory_create_fn", create_fn)
+    aggregate_fn_converted = _ffi.cast("meos_memory_aggregate_fn", aggregate_fn)
+    switch_fn_converted = _ffi.cast("meos_memory_switch_fn", switch_fn)
+    _lib.meos_initialize_memory(create_fn_converted, aggregate_fn_converted, switch_fn_converted)
+    _check_error()
+
+
+def meos_memory_create(name: str) -> Annotated[_ffi.CData, "struct MeosMemory *"]:
+    name_converted = name.encode("utf-8")
+    result = _lib.meos_memory_create(name_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_memory_aggregate() -> Annotated[_ffi.CData, "struct MeosMemory *"]:
+    result = _lib.meos_memory_aggregate()
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def meos_memory_switch(
+    memory: Annotated[_ffi.CData, "struct MeosMemory *"] | None,
+) -> Annotated[_ffi.CData, "struct MeosMemory *"]:
+    memory_converted = _ffi.cast("struct MeosMemory *", memory) if memory is not None else _ffi.NULL
+    result = _lib.meos_memory_switch(memory_converted)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
 def meos_array_add_intl(
     array: Annotated[_ffi.CData, "struct MeosArray *"], value: Annotated[_ffi.CData, "void *"]
 ) -> Annotated[None, "void"]:
@@ -39267,6 +39330,13 @@ def pose_to_point(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotat
 def pose_to_stbox(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_ffi.CData, "STBox *"]:
     pose_converted = _ffi.cast("const struct Pose *", pose)
     result = _lib.pose_to_stbox(pose_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def posearr_points(posearr: list[Annotated[_ffi.CData, "struct Pose *"]]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    posearr_converted = [_ffi.cast("struct Pose *", x) for x in posearr]
+    result = _lib.posearr_points(posearr_converted, len(posearr))
     _check_error()
     return _own(result, _lib.meos_free)
 
