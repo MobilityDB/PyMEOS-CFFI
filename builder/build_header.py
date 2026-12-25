@@ -39,21 +39,6 @@ import sys
 
 from objects import CatalogTypes, base_name
 
-# Internal memory-layout accessors that meos_internal.h declares BOTH as an
-# extern function AND a function-like macro. The macro wins in the set_source
-# compilation unit (expands to e.g. PointerGetDatum, not in the MEOS ABI), so
-# the wrapper fails to link. Not part of the public surface.
-MACRO_ALIASED_FUNCTIONS = {
-    "SET_BBOX_PTR",
-    "SET_OFFSETS_PTR",
-    "SET_VAL_N",
-    "SPANSET_SP_N",
-    "TSEQUENCE_OFFSETS_PTR",
-    "TSEQUENCE_INST_N",
-    "TSEQUENCESET_OFFSETS_PTR",
-    "TSEQUENCESET_SEQ_N",
-}
-
 
 def _member_decl(ctype: str, name: str) -> str:
     """Render ``ctype name`` as a C declaration (arrays / function pointers)."""
@@ -201,19 +186,9 @@ class Emitter:
             if m["file"].startswith("meos")
         )
 
-    def _skip_function(self, fn: dict) -> str | None:
-        name = fn["name"]
-        if name in MACRO_ALIASED_FUNCTIONS:
-            return "macro-aliased internal accessor"
-        return None
-
     def emit_functions(self) -> str:
         out = []
         for fn in self.functions:
-            reason = self._skip_function(fn)
-            if reason:
-                print(f"Removing function ({reason}): {fn['name']}")
-                continue
             ret = self._spell(fn["returnType"], f"the return of {fn['name']}")
             params = []
             for i, p in enumerate(fn["params"]):
