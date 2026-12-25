@@ -49,9 +49,8 @@ jobs:
         uses: MobilityDB/MEOS-API/.github/actions/refresh-binding@master
         with:
           token: ${{ secrets.MEOS_AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
-          branch: tooling/refresh-cffi-surface
           base: master
-          title: Regenerate the CFFI surface from MobilityDB master
+          title: Regenerate the CFFI surface from the catalog of MobilityDB master
           body: |
             The committed CFFI surface drifted from a fresh derivation against the MobilityDB master line this package pins; this regenerates it.
 
@@ -67,5 +66,5 @@ jobs:
             exit 0
           fi
           echo "::warning::MEOS_AUTOBUMP_TOKEN is empty: the refresh PR is pushed with GITHUB_TOKEN and its checks are dispatched"
-          gh workflow run pr_build.yml --ref tooling/refresh-cffi-surface
-          gh workflow run ruff.yml --ref tooling/refresh-cffi-surface
+          gh workflow run pr_build.yml --ref tooling/refresh-generated-surface
+          gh workflow run ruff.yml --ref tooling/refresh-generated-surface
