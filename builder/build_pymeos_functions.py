@@ -220,7 +220,7 @@ def consumed_parameters(entry: dict) -> list[str]:
 
 def borrowed_parameters(entry: dict) -> list[str]:
     """The arguments the result reads until it is released (``params[].ownership`` borrowed,
-    the cursor of rtree_nn_cursor_open reads its tree), which Python keeps alive as long as the
+    the cursor of rtree_nn_cursor_open_span reads its tree), which Python keeps alive as long as the
     result (_keep), the twin of #consumed_parameters"""
     return [p["name"] for p in entry.get("params") or [] if p.get("ownership") == "borrowed"]
 

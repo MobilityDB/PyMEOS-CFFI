@@ -155,13 +155,13 @@ assert "_own(result, _lib.rtree_free)" in inspect.getsource(f.rtree_create_stbox
 assert "_disown(state)" in inspect.getsource(f.spanset_union_finalfn), "the final function's state is released twice"
 # A cursor reads the tree it walks until it is closed (params[].ownership borrowed), so its
 # result keeps the tree alive, and a tree dropped by the caller still answers the cursor
-assert "_keep(_own(result, _lib.rtree_nn_cursor_close), rtree)" in inspect.getsource(f.rtree_nn_cursor_open), (
+assert "_keep(_own(result, _lib.rtree_nn_cursor_close), rtree)" in inspect.getsource(f.rtree_nn_cursor_open_span), (
     "a cursor does not keep its tree"
 )
 _tree = f.rtree_create_intspan()
 for _i in range(3):
-    f.rtree_insert(_tree, f.intspan_in(f"[{_i}, {_i + 1})"), _i + 1)
-_cursor = f.rtree_nn_cursor_open(_tree, f.intspan_in("[0, 1)"))
+    f.rtree_insert_span(_tree, f.intspan_in(f"[{_i}, {_i + 1})"), _i + 1)
+_cursor = f.rtree_nn_cursor_open_span(_tree, f.intspan_in("[0, 1)"))
 del _tree
 gc.collect()
 assert f.rtree_nn_cursor_next(_cursor)[1] == 1, "the cursor lost the tree it walks"
