@@ -161,6 +161,12 @@ assert "_keep(_own(result, _lib.rtree_nn_cursor_close), rtree)" in inspect.getso
 _tree = f.rtree_create_intspan()
 for _i in range(3):
     f.rtree_insert_span(_tree, f.intspan_in(f"[{_i}, {_i + 1})"), _i + 1)
+# A search fills the array it is given, which index_result_create makes for the ids
+_found = f.index_result_create()
+_overlaps = f.indexsearchop_from_string("overlaps")
+assert f.rtree_search_span(_tree, _overlaps, f.intspan_in("[0, 2)"), _found) == 2, "a search misses a span"
+assert sorted(f.index_result_id(_found, _i) for _i in range(2)) == [1, 2], "a search answers other ids"
+f.meos_array_destroy(_found)
 _cursor = f.rtree_nn_cursor_open_span(_tree, f.intspan_in("[0, 1)"))
 del _tree
 gc.collect()

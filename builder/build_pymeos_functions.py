@@ -149,10 +149,16 @@ def _load_shape_pairs(idl: dict) -> None:
             output_parameters.add((name, oa["param"]))
         # outParams lists every parameter the function writes through for its
         # caller (an output geometry array, an output box, a value_n result).
-        for param in sh.get("outParams", []):
+        # A pointer to a structure the public headers declare opaque, which the
+        # catalog spells by its tag (``struct MeosArray *``), is the value itself,
+        # made by MEOS and handed over for the call to fill, so it stays an argument,
+        # as #method_for of MEOS.NET's tools/objectgen.py and #method of MEOS.js's
+        # codegen/ObjectGenerator.ts read it.
+        out_params = [p for p in sh.get("outParams", []) if not re.fullmatch(r"struct \w+ \*", ctypes[p])]
+        for param in out_params:
             output_parameters.add((name, param))
-        if len(sh.get("outParams", [])) == 1 and entry["returnType"]["c"] in ("void", "bool"):
-            result_parameters.add((name, sh["outParams"][0]))
+        if len(out_params) == 1 and entry["returnType"]["c"] in ("void", "bool"):
+            result_parameters.add((name, out_params[0]))
         for nm in sh.get("nullable", []):
             nullable_parameters.add((name, nm))
         test = sh.get("noAnswerTest")
