@@ -56,6 +56,17 @@ def _take_string(ptr: Annotated[_ffi.CData, "char *"]) -> str | None:
     return result
 
 
+def _take_text(ptr: Annotated[_ffi.CData, "text *"]) -> str | None:
+    """The string of a text MEOS hands the caller, read through text_to_cstring and then
+    freed, as #_take_string takes a string: every function answering a text states the
+    catalog's ownership caller"""
+    if ptr == _ffi.NULL:
+        return None
+    result = _take_string(_lib.text_to_cstring(ptr))
+    _lib.meos_free(ptr)
+    return result
+
+
 def _take_bytes(ptr: Annotated[_ffi.CData, "uint8_t *"], size: int) -> bytes | None:
     """The byte buffer MEOS hands the caller, copied and then freed, as #_take_string takes a string"""
     if ptr == _ffi.NULL:

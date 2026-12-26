@@ -89,6 +89,11 @@ for name in (
     assert "size_out" not in inspect.signature(fn).parameters, f"{name} takes its size as an argument"
     assert "_take_string(result)" in inspect.getsource(fn), f"{name} does not free its string"
 
+# A text MEOS hands the caller is read through text_to_cstring and then freed, with the
+# string read from it: every function answering a text states the catalog's ownership caller.
+for name in ("ttext_start_value", "text_upper", "textcat_text_text"):
+    assert "_take_text(result)" in inspect.getsource(getattr(f, name)), f"{name} does not free its text"
+
 # Live initialisation check: the standard happy-path cycle works, and a WKB
 # encoding comes back as bytes and its hexadecimal form as their string.
 meos_initialize("UTC")
@@ -102,6 +107,9 @@ temp = f.tfloat_in("[1.5@2001-01-01, 2.5@2001-01-02]")
 text = "[1.5@2001-01-01 00:00:00+00, 2.5@2001-01-02 00:00:00+00]"
 assert f.temporal_out(temp, 15) == f.temporal_out(temp, 15) == text
 assert f.temporal_subtype(temp) == f.temporal_subtype(temp) == "Sequence"
+# A text MEOS answers reads back whole, freed once read.
+assert f.ttext_start_value(f.ttext_in('["Zürich"@2001-01-01, "b"@2001-01-02]')) == "Zürich"
+assert f.textcat_text_text(f.text_upper("ab"), "cd") == "ABcd"
 # A value holding a character UTF-8 writes in two bytes reads back whole.
 ttext = '{"Zürich"@2001-01-01 00:00:00+00, "Liège"@2001-01-02 00:00:00+00}'
 assert f.temporal_out(f.ttext_in(ttext), 0) == ttext, f"temporal_out returned {f.temporal_out(f.ttext_in(ttext), 0)!r}"

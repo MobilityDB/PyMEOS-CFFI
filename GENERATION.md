@@ -57,6 +57,7 @@ writes it, and how PyMEOS-CFFI meets each part of it.
 ## What is written by hand
 
 The head of `functions.py`, `builder/templates/functions.py`: the MEOS error handler and the
-ownership helpers of the generated wrappers (`_own`, `_keep`, `_disown`, `_take_string`), which
+ownership helpers of the generated wrappers (`_own`, `_keep`, `_disown`, `_take_string`,
+`_take_text`, which reads a text MEOS answers and frees it with the string read from it), which
 no catalog field states. And the builder's own sources: `builder/objects.py`,
 `builder/build_pymeos_functions_modifiers.py` and `builder/smoke_test.py`.

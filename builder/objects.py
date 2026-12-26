@@ -173,13 +173,13 @@ conversion_map: dict[str, Conversion] = {
         "text",
         "str",
         lambda p_obj: f"cstring_to_text({p_obj})",
-        lambda c_obj: f"text_to_cstring({c_obj})",
+        lambda c_obj: f"_take_text({c_obj})",
     ),
     "text *": Conversion(
         "text *",
         "str",
         lambda p_obj: f"cstring_to_text({p_obj})",
-        lambda c_obj: f"text_to_cstring({c_obj})",
+        lambda c_obj: f"_take_text({c_obj})",
     ),
     "const text": Conversion(
         "const text",

@@ -77,6 +77,17 @@ def _take_string(ptr: Annotated[_ffi.CData, "char *"]) -> str | None:
     return result
 
 
+def _take_text(ptr: Annotated[_ffi.CData, "text *"]) -> str | None:
+    """The string of a text MEOS hands the caller, read through text_to_cstring and then
+    freed, as #_take_string takes a string: every function answering a text states the
+    catalog's ownership caller"""
+    if ptr == _ffi.NULL:
+        return None
+    result = _take_string(_lib.text_to_cstring(ptr))
+    _lib.meos_free(ptr)
+    return result
+
+
 def _take_bytes(ptr: Annotated[_ffi.CData, "uint8_t *"], size: int) -> bytes | None:
     """The byte buffer MEOS hands the caller, copied and then freed, as #_take_string takes a string"""
     if ptr == _ffi.NULL:
@@ -387,7 +398,7 @@ def text_in(string: str) -> Annotated[str, "text *"]:
     string_converted = string.encode("utf-8")
     result = _lib.text_in(string_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -413,7 +424,7 @@ def text_copy(txt: str) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_copy(txt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -421,7 +432,7 @@ def text_initcap(txt: str) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_initcap(txt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -429,7 +440,7 @@ def text_lower(txt: str) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_lower(txt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -437,7 +448,7 @@ def text_upper(txt: str) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_upper(txt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -446,7 +457,7 @@ def textcat_text_text(txt1: str, txt2: str) -> Annotated[str, "text *"]:
     txt2_converted = cstring_to_text(txt2)
     result = _lib.textcat_text_text(txt1_converted, txt2_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -2342,7 +2353,7 @@ def textset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[str,
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textset_end_value(s_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -2350,7 +2361,7 @@ def textset_start_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[st
     s_converted = _ffi.cast("const Set *", s)
     result = _lib.textset_start_value(s_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -9570,7 +9581,7 @@ def ttext_end_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotate
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_end_value(temp_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -9578,7 +9589,7 @@ def ttext_max_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotate
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_max_value(temp_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -9586,7 +9597,7 @@ def ttext_min_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotate
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_min_value(temp_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -9594,7 +9605,7 @@ def ttext_start_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annota
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_start_value(temp_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -9602,7 +9613,7 @@ def ttext_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[st
     temp_converted = _ffi.cast("const Temporal *", temp)
     result = _lib.ttext_value(temp_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31787,7 +31798,7 @@ def json_in(string: str) -> Annotated[str, "text *"]:
     string_converted = string.encode("utf-8")
     result = _lib.json_in(string_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31827,7 +31838,7 @@ def json_make(keys_vals: list[str]) -> Annotated[str, "text *"]:
     keys_vals_converted = [cstring_to_text(x) for x in keys_vals]
     result = _lib.json_make(keys_vals_converted, len(keys_vals))
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31838,7 +31849,7 @@ def json_make_two_arg(keys: list[str], values: list[str]) -> Annotated[str, "tex
     values_converted = [cstring_to_text(x) for x in values]
     result = _lib.json_make_two_arg(keys_converted, values_converted, len(keys))
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31928,7 +31939,7 @@ def jsonb_to_text(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, 
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_to_text(jb_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31936,7 +31947,7 @@ def json_array_element(js: str, element: int) -> Annotated[str, "text *"]:
     js_converted = cstring_to_text(js)
     result = _lib.json_array_element(js_converted, element)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31944,7 +31955,7 @@ def json_array_element_text(js: str, element: int) -> Annotated[str, "text *"]:
     js_converted = cstring_to_text(js)
     result = _lib.json_array_element_text(js_converted, element)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -31998,7 +32009,7 @@ def json_extract_path(js: str, path_elems: list[str]) -> Annotated[str, "text *"
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.json_extract_path(js_converted, path_elems_converted, len(path_elems))
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32007,7 +32018,7 @@ def json_extract_path_text(js: str, path_elems: list[str]) -> Annotated[str, "te
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.json_extract_path_text(js_converted, path_elems_converted, len(path_elems))
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32016,7 +32027,7 @@ def json_object_field(js: str, key: str) -> Annotated[str, "text *"]:
     key_converted = cstring_to_text(key)
     result = _lib.json_object_field(js_converted, key_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32025,7 +32036,7 @@ def json_object_field_text(js: str, key: str) -> Annotated[str, "text *"]:
     key_converted = cstring_to_text(key)
     result = _lib.json_object_field_text(js_converted, key_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32041,7 +32052,7 @@ def json_typeof(js: str) -> Annotated[str, "text *"]:
     js_converted = cstring_to_text(js)
     result = _lib.json_typeof(js_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32056,7 +32067,7 @@ def jsonb_array_element_text(jb: Annotated[_ffi.CData, "const Jsonb *"], element
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_array_element_text(jb_converted, element)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32164,7 +32175,7 @@ def jsonb_extract_path_text(
     path_elems_converted = [cstring_to_text(x) for x in path_elems]
     result = _lib.jsonb_extract_path_text(jb_converted, path_elems_converted, len(path_elems))
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32203,7 +32214,7 @@ def jsonb_object_field_text(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str
     key_converted = cstring_to_text(key)
     result = _lib.jsonb_object_field_text(jb_converted, key_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32221,7 +32232,7 @@ def json_strip_nulls(js: str, strip_in_arrays: bool) -> Annotated[str, "text *"]
     js_converted = cstring_to_text(js)
     result = _lib.json_strip_nulls(js_converted, strip_in_arrays)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -32288,7 +32299,7 @@ def jsonb_pretty(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_pretty(jb_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -46749,7 +46760,7 @@ def bool_ne(arg1: bool, arg2: bool) -> Annotated[bool, "bool"]:
 def bool_to_text(b: bool) -> Annotated[str, "text *"]:
     result = _lib.bool_to_text(b)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49319,7 +49330,7 @@ def char_hash_extended(c: int, seed: int) -> Annotated[int, "uint64_t"]:
 def icu_unicode_version() -> Annotated[str, "text *"]:
     result = _lib.icu_unicode_version()
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49327,7 +49338,7 @@ def int32_to_bin(num: int) -> Annotated[str, "text *"]:
     num_converted = _ffi.cast("int32_t", num)
     result = _lib.int32_to_bin(num_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49335,7 +49346,7 @@ def int32_to_hex(num: int) -> Annotated[str, "text *"]:
     num_converted = _ffi.cast("int32_t", num)
     result = _lib.int32_to_hex(num_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49343,7 +49354,7 @@ def int32_to_oct(num: int) -> Annotated[str, "text *"]:
     num_converted = _ffi.cast("int32_t", num)
     result = _lib.int32_to_oct(num_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49351,7 +49362,7 @@ def int64_to_bin(num: int) -> Annotated[str, "text *"]:
     num_converted = _ffi.cast("int64_t", num)
     result = _lib.int64_to_bin(num_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49359,7 +49370,7 @@ def int64_to_hex(num: int) -> Annotated[str, "text *"]:
     num_converted = _ffi.cast("int64_t", num)
     result = _lib.int64_to_hex(num_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49367,7 +49378,7 @@ def int64_to_oct(num: int) -> Annotated[str, "text *"]:
     num_converted = _ffi.cast("int64_t", num)
     result = _lib.int64_to_oct(num_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49376,7 +49387,7 @@ def text_cat(txt1: str, txt2: str) -> Annotated[str, "text *"]:
     txt2_converted = cstring_to_text(txt2)
     result = _lib.text_cat(txt1_converted, txt2_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49384,7 +49395,7 @@ def text_concat(textarr: Annotated[list, "text **"], count: int) -> Annotated[st
     textarr_converted = [_ffi.cast("text *", x) for x in textarr]
     result = _lib.text_concat(textarr_converted, count)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49393,7 +49404,7 @@ def text_concat_ws(textarr: Annotated[list, "text **"], count: int, sep: str) ->
     sep_converted = cstring_to_text(sep)
     result = _lib.text_concat_ws(textarr_converted, count, sep_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49443,7 +49454,7 @@ def text_larger(txt1: str, txt2: str) -> Annotated[str, "text *"]:
     txt2_converted = cstring_to_text(txt2)
     result = _lib.text_larger(txt1_converted, txt2_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49459,7 +49470,7 @@ def text_left(txt: str, n: int) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_left(txt_converted, n)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49498,7 +49509,7 @@ def text_overlay(txt1: str, txt2: str, from_: int, count: int) -> Annotated[str,
     txt2_converted = cstring_to_text(txt2)
     result = _lib.text_overlay(txt1_converted, txt2_converted, from_, count)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49507,7 +49518,7 @@ def text_overlay_no_len(txt1: str, txt2: str, from_: int) -> Annotated[str, "tex
     txt2_converted = cstring_to_text(txt2)
     result = _lib.text_overlay_no_len(txt1_converted, txt2_converted, from_)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49557,7 +49568,7 @@ def text_replace(txt: str, from_: str, to: str) -> Annotated[str, "text *"]:
     to_converted = cstring_to_text(to)
     result = _lib.text_replace(txt_converted, from__converted, to_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49565,7 +49576,7 @@ def text_reverse(txt: str) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_reverse(txt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49573,7 +49584,7 @@ def text_right(txt: str, n: int) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.text_right(txt_converted, n)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49582,7 +49593,7 @@ def text_smaller(txt1: str, txt2: str) -> Annotated[str, "text *"]:
     txt2_converted = cstring_to_text(txt2)
     result = _lib.text_smaller(txt1_converted, txt2_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49591,7 +49602,7 @@ def text_split_part(txt: str, sep: str, fldnum: int) -> Annotated[str, "text *"]
     sep_converted = cstring_to_text(sep)
     result = _lib.text_split_part(txt_converted, sep_converted, fldnum)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49609,7 +49620,7 @@ def text_substr(txt: str, start: int, length: int) -> Annotated[str, "text *"]:
     length_converted = _ffi.cast("int32_t", length)
     result = _lib.text_substr(txt_converted, start_converted, length_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49618,7 +49629,7 @@ def text_substr_no_len(txt: str, start: int) -> Annotated[str, "text *"]:
     start_converted = _ffi.cast("int32_t", start)
     result = _lib.text_substr_no_len(txt_converted, start_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49642,14 +49653,14 @@ def unicode_normalize_func(txt: str, fmt: str) -> Annotated[str, "text *"]:
     fmt_converted = cstring_to_text(fmt)
     result = _lib.unicode_normalize_func(txt_converted, fmt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
 def unicode_version() -> Annotated[str, "text *"]:
     result = _lib.unicode_version()
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -49657,7 +49668,7 @@ def unistr(txt: str) -> Annotated[str, "text *"]:
     txt_converted = cstring_to_text(txt)
     result = _lib.unistr(txt_converted)
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
@@ -50447,7 +50458,7 @@ def timestamp_izone(ts: int, zone: Annotated[_ffi.CData, "const Interval *"]) ->
 def time_of_day() -> Annotated[str, "text *"]:
     result = _lib.time_of_day()
     _check_error()
-    result = text_to_cstring(result)
+    result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
