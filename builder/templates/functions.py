@@ -84,7 +84,7 @@ def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
 
 def _keep(value: "_ffi.CData | None", *kept: "Any") -> "_ffi.CData | None":
     """The result of a call that reads ``kept`` until it is released (``params[].ownership``
-    borrowed, the cursor rtree_nn_cursor_open answers reads its tree): a finalizer of the
+    borrowed, the cursor rtree_nn_cursor_open_span answers reads its tree): a finalizer of the
     result holds them, so Python releases none of them before the result, as #_own releases
     the result itself"""
     if value is not None and kept:

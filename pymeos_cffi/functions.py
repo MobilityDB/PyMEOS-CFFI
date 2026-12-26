@@ -105,7 +105,7 @@ def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
 
 def _keep(value: "_ffi.CData | None", *kept: "Any") -> "_ffi.CData | None":
     """The result of a call that reads ``kept`` until it is released (``params[].ownership``
-    borrowed, the cursor rtree_nn_cursor_open answers reads its tree): a finalizer of the
+    borrowed, the cursor rtree_nn_cursor_open_span answers reads its tree): a finalizer of the
     result holds them, so Python releases none of them before the result, as #_own releases
     the result itself"""
     if value is not None and kept:
@@ -681,28 +681,6 @@ def rtree_height(rtree: Annotated[_ffi.CData, "const struct RTree *"]) -> Annota
     return result
 
 
-def rtree_insert(
-    rtree: Annotated[_ffi.CData, "struct RTree *"], bbox: Annotated[_ffi.CData, "void *"], id: int
-) -> Annotated[bool, "bool"]:
-    rtree_converted = _ffi.cast("struct RTree *", rtree)
-    bbox_converted = _ffi.cast("void *", bbox)
-    id_converted = _ffi.cast("int64_t", id)
-    result = _lib.rtree_insert(rtree_converted, bbox_converted, id_converted)
-    _check_error()
-    return result
-
-
-def rtree_load(
-    rtree: Annotated[_ffi.CData, "struct RTree *"], boxes: Annotated[_ffi.CData, "const void *"], ids: list[int]
-) -> Annotated[bool, "bool"]:
-    rtree_converted = _ffi.cast("struct RTree *", rtree)
-    boxes_converted = _ffi.cast("const void *", boxes)
-    ids_converted = ids
-    result = _lib.rtree_load(rtree_converted, boxes_converted, ids_converted, len(ids))
-    _check_error()
-    return result
-
-
 def rtree_insert_temporal(
     rtree: Annotated[_ffi.CData, "struct RTree *"], temp: Annotated[_ffi.CData, "const Temporal *"], id: int
 ) -> Annotated[bool, "bool"]:
@@ -726,20 +704,6 @@ def rtree_insert_temporal_split(
     result = _lib.rtree_insert_temporal_split(rtree_converted, temp_converted, id_converted, maxboxes)
     _check_error()
     return result
-
-
-def rtree_search(
-    rtree: Annotated[_ffi.CData, "const struct RTree *"],
-    op: Annotated[_ffi.CData, "IndexSearchOp"],
-    query: Annotated[_ffi.CData, "const void *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
-    rtree_converted = _ffi.cast("const struct RTree *", rtree)
-    op_converted = _ffi.cast("IndexSearchOp", op)
-    query_converted = _ffi.cast("const void *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search(rtree_converted, op_converted, query_converted, result_out)
-    _check_error()
-    return result, result_out[0]
 
 
 def rtree_join(
@@ -785,16 +749,6 @@ def rtree_search_temporal_dedup(
     return result, result_out[0]
 
 
-def rtree_nn_cursor_open(
-    rtree: Annotated[_ffi.CData, "const struct RTree *"], query: Annotated[_ffi.CData, "const void *"]
-) -> Annotated[_ffi.CData, "struct RTreeNNCursor *"]:
-    rtree_converted = _ffi.cast("const struct RTree *", rtree)
-    query_converted = _ffi.cast("const void *", query)
-    result = _lib.rtree_nn_cursor_open(rtree_converted, query_converted)
-    _check_error()
-    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
-
-
 def rtree_nn_cursor_next(
     cursor: Annotated[_ffi.CData, "struct RTreeNNCursor *"],
 ) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "int64_t"] | None, Annotated[_ffi.CData, "double"] | None]:
@@ -811,6 +765,150 @@ def rtree_nn_cursor_close(cursor: Annotated[_ffi.CData, "struct RTreeNNCursor *"
     _disown(cursor)
     _lib.rtree_nn_cursor_close(cursor_converted)
     _check_error()
+
+
+def rtree_insert_span(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], bbox: Annotated[_ffi.CData, "const Span *"], id: int
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    bbox_converted = _ffi.cast("const Span *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.rtree_insert_span(rtree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def rtree_load_span(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], boxes: list[Annotated[_ffi.CData, "Span"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.rtree_load_span(rtree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def rtree_search_span(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const Span *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const Span *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_span(rtree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def rtree_nn_cursor_open_span(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"], query: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[_ffi.CData, "struct RTreeNNCursor *"]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    query_converted = _ffi.cast("const Span *", query)
+    result = _lib.rtree_nn_cursor_open_span(rtree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
+
+
+def rtree_insert_tbox(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], bbox: Annotated[_ffi.CData, "const TBox *"], id: int
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.rtree_insert_tbox(rtree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def rtree_load_tbox(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], boxes: list[Annotated[_ffi.CData, "TBox"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.rtree_load_tbox(rtree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def rtree_search_tbox(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const TBox *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const TBox *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_tbox(rtree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def rtree_nn_cursor_open_tbox(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"], query: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[_ffi.CData, "struct RTreeNNCursor *"]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    query_converted = _ffi.cast("const TBox *", query)
+    result = _lib.rtree_nn_cursor_open_tbox(rtree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
+
+
+def rtree_insert_stbox(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], bbox: Annotated[_ffi.CData, "const STBox *"], id: int
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.rtree_insert_stbox(rtree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def rtree_load_stbox(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], boxes: list[Annotated[_ffi.CData, "STBox"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.rtree_load_stbox(rtree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def rtree_search_stbox(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const STBox *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const STBox *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_stbox(rtree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def rtree_nn_cursor_open_stbox(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"], query: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[_ffi.CData, "struct RTreeNNCursor *"]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    query_converted = _ffi.cast("const STBox *", query)
+    result = _lib.rtree_nn_cursor_open_stbox(rtree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
 
 
 def sptreekind_name(kind: Annotated[_ffi.CData, "SPTreeKind"]) -> Annotated[str, "const char *"]:
@@ -905,28 +1003,6 @@ def sptree_height(sptree: Annotated[_ffi.CData, "const struct SPTree *"]) -> Ann
     return result
 
 
-def sptree_insert(
-    sptree: Annotated[_ffi.CData, "struct SPTree *"], bbox: Annotated[_ffi.CData, "void *"], id: int
-) -> Annotated[bool, "bool"]:
-    sptree_converted = _ffi.cast("struct SPTree *", sptree)
-    bbox_converted = _ffi.cast("void *", bbox)
-    id_converted = _ffi.cast("int64_t", id)
-    result = _lib.sptree_insert(sptree_converted, bbox_converted, id_converted)
-    _check_error()
-    return result
-
-
-def sptree_load(
-    sptree: Annotated[_ffi.CData, "struct SPTree *"], boxes: Annotated[_ffi.CData, "const void *"], ids: list[int]
-) -> Annotated[bool, "bool"]:
-    sptree_converted = _ffi.cast("struct SPTree *", sptree)
-    boxes_converted = _ffi.cast("const void *", boxes)
-    ids_converted = ids
-    result = _lib.sptree_load(sptree_converted, boxes_converted, ids_converted, len(ids))
-    _check_error()
-    return result
-
-
 def sptree_insert_temporal(
     sptree: Annotated[_ffi.CData, "struct SPTree *"], temp: Annotated[_ffi.CData, "const Temporal *"], id: int
 ) -> Annotated[bool, "bool"]:
@@ -950,20 +1026,6 @@ def sptree_insert_temporal_split(
     result = _lib.sptree_insert_temporal_split(sptree_converted, temp_converted, id_converted, maxboxes)
     _check_error()
     return result
-
-
-def sptree_search(
-    sptree: Annotated[_ffi.CData, "const struct SPTree *"],
-    op: Annotated[_ffi.CData, "IndexSearchOp"],
-    query: Annotated[_ffi.CData, "const void *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
-    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
-    op_converted = _ffi.cast("IndexSearchOp", op)
-    query_converted = _ffi.cast("const void *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search(sptree_converted, op_converted, query_converted, result_out)
-    _check_error()
-    return result, result_out[0]
 
 
 def sptree_join(
@@ -1009,16 +1071,6 @@ def sptree_search_temporal_dedup(
     return result, result_out[0]
 
 
-def sptree_nn_cursor_open(
-    sptree: Annotated[_ffi.CData, "const struct SPTree *"], query: Annotated[_ffi.CData, "const void *"]
-) -> Annotated[_ffi.CData, "struct SPNNCursor *"]:
-    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
-    query_converted = _ffi.cast("const void *", query)
-    result = _lib.sptree_nn_cursor_open(sptree_converted, query_converted)
-    _check_error()
-    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
-
-
 def sptree_nn_cursor_next(
     cursor: Annotated[_ffi.CData, "struct SPNNCursor *"],
 ) -> tuple[Annotated[bool, "bool"], Annotated[_ffi.CData, "int64_t"] | None, Annotated[_ffi.CData, "double"] | None]:
@@ -1035,6 +1087,150 @@ def sptree_nn_cursor_close(cursor: Annotated[_ffi.CData, "struct SPNNCursor *"] 
     _disown(cursor)
     _lib.sptree_nn_cursor_close(cursor_converted)
     _check_error()
+
+
+def sptree_insert_span(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], bbox: Annotated[_ffi.CData, "const Span *"], id: int
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    bbox_converted = _ffi.cast("const Span *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.sptree_insert_span(sptree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def sptree_load_span(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], boxes: list[Annotated[_ffi.CData, "Span"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.sptree_load_span(sptree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def sptree_search_span(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const Span *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const Span *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_span(sptree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def sptree_nn_cursor_open_span(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"], query: Annotated[_ffi.CData, "const Span *"]
+) -> Annotated[_ffi.CData, "struct SPNNCursor *"]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    query_converted = _ffi.cast("const Span *", query)
+    result = _lib.sptree_nn_cursor_open_span(sptree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
+
+
+def sptree_insert_tbox(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], bbox: Annotated[_ffi.CData, "const TBox *"], id: int
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.sptree_insert_tbox(sptree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def sptree_load_tbox(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], boxes: list[Annotated[_ffi.CData, "TBox"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.sptree_load_tbox(sptree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def sptree_search_tbox(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const TBox *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const TBox *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_tbox(sptree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def sptree_nn_cursor_open_tbox(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"], query: Annotated[_ffi.CData, "const TBox *"]
+) -> Annotated[_ffi.CData, "struct SPNNCursor *"]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    query_converted = _ffi.cast("const TBox *", query)
+    result = _lib.sptree_nn_cursor_open_tbox(sptree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
+
+
+def sptree_insert_stbox(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], bbox: Annotated[_ffi.CData, "const STBox *"], id: int
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.sptree_insert_stbox(sptree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def sptree_load_stbox(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], boxes: list[Annotated[_ffi.CData, "STBox"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.sptree_load_stbox(sptree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def sptree_search_stbox(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const STBox *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const STBox *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_stbox(sptree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def sptree_nn_cursor_open_stbox(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"], query: Annotated[_ffi.CData, "const STBox *"]
+) -> Annotated[_ffi.CData, "struct SPNNCursor *"]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    query_converted = _ffi.cast("const STBox *", query)
+    result = _lib.sptree_nn_cursor_open_stbox(sptree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
 
 
 def meos_initialize_collation() -> Annotated[None, "void"]:
@@ -25995,6 +26191,16 @@ def ensure_same_index_bboxtype(
     return result
 
 
+def ensure_index_spans_type(
+    bboxtype: Annotated[_ffi.CData, "MeosType"], spans: Annotated[_ffi.CData, "const Span *"], count: int
+) -> Annotated[bool, "bool"]:
+    bboxtype_converted = _ffi.cast("MeosType", bboxtype)
+    spans_converted = _ffi.cast("const Span *", spans)
+    result = _lib.ensure_index_spans_type(bboxtype_converted, spans_converted, count)
+    _check_error()
+    return result
+
+
 def ensure_index_join_op(op: Annotated[_ffi.CData, "IndexSearchOp"]) -> Annotated[bool, "bool"]:
     op_converted = _ffi.cast("IndexSearchOp", op)
     result = _lib.ensure_index_join_op(op_converted)
@@ -26145,6 +26351,104 @@ def sptree_search_intl(
     result = _lib.sptree_search_intl(sptree_converted, op_converted, query_converted, result_out)
     _check_error()
     return result, result_out[0]
+
+
+def rtree_insert(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], bbox: Annotated[_ffi.CData, "void *"], id: int
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    bbox_converted = _ffi.cast("void *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.rtree_insert(rtree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def rtree_load(
+    rtree: Annotated[_ffi.CData, "struct RTree *"],
+    boxes: Annotated[_ffi.CData, "const void *"],
+    ids: Annotated[_ffi.CData, "const int64_t *"],
+    count: int,
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    boxes_converted = _ffi.cast("const void *", boxes)
+    ids_converted = _ffi.cast("const int64_t *", ids)
+    result = _lib.rtree_load(rtree_converted, boxes_converted, ids_converted, count)
+    _check_error()
+    return result
+
+
+def rtree_search(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const void *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const void *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search(rtree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def rtree_nn_cursor_open(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"], query: Annotated[_ffi.CData, "const void *"]
+) -> Annotated[_ffi.CData, "struct RTreeNNCursor *"]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    query_converted = _ffi.cast("const void *", query)
+    result = _lib.rtree_nn_cursor_open(rtree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
+
+
+def sptree_insert(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], bbox: Annotated[_ffi.CData, "void *"], id: int
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    bbox_converted = _ffi.cast("void *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.sptree_insert(sptree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def sptree_load(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"],
+    boxes: Annotated[_ffi.CData, "const void *"],
+    ids: Annotated[_ffi.CData, "const int64_t *"],
+    count: int,
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    boxes_converted = _ffi.cast("const void *", boxes)
+    ids_converted = _ffi.cast("const int64_t *", ids)
+    result = _lib.sptree_load(sptree_converted, boxes_converted, ids_converted, count)
+    _check_error()
+    return result
+
+
+def sptree_search(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const void *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const void *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search(sptree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def sptree_nn_cursor_open(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"], query: Annotated[_ffi.CData, "const void *"]
+) -> Annotated[_ffi.CData, "struct SPNNCursor *"]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    query_converted = _ffi.cast("const void *", query)
+    result = _lib.sptree_nn_cursor_open(sptree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
 
 
 def bbox_temporal_split_boxes(
@@ -35977,6 +36281,102 @@ def sptree_create_tpcbox(kind: Annotated[_ffi.CData, "SPTreeKind"]) -> Annotated
     result = _lib.sptree_create_tpcbox(kind_converted)
     _check_error()
     return _own(result, _lib.sptree_free)
+
+
+def rtree_insert_tpcbox(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], bbox: Annotated[_ffi.CData, "const TPCBox *"], id: int
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    bbox_converted = _ffi.cast("const TPCBox *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.rtree_insert_tpcbox(rtree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def rtree_load_tpcbox(
+    rtree: Annotated[_ffi.CData, "struct RTree *"], boxes: list[Annotated[_ffi.CData, "TPCBox"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    rtree_converted = _ffi.cast("struct RTree *", rtree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.rtree_load_tpcbox(rtree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def rtree_search_tpcbox(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const TPCBox *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const TPCBox *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.rtree_search_tpcbox(rtree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def rtree_nn_cursor_open_tpcbox(
+    rtree: Annotated[_ffi.CData, "const struct RTree *"], query: Annotated[_ffi.CData, "const TPCBox *"]
+) -> Annotated[_ffi.CData, "struct RTreeNNCursor *"]:
+    rtree_converted = _ffi.cast("const struct RTree *", rtree)
+    query_converted = _ffi.cast("const TPCBox *", query)
+    result = _lib.rtree_nn_cursor_open_tpcbox(rtree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.rtree_nn_cursor_close), rtree)
+
+
+def sptree_insert_tpcbox(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], bbox: Annotated[_ffi.CData, "const TPCBox *"], id: int
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    bbox_converted = _ffi.cast("const TPCBox *", bbox)
+    id_converted = _ffi.cast("int64_t", id)
+    result = _lib.sptree_insert_tpcbox(sptree_converted, bbox_converted, id_converted)
+    _check_error()
+    return result
+
+
+def sptree_load_tpcbox(
+    sptree: Annotated[_ffi.CData, "struct SPTree *"], boxes: list[Annotated[_ffi.CData, "TPCBox"]], ids: list[int]
+) -> Annotated[bool, "bool"]:
+    sptree_converted = _ffi.cast("struct SPTree *", sptree)
+    if len(boxes) != len(ids):
+        raise ValueError("boxes and ids must have the same length")
+    boxes_converted = boxes
+    ids_converted = ids
+    result = _lib.sptree_load_tpcbox(sptree_converted, boxes_converted, ids_converted, len(ids))
+    _check_error()
+    return result
+
+
+def sptree_search_tpcbox(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"],
+    op: Annotated[_ffi.CData, "IndexSearchOp"],
+    query: Annotated[_ffi.CData, "const TPCBox *"],
+) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    op_converted = _ffi.cast("IndexSearchOp", op)
+    query_converted = _ffi.cast("const TPCBox *", query)
+    result_out = _ffi.new("struct MeosArray *")
+    result = _lib.sptree_search_tpcbox(sptree_converted, op_converted, query_converted, result_out)
+    _check_error()
+    return result, result_out[0]
+
+
+def sptree_nn_cursor_open_tpcbox(
+    sptree: Annotated[_ffi.CData, "const struct SPTree *"], query: Annotated[_ffi.CData, "const TPCBox *"]
+) -> Annotated[_ffi.CData, "struct SPNNCursor *"]:
+    sptree_converted = _ffi.cast("const struct SPTree *", sptree)
+    query_converted = _ffi.cast("const TPCBox *", query)
+    result = _lib.sptree_nn_cursor_open_tpcbox(sptree_converted, query_converted)
+    _check_error()
+    return _keep(_own(result, _lib.sptree_nn_cursor_close), sptree)
 
 
 def pcpoint_cmp(
