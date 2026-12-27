@@ -710,28 +710,30 @@ def rtree_join(
     rtree1: Annotated[_ffi.CData, "const struct RTree *"],
     rtree2: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree1_converted = _ffi.cast("const struct RTree *", rtree1)
     rtree2_converted = _ffi.cast("const struct RTree *", rtree2)
     op_converted = _ffi.cast("IndexSearchOp", op)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_join(rtree1_converted, rtree2_converted, op_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_join(rtree1_converted, rtree2_converted, op_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_search_temporal(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_temporal(rtree_converted, op_converted, temp_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_temporal(rtree_converted, op_converted, temp_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_search_temporal_dedup(
@@ -739,14 +741,15 @@ def rtree_search_temporal_dedup(
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
     maxboxes: int,
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_temporal_dedup(rtree_converted, op_converted, temp_converted, maxboxes, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_temporal_dedup(rtree_converted, op_converted, temp_converted, maxboxes, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_nn_cursor_next(
@@ -795,14 +798,15 @@ def rtree_search_span(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const Span *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const Span *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_span(rtree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_span(rtree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_nn_cursor_open_span(
@@ -843,14 +847,15 @@ def rtree_search_tbox(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const TBox *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const TBox *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_tbox(rtree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_tbox(rtree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_nn_cursor_open_tbox(
@@ -891,14 +896,15 @@ def rtree_search_stbox(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const STBox *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const STBox *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_stbox(rtree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_stbox(rtree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_nn_cursor_open_stbox(
@@ -1032,28 +1038,30 @@ def sptree_join(
     sptree1: Annotated[_ffi.CData, "const struct SPTree *"],
     sptree2: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree1_converted = _ffi.cast("const struct SPTree *", sptree1)
     sptree2_converted = _ffi.cast("const struct SPTree *", sptree2)
     op_converted = _ffi.cast("IndexSearchOp", op)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_join(sptree1_converted, sptree2_converted, op_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_join(sptree1_converted, sptree2_converted, op_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_search_temporal(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_temporal(sptree_converted, op_converted, temp_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_temporal(sptree_converted, op_converted, temp_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_search_temporal_dedup(
@@ -1061,14 +1069,17 @@ def sptree_search_temporal_dedup(
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     temp: Annotated[_ffi.CData, "const Temporal *"],
     maxboxes: int,
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     temp_converted = _ffi.cast("const Temporal *", temp)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_temporal_dedup(sptree_converted, op_converted, temp_converted, maxboxes, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_temporal_dedup(
+        sptree_converted, op_converted, temp_converted, maxboxes, result_converted
+    )
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_nn_cursor_next(
@@ -1117,14 +1128,15 @@ def sptree_search_span(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const Span *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const Span *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_span(sptree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_span(sptree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_nn_cursor_open_span(
@@ -1165,14 +1177,15 @@ def sptree_search_tbox(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const TBox *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const TBox *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_tbox(sptree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_tbox(sptree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_nn_cursor_open_tbox(
@@ -1213,14 +1226,15 @@ def sptree_search_stbox(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const STBox *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const STBox *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_stbox(sptree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_stbox(sptree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_nn_cursor_open_stbox(
@@ -26329,28 +26343,30 @@ def rtree_search_intl(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_intl(rtree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_intl(rtree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_search_intl(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_intl(sptree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_intl(sptree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_insert(
@@ -26382,14 +26398,15 @@ def rtree_search(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search(rtree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search(rtree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_nn_cursor_open(
@@ -26431,14 +26448,15 @@ def sptree_search(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const void *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const void *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search(sptree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search(sptree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_nn_cursor_open(
@@ -36311,14 +36329,15 @@ def rtree_search_tpcbox(
     rtree: Annotated[_ffi.CData, "const struct RTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const TPCBox *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     rtree_converted = _ffi.cast("const struct RTree *", rtree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const TPCBox *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.rtree_search_tpcbox(rtree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.rtree_search_tpcbox(rtree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def rtree_nn_cursor_open_tpcbox(
@@ -36359,14 +36378,15 @@ def sptree_search_tpcbox(
     sptree: Annotated[_ffi.CData, "const struct SPTree *"],
     op: Annotated[_ffi.CData, "IndexSearchOp"],
     query: Annotated[_ffi.CData, "const TPCBox *"],
-) -> tuple[Annotated[int, "int"], Annotated[_ffi.CData, "struct MeosArray *"]]:
+    result: Annotated[_ffi.CData, "struct MeosArray *"],
+) -> Annotated[int, "int"]:
     sptree_converted = _ffi.cast("const struct SPTree *", sptree)
     op_converted = _ffi.cast("IndexSearchOp", op)
     query_converted = _ffi.cast("const TPCBox *", query)
-    result_out = _ffi.new("struct MeosArray *")
-    result = _lib.sptree_search_tpcbox(sptree_converted, op_converted, query_converted, result_out)
+    result_converted = _ffi.cast("struct MeosArray *", result)
+    result = _lib.sptree_search_tpcbox(sptree_converted, op_converted, query_converted, result_converted)
     _check_error()
-    return result, result_out[0]
+    return result
 
 
 def sptree_nn_cursor_open_tpcbox(
