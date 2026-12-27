@@ -69,4 +69,7 @@ setup(
     package_data={"pymeos_cffi": package_data},
     setup_requires=["cffi"],
     cffi_modules=["builder/build_pymeos.py:ffibuilder"],
+    # cffi compiles the extension against the limited API, so the wheel built on
+    # Python 3.10 serves every later one
+    options={"bdist_wheel": {"py_limited_api": "cp310"}},
 )

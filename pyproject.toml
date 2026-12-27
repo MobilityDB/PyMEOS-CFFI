@@ -23,6 +23,7 @@ classifiers = [
     'Programming Language :: Python :: 3.11',
     'Programming Language :: Python :: 3.12',
     'Programming Language :: Python :: 3.13',
+    'Programming Language :: Python :: 3.14',
     'Programming Language :: Python :: 3 :: Only',
     'Programming Language :: Python :: Implementation :: CPython',
     'Operating System :: POSIX',
@@ -42,3 +43,25 @@ dependencies = [
 [project.urls]
 'Homepage' = 'https://github.com/MobilityDB/PyMEOS'
 'Bug Tracker' = 'https://github.com/MobilityDB/PyMEOS/issues'
+
+# The wheels build_wheels.yml builds: one per platform, built on Python 3.10 and serving every
+# later one, since the extension calls the limited API of Python alone. install-wheel-deps.sh
+# installs MEOS and its libraries, in the container on Linux and in a step of the workflow on
+# macOS, and PACKAGE_DATA copies the PROJ database and the table of reference systems into the
+# wheel.
+[tool.cibuildwheel]
+build = ['cp310-*']
+skip = ['*-musllinux*']
+build-frontend = 'build'
+environment = { PACKAGE_DATA = '1' }
+
+[tool.cibuildwheel.linux]
+archs = ['x86_64']
+manylinux-x86_64-image = 'manylinux_2_28'
+before-all = 'tools/install-wheel-deps.sh'
+environment-pass = ['MOBILITYDB_SHA', 'MEOS_API_SHA']
+
+[tool.cibuildwheel.linux.environment]
+PACKAGE_DATA = '1'
+MEOS_LIB_DIR = '/usr/local/lib64'
+LD_LIBRARY_PATH = '/usr/local/lib64'
