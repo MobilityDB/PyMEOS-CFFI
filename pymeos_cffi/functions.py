@@ -32378,6 +32378,26 @@ def json_typeof(js: str) -> Annotated[str, "text *"]:
     return result if result != _ffi.NULL else None
 
 
+def contained_jsonb_jsonb(
+    jb1: Annotated[_ffi.CData, "const Jsonb *"], jb2: Annotated[_ffi.CData, "const Jsonb *"]
+) -> Annotated[bool, "bool"]:
+    jb1_converted = _ffi.cast("const Jsonb *", jb1)
+    jb2_converted = _ffi.cast("const Jsonb *", jb2)
+    result = _lib.contained_jsonb_jsonb(jb1_converted, jb2_converted)
+    _check_error()
+    return result
+
+
+def contains_jsonb_jsonb(
+    jb1: Annotated[_ffi.CData, "const Jsonb *"], jb2: Annotated[_ffi.CData, "const Jsonb *"]
+) -> Annotated[bool, "bool"]:
+    jb1_converted = _ffi.cast("const Jsonb *", jb1)
+    jb2_converted = _ffi.cast("const Jsonb *", jb2)
+    result = _lib.contains_jsonb_jsonb(jb1_converted, jb2_converted)
+    _check_error()
+    return result
+
+
 def jsonb_array_element(jb: Annotated[_ffi.CData, "const Jsonb *"], element: int) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_array_element(jb_converted, element)
@@ -32416,26 +32436,6 @@ def jsonb_array_elements_text(
 def jsonb_array_length(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[int, "int"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
     result = _lib.jsonb_array_length(jb_converted)
-    _check_error()
-    return result
-
-
-def jsonb_contained(
-    jb1: Annotated[_ffi.CData, "const Jsonb *"], jb2: Annotated[_ffi.CData, "const Jsonb *"]
-) -> Annotated[bool, "bool"]:
-    jb1_converted = _ffi.cast("const Jsonb *", jb1)
-    jb2_converted = _ffi.cast("const Jsonb *", jb2)
-    result = _lib.jsonb_contained(jb1_converted, jb2_converted)
-    _check_error()
-    return result
-
-
-def jsonb_contains(
-    jb1: Annotated[_ffi.CData, "const Jsonb *"], jb2: Annotated[_ffi.CData, "const Jsonb *"]
-) -> Annotated[bool, "bool"]:
-    jb1_converted = _ffi.cast("const Jsonb *", jb1)
-    jb2_converted = _ffi.cast("const Jsonb *", jb2)
-    result = _lib.jsonb_contains(jb1_converted, jb2_converted)
     _check_error()
     return result
 
