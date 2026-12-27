@@ -21,6 +21,7 @@
 
 import os
 import shutil
+import sys
 
 from setuptools import setup
 
@@ -71,5 +72,9 @@ setup(
     cffi_modules=["builder/build_pymeos.py:ffibuilder"],
     # cffi compiles the extension against the limited API, so the wheel built on
     # Python 3.10 serves every later one
-    options={"bdist_wheel": {"py_limited_api": "cp310"}},
+    options={
+        "bdist_wheel": {"py_limited_api": "cp310"},
+        # MEOS is compiled by the gcc of MSYS2 on Windows
+        **({"build_ext": {"compiler": "mingw32"}} if sys.platform == "win32" else {}),
+    },
 )

@@ -22,7 +22,8 @@
 
 # install-wheel-deps.sh — install the all-families MEOS a wheel bundles, with every library it
 # links: on Linux into the manylinux_2_28 container cibuildwheel builds the wheels in, on macOS
-# into the conda-forge environment that is active.
+# into the conda-forge environment that is active, on Windows into MEOS_PREFIX from a UCRT64 shell
+# of MSYS2, whose C runtime is the one of the Python of python.org.
 #
 # usage: MOBILITYDB_SHA=<commit> MEOS_API_SHA=<commit> tools/install-wheel-deps.sh
 #
@@ -32,8 +33,8 @@
 # PROJ and netCDF are built here from their release sources, pinned by their SHA-256, without
 # curl: MEOS reads no remote data, and the packages of both link curl, with which a wheel would
 # bundle OpenSSL and Kerberos. On macOS HDF5 is built here as well, since the one of conda-forge
-# links curl and the libraries of Amazon S3. GDAL is the one build-gdal.sh builds, without GEOS, and H3 the release MobilityDB names,
-# built by its install-h3.sh.
+# links curl and the libraries of Amazon S3. GDAL is the one build-gdal.sh builds, without GEOS,
+# and H3 the release MobilityDB names, built by its install-h3.sh.
 set -euo pipefail
 
 : "${MOBILITYDB_SHA:?the MobilityDB commit to build MEOS from}"
@@ -44,6 +45,11 @@ if [ "$(uname -s)" = Darwin ]; then
   work="$RUNNER_TEMP/wheel-deps"
   jobs=$(sysctl -n hw.ncpu)
   h3=(-DH3_LIBRARY="$prefix/lib/libh3.dylib" -DH3_INCLUDE_DIR="$prefix/include/h3")
+elif [ "${MSYSTEM:-}" = UCRT64 ]; then
+  prefix=$(cygpath -m "${MEOS_PREFIX:?the folder to install into}")
+  work=$(cygpath -m "$RUNNER_TEMP/wheel-deps")
+  jobs=$(nproc)
+  h3=(-DH3_LIBRARY="$prefix/lib/libh3.dll.a" -DH3_INCLUDE_DIR="$prefix/include/h3")
 else
   prefix=/usr/local
   work=/opt/wheel-deps
@@ -60,14 +66,15 @@ build_release() {
   local name=$1 url=$2 sha=$3
   shift 3
   curl -fsSL --retry 3 -o "$work/$name.tar.gz" "$url"
-  # sha256sum on Linux, shasum on macOS: the same check, by whichever the runner has
+  # sha256sum on Linux and Windows, shasum on macOS: the same check, by whichever the runner has
   if command -v sha256sum >/dev/null; then
     echo "$sha  $work/$name.tar.gz" | sha256sum -c -
   else
     echo "$sha  $work/$name.tar.gz" | shasum -a 256 -c -
   fi
   mkdir -p "$work/$name"
-  tar xzf "$work/$name.tar.gz" -C "$work/$name" --strip-components=1
+  # Read as the standard input: tar takes the drive of a Windows path for the name of a host
+  tar xz -C "$work/$name" --strip-components=1 < "$work/$name.tar.gz"
   cmake -S "$work/$name" -B "$work/$name-build" -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$prefix" -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
     -DCMAKE_PREFIX_PATH="$prefix" "$@"
@@ -111,6 +118,13 @@ if [ "$(uname -s)" = Linux ]; then
   ldconfig
   if ldd "$prefix/lib64/libmeos.so" | grep -E 'libcurl|libssl|libgeos'; then
     echo "::error::libmeos loads a library the wheel must not bundle"
+    exit 1
+  fi
+elif [ "${MSYSTEM:-}" = UCRT64 ]; then
+  # MEOS installs its library in lib, and the libraries it links install theirs in bin
+  loaded=$(PATH="$(cygpath -u "$prefix")/bin:$PATH" ldd "$prefix/lib/libmeos.dll")
+  if grep -i -E 'libcurl|libssl|libgeos|not found' <<< "$loaded"; then
+    echo "::error::libmeos loads a library the wheel must not bundle, or misses one"
     exit 1
   fi
 fi

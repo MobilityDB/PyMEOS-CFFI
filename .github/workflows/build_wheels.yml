@@ -1,6 +1,7 @@
 # The wheels of PyMEOS-CFFI, one per platform for every Python from 3.10 on, and its source
-# distribution, built and tested the same way whether a release publishes them or not. The release workflow calls this one and publishes its artifacts;
-# a push to master and a pull request touching the recipe build them and publish nothing.
+# distribution, built and tested the same way whether a release publishes them or not. The release
+# workflow calls this one and publishes its artifacts; a push to master and a pull request
+# touching the recipe build them and publish nothing.
 #
 # A wheel holds the all-families MEOS and every library it links, so it needs nothing of the
 # system it is installed on. The catalog the extension is generated from and every libmeos come
@@ -108,7 +109,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, macos-15]
+        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
     defaults:
       run:
         shell: bash -el {0}
@@ -155,12 +156,50 @@ jobs:
             echo "MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion | cut -d. -f1).0"
           } >> "$GITHUB_ENV"
 
+      # The gcc of UCRT64 compiles MEOS and the extension against the C runtime of the Python of
+      # python.org. PROJ is built from source, as its package loads libcurl.
+      - name: Install the compiler and the libraries of MEOS from MSYS2
+        id: msys2
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: minimal
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-json-c
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-hdf5
+            mingw-w64-ucrt-x86_64-libxml2
+            mingw-w64-ucrt-x86_64-zlib
+
+      - name: Name the folders of MEOS and of the compiler
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $prefix = "$env:RUNNER_TEMP\meos"
+          $ucrt64 = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+          @(
+            "MEOS_PREFIX=$prefix"
+            "UCRT64_BIN=$ucrt64"
+            "PROJ_DATA=$prefix\share\proj"
+            "MEOS_SPATIAL_REF_SYS_PATH=$prefix\share\spatial_ref_sys.csv"
+          ) >> $env:GITHUB_ENV
+          $ucrt64 >> $env:GITHUB_PATH
+
+      - name: Build and install MEOS with the compiler of MSYS2
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: tools/install-wheel-deps.sh
+
       # What each platform sets is in pyproject.toml, [tool.cibuildwheel].
       - name: Build the wheels
         run: |
-          python3 -m venv "$RUNNER_TEMP/cibw"
-          "$RUNNER_TEMP/cibw/bin/python" -m pip install "cibuildwheel~=3.0"
-          "$RUNNER_TEMP/cibw/bin/python" -m cibuildwheel --output-dir wheelhouse
+          pipx run --spec "cibuildwheel~=3.0" cibuildwheel --output-dir wheelhouse
           ls -l wheelhouse
 
       # MEOS reads no remote data and calls no GEOS function, so none of these has a place here
@@ -192,7 +231,7 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        os: [ubuntu-latest, macos-15-intel, macos-15]
+        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
     steps:
       - name: Name git's default branch
         run: git config --global init.defaultBranch master
@@ -213,6 +252,7 @@ jobs:
 
       # The folder of the package is out of the way, so the wheel is what Python imports
       - name: Install the wheel and run the smoke test
+        shell: bash
         env:
           PYMEOS_SMOKE_OS: ${{ matrix.os }}
         run: |

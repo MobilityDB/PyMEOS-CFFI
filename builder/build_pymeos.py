@@ -22,6 +22,7 @@
 import json
 import os
 import re
+import sys
 
 from cffi import FFI
 
@@ -106,7 +107,9 @@ ALL_FAMILIES = (
 ffibuilder.set_source(
     "_meos_cffi",
     "\n".join(f'#include "{h}"' for h in header_files),
-    libraries=["meos"],
+    # python3.dll holds the limited API of every Python 3 on Windows; named first, it
+    # and not the one of the Python that builds gives the symbols
+    libraries=["meos"] + (["python3"] if sys.platform == "win32" else []),
     library_dirs=get_library_dirs(),
     include_dirs=get_include_dirs(),
     define_macros=[("MEOS", "1")] + [(f, "1") for f in ALL_FAMILIES],
