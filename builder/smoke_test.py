@@ -193,5 +193,14 @@ for i in range(3):
     dims[i].position, dims[i].scale, dims[i].offset, dims[i].active = i + 1, 1.0, 0.0, True
 assert f.meos_pc_schema_register_dims(1, 4326, "none", dims), "the schema was not registered"
 assert f.pcpoint_get_x(f.pcpoint_make(1, [1.0, 2.0, 3.0])) == 1.0, "the point lost its X"
+# The coordinates and the timestamps of the instants of a temporal point come back as arrays
+_trip = f.tgeompoint_in("SRID=4326;[Point(4.35 50.85)@2025-01-01, Point(4.36 50.86)@2025-01-02]")
+_x, _y, _z, _times, _count = f.tpoint_coords(_trip)
+assert _count == 2 and _z == f._ffi.NULL, f"tpoint_coords counts {_count} instants"
+assert f._ffi.unpack(_x, 2) == [4.35, 4.36] and f._ffi.unpack(_y, 2) == [50.85, 50.86], "tpoint_coords moved a point"
+assert _times[1] - _times[0] == 86400000000, "tpoint_coords moved an instant"
+# A transformation reads the PROJ database and the table of reference systems, which a wheel bundles
+_lambert = f.tspatial_as_text(f.tspatial_transform(_trip, 3812), 0)
+assert _lambert.startswith("[POINT("), f"tspatial_transform returned {_lambert}"
 meos_finalize()
 print(f"PyMEOS CFFI build + shape smoke test OK on {label}")

@@ -15,7 +15,6 @@ jobs:
       is_beta: ${{ steps.check_beta.outputs.is_beta }}
       is_rc: ${{ steps.check_rc.outputs.is_rc }}
       is_prerelease: ${{ steps.check_prerelease.outputs.is_prerelease }}
-      meos_branch: ${{ steps.meos_branch.outputs.meos_branch }}
       version: ${{ steps.check_version.outputs.version }}
 
     steps:
@@ -88,20 +87,6 @@ jobs:
             exit 1
           fi
 
-      - name: Derive MEOS branch from package version
-        id: meos_branch
-        run: |
-          tag_version=${GITHUB_REF#refs/tags/v}
-          major_minor=$(echo "$tag_version" | sed -nE 's/^([0-9]+\.[0-9]+).*/\1/p')
-          candidate="stable-${major_minor}"
-          if git ls-remote --exit-code https://github.com/MobilityDB/MobilityDB "$candidate" >/dev/null 2>&1; then
-            meos_branch=$candidate
-          else
-            meos_branch="master"
-          fi
-          echo "Package version $tag_version => MEOS branch $meos_branch"
-          echo "meos_branch=$meos_branch" >> $GITHUB_OUTPUT
-
       - name: Check version
         id: check_version
         run: |
@@ -110,189 +95,15 @@ jobs:
           echo "Version is $version."
 
 
-  build_sdist:
-    name: Build PyMEOS CFFI source distribution
+  # The wheels and the source distribution, tested on clean runners
+  build:
+    name: Build
     needs: checks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Name git's default branch
-        run: git config --global init.defaultBranch master
-
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.10"
-          cache: "pip"
-
-      - name: Setup pip
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install build
-
-      - name: Build sdist
-        run: |
-          python -m build -s
-          ls -l dist
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: pymeos_cffi-sdist
-          path: ./dist/pymeos_cffi-*.tar.gz
-
-  build_wheels:
-    name: Build PyMEOS CFFI for ${{ matrix.os }}
-    needs: checks
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ ubuntu-latest, macos-15-intel, macos-15 ]
-        include:
-          - ld_prefix: "/usr/local"
-          - os: macos-15
-            ld_prefix: "/opt/homebrew"
-
-    steps:
-      - name: Name git's default branch
-        run: git config --global init.defaultBranch master
-
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Get dependencies from homebrew
-        if: runner.os == 'macOS'
-        run: brew install cmake libpq proj json-c
-
-      - name: Update brew
-        if: matrix.os == 'macos-15-intel'
-        run: |
-          brew update
-
-      # The Homebrew libraries the wheel bundles are built for the runner's macOS.
-      - name: Set the macOS deployment target
-        if: runner.os == 'macOS'
-        run: |
-          echo "MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion | cut -d. -f1).0" >> $GITHUB_ENV
-
-      - name: Get PROJ version
-        id: proj_version
-        if: runner.os == 'macOS'
-        run: |
-          proj_version=$(brew list --versions proj)
-          proj_version=${proj_version#* }
-          echo "proj_version=$proj_version" >> $GITHUB_OUTPUT
-
-      - name: Install MEOS
-        if: runner.os == 'macOS'
-        run: |
-          git clone --depth 1 --branch ${{ needs.checks.outputs.meos_branch }} https://github.com/MobilityDB/MobilityDB
-          mkdir MobilityDB/build
-          cd MobilityDB/build
-          cmake .. -DMEOS=on
-          make -j
-          sudo make install
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-          cache: "pip"
-
-      - name: Install cibuildwheel
-        run: python -m pip install cibuildwheel~=3.0
-
-      - name: Set PROJ_DATA (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          PROJ_DATA=${{ matrix.ld_prefix }}/Cellar/proj/${{ steps.proj_version.outputs.proj_version }}/share/proj
-          echo "PROJ_DATA=$PROJ_DATA" >> $GITHUB_ENV
-
-      - name: Set PROJ_DATA and JSON-C path (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          PROJ_DATA=/usr/proj81/share/proj
-          echo "PROJ_DATA=$PROJ_DATA" >> $GITHUB_ENV
-          echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib64" >> $GITHUB_ENV
-          echo "C_INCLUDE_PATH=$C_INCLUDE_PATH:/usr/proj81/include/" >> $GITHUB_ENV
-
-      - name: Build wheels
-        run: |
-          export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
-          export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:${{ matrix.ld_prefix }}/lib
-          export PACKAGE_DATA=1
-          python -m cibuildwheel --output-dir wheelhouse
-        env:
-          # Disable builds on musllinux and python 3.8, 3.9 and 3.14
-          CIBW_SKIP: "*musllinux* cp38* cp39* cp314*"
-          # Disable builds in linux architectures other than x86_64
-          CIBW_ARCHS_LINUX: "x86_64"
-          CIBW_ENVIRONMENT_PASS_LINUX: PACKAGE_DATA LD_LIBRARY_PATH PROJ_DATA C_INCLUDE_PATH
-          CIBW_BEFORE_ALL_LINUX: >
-            dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-8-x86_64/pgdg-redhat-repo-latest.noarch.rpm &&
-            dnf -qy module disable postgresql &&
-            dnf -y update &&
-            dnf -y install gcc gcc-c++ make cmake postgresql16-devel proj81-devel json-c-devel &&
-            git clone --depth 1 --branch ${{ needs.checks.outputs.meos_branch }} https://github.com/MobilityDB/MobilityDB &&
-            mkdir MobilityDB/build &&
-            cd MobilityDB/build &&
-            cmake .. -DMEOS=on -DPROJ_INCLUDE_DIRS=/usr/proj81/include/ -DPROJ_LIBRARIES=/usr/proj81/lib/libproj.so &&
-            make -j &&
-            make install
-
-          # Skip tests since they will be tested in the next job
-          CIBW_TEST_SKIP: "*"
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: pymeos_cffi-wheels-${{ matrix.os }}
-          path: ./wheelhouse/*.whl
-
-  test_wheels:
-    name: Test PyMEOS CFFI wheel - Python ${{ matrix.python-version }} on ${{ matrix.os }}
-    needs: [ checks, build_wheels ]
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: [ "3.10", "3.11", "3.12", "3.13" ]
-        os: [ ubuntu-latest, macos-15-intel, macos-15 ]
-
-    steps:
-      - name: Name git's default branch
-        run: git config --global init.defaultBranch master
-
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Download wheels
-        uses: actions/download-artifact@v8
-        with:
-          name: pymeos_cffi-wheels-${{ matrix.os }}
-          path: ./pymeos_cffi_wheels
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: "pip"
-
-      - name: Install PyMEOS-CFFI wheels
-        run: |
-          python -m pip install --upgrade pip
-          pip install -v -f ./pymeos_cffi_wheels pymeos_cffi==${{ needs.checks.outputs.version }}
-
-      - name: Run PyMEOS-CFFI check
-        run: |
-          python -c "import pymeos_cffi; print(pymeos_cffi.__version__);"
-          python -c "from pymeos_cffi import *; meos_initialize(None); print(tspatial_as_text(tgeompoint_in('POINT(2 3)@2000-01-01'), 3)); meos_finalize();"
+    uses: ./.github/workflows/build_wheels.yml
 
   upload_pypi:
     name: Upload to PyPI
-    needs: [ test_wheels, build_sdist ]
+    needs: build
     runs-on: ubuntu-latest
 
     if: github.repository == 'MobilityDB/PyMEOS-CFFI'
@@ -306,6 +117,7 @@ jobs:
       - name: Get artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: pymeos_cffi-*
           path: ./dist
           merge-multiple: true
 
@@ -314,12 +126,13 @@ jobs:
 
   create_release:
     name: Create GitHub Release
-    needs: [ checks, test_wheels, build_sdist ]
+    needs: [ checks, build ]
     runs-on: ubuntu-22.04
     steps:
       - name: Get artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: pymeos_cffi-*
           path: ./dist
           merge-multiple: true
 
