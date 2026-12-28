@@ -22,6 +22,7 @@
 import contextlib
 import logging
 import os
+import threading
 import weakref
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Any
@@ -36,32 +37,33 @@ from .errors import report_meos_exception
 _ffi = _meos_cffi.ffi
 _lib = _meos_cffi.lib
 
-_error: int | None = None
-_error_level: int | None = None
-_error_message: str | None = None
+
+class _Error(threading.local):
+    """The error of the last MEOS call of a thread: MEOS calls the handler on the thread whose call raises"""
+
+    code: int | None = None
+    level: int | None = None
+    message: str | None = None
+
+
+_error = _Error()
 
 logger = logging.getLogger("pymeos_cffi")
 
 
 def _check_error() -> None:
-    global _error, _error_level, _error_message
-    if _error is not None:
-        error = _error
-        error_level = _error_level
-        error_message = _error_message
-        _error = None
-        _error_level = None
-        _error_message = None
-        report_meos_exception(error_level, error, error_message)
+    if _error.code is not None:
+        code, level, message = _error.code, _error.level, _error.message
+        _error.code = _error.level = _error.message = None
+        report_meos_exception(level, code, message)
 
 
 @_ffi.def_extern()
 def py_error_handler(error_level, error_code, error_msg):
-    global _error, _error_level, _error_message
-    _error = error_code
-    _error_level = error_level
-    _error_message = _ffi.string(error_msg).decode("utf-8")
-    logger.debug(f"ERROR Handler called: Level: {_error} | Code: {_error_level} | Message: {_error_message}")
+    _error.code = error_code
+    _error.level = error_level
+    _error.message = _ffi.string(error_msg).decode("utf-8")
+    logger.debug(f"ERROR Handler called: Level: {error_level} | Code: {error_code} | Message: {_error.message}")
 
 
 def _read_string(ptr: Annotated[_ffi.CData, "const char *"]) -> str | None:
