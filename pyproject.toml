@@ -65,3 +65,8 @@ environment-pass = ['MOBILITYDB_SHA', 'MEOS_API_SHA']
 PACKAGE_DATA = '1'
 MEOS_LIB_DIR = '/usr/local/lib64'
 LD_LIBRARY_PATH = '/usr/local/lib64'
+
+[tool.cibuildwheel.windows]
+archs = ['AMD64']
+before-build = 'pip install delvewheel'
+repair-wheel-command = 'delvewheel repair --add-path "%MEOS_PREFIX%\lib;%MEOS_PREFIX%\bin;%UCRT64_BIN%" -w {dest_dir} {wheel}'
