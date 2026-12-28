@@ -28,7 +28,10 @@ misbehaving wrapper cannot mask itself behind a crash inside ``meos_finalize``.
 
 import gc
 import inspect
+import logging
 import os
+import sys
+import threading
 
 import pymeos_cffi
 import pymeos_cffi.functions as f
@@ -202,5 +205,28 @@ assert _times[1] - _times[0] == 86400000000, "tpoint_coords moved an instant"
 # A transformation reads the PROJ database and the table of reference systems, which a wheel bundles
 _lambert = f.tspatial_as_text(f.tspatial_transform(_trip, 3812), 0)
 assert _lambert.startswith("[POINT("), f"tspatial_transform returned {_lambert}"
+
+
+# An error reaches the thread whose call raised it, and no other
+def _count_raised(text, raised):
+    for _ in range(20000):
+        try:
+            f.floatspan_in(text)
+        except pymeos_cffi.MeosException:
+            raised[text] += 1
+
+
+_raised = {"[1, 2]": 0, "nonsense": 0}
+_threads = [threading.Thread(target=_count_raised, args=(text, _raised)) for text in _raised]
+_interval = sys.getswitchinterval()
+sys.setswitchinterval(1e-5)
+logging.disable(logging.CRITICAL)
+for _thread in _threads:
+    _thread.start()
+for _thread in _threads:
+    _thread.join()
+logging.disable(logging.NOTSET)
+sys.setswitchinterval(_interval)
+assert _raised == {"[1, 2]": 0, "nonsense": 20000}, f"calls that raised, by the text they pass: {_raised}"
 meos_finalize()
 print(f"PyMEOS CFFI build + shape smoke test OK on {label}")
