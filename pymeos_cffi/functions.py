@@ -3174,12 +3174,13 @@ def textset_upper(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CDa
 
 
 def timestamptz_tprecision(
-    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int, zone: str
 ) -> Annotated[int, "TimestampTz"]:
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.timestamptz_tprecision(t_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.timestamptz_tprecision(t_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return result
 
@@ -3218,12 +3219,16 @@ def tstzset_shift_scale(
 
 
 def tstzset_tprecision(
-    s: Annotated[_ffi.CData, "const Set *"], duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    s: Annotated[_ffi.CData, "const Set *"],
+    duration: Annotated[_ffi.CData, "const Interval *"],
+    torigin: int,
+    zone: str,
 ) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.tstzset_tprecision(s_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.tstzset_tprecision(s_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -3262,12 +3267,16 @@ def tstzspan_shift_scale(
 
 
 def tstzspan_tprecision(
-    s: Annotated[_ffi.CData, "const Span *"], duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    s: Annotated[_ffi.CData, "const Span *"],
+    duration: Annotated[_ffi.CData, "const Interval *"],
+    torigin: int,
+    zone: str,
 ) -> Annotated[_ffi.CData, "Span *"]:
     s_converted = _ffi.cast("const Span *", s)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.tstzspan_tprecision(s_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.tstzspan_tprecision(s_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -3306,12 +3315,16 @@ def tstzspanset_shift_scale(
 
 
 def tstzspanset_tprecision(
-    ss: Annotated[_ffi.CData, "const SpanSet *"], duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    ss: Annotated[_ffi.CData, "const SpanSet *"],
+    duration: Annotated[_ffi.CData, "const Interval *"],
+    torigin: int,
+    zone: str,
 ) -> Annotated[_ffi.CData, "SpanSet *"]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.tstzspanset_tprecision(ss_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.tstzspanset_tprecision(ss_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -7176,6 +7189,57 @@ def timestamptz_union_transfn(state: Annotated[_ffi.CData, "Set *"] | None, t: i
     return _own(result, _lib.meos_free)
 
 
+def span_stats_bounds(
+    stats: Annotated[_ffi.CData, "const struct SpanStats *"],
+) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
+    stats_converted = _ffi.cast("const struct SpanStats *", stats)
+    count = _ffi.new("int *")
+    result = _lib.span_stats_bounds(stats_converted, count)
+    _check_error()
+    return result if result != _ffi.NULL else None, count[0]
+
+
+def span_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct SpanStats *"]:
+    bytes_converted = _ffi.new("uint8_t []", bytes)
+    result = _lib.span_stats_deserialize(bytes_converted, len(bytes))
+    _check_error()
+    return _own(result, _lib.span_stats_free)
+
+
+def span_stats_free(stats: Annotated[_ffi.CData, "struct SpanStats *"] | None) -> Annotated[None, "void"]:
+    stats_converted = _ffi.cast("struct SpanStats *", stats) if stats is not None else _ffi.NULL
+    _disown(stats)
+    _lib.span_stats_free(stats_converted)
+    _check_error()
+
+
+def span_stats_lengths(
+    stats: Annotated[_ffi.CData, "const struct SpanStats *"],
+) -> tuple[Annotated[_ffi.CData, "double *"], Annotated[_ffi.CData, "int"]]:
+    stats_converted = _ffi.cast("const struct SpanStats *", stats)
+    count = _ffi.new("int *")
+    result = _lib.span_stats_lengths(stats_converted, count)
+    _check_error()
+    return result if result != _ffi.NULL else None, count[0]
+
+
+def span_stats_make(
+    spans: list[Annotated[_ffi.CData, "Span"]], nbins: int
+) -> Annotated[_ffi.CData, "struct SpanStats *"]:
+    spans_converted = spans
+    result = _lib.span_stats_make(spans_converted, len(spans), nbins)
+    _check_error()
+    return _own(result, _lib.span_stats_free)
+
+
+def span_stats_serialize(stats: Annotated[_ffi.CData, "const struct SpanStats *"]) -> bytes:
+    stats_converted = _ffi.cast("const struct SpanStats *", stats)
+    size_out = _ffi.new("size_t *")
+    result = _lib.span_stats_serialize(stats_converted, size_out)
+    _check_error()
+    return _take_bytes(result, size_out[0])
+
+
 def bigint_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[int, "int64_t"]:
     value_converted = _ffi.cast("int64_t", value)
     vsize_converted = _ffi.cast("int64_t", vsize)
@@ -7345,12 +7409,13 @@ def intspanset_bins(
 
 
 def timestamptz_get_bin(
-    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int, zone: str
 ) -> Annotated[int, "TimestampTz"]:
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.timestamptz_get_bin(t_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.timestamptz_get_bin(t_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return result
 
@@ -7360,23 +7425,26 @@ def tstzspan_bins(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     s_converted = _ffi.cast("const Span *", s)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tstzspan_bins(s_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tstzspan_bins(s_converted, duration_converted, torigin_converted, border_inc, zone_converted, count)
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
 
 def tstzspan_get_bin(
-    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int, zone: str
 ) -> Annotated[_ffi.CData, "Span *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.tstzspan_get_bin(t_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.tstzspan_get_bin(t_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -7386,12 +7454,16 @@ def tstzspanset_bins(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     ss_converted = _ffi.cast("const SpanSet *", ss)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tstzspanset_bins(ss_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tstzspanset_bins(
+        ss_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -14657,12 +14729,16 @@ def temporal_min_time_delta_simplify(
 
 
 def temporal_tprecision(
-    temp: Annotated[_ffi.CData, "const Temporal *"], duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    temp: Annotated[_ffi.CData, "const Temporal *"],
+    duration: Annotated[_ffi.CData, "const Interval *"],
+    torigin: int,
+    zone: str,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.temporal_tprecision(temp_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.temporal_tprecision(temp_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -14672,11 +14748,13 @@ def temporal_tsample(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     interp: interpType,
+    zone: str,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.temporal_tsample(temp_converted, duration_converted, torigin_converted, interp)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.temporal_tsample(temp_converted, duration_converted, torigin_converted, interp, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -14881,12 +14959,16 @@ def temporal_time_bins(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.temporal_time_bins(temp_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.temporal_time_bins(
+        temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -14896,13 +14978,17 @@ def temporal_time_split(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "Temporal **"], Annotated[list, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
-    result = _lib.temporal_time_split(temp_converted, duration_converted, torigin_converted, border_inc, bins, count)
+    result = _lib.temporal_time_split(
+        temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, bins, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, bins[0], count[0]
 
@@ -14912,12 +14998,16 @@ def tbigint_time_boxes(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tbigint_time_boxes(temp_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tbigint_time_boxes(
+        temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -14966,15 +15056,24 @@ def tbigint_value_time_boxes(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     vsize_converted = _ffi.cast("int64_t", vsize)
     duration_converted = _ffi.cast("const Interval *", duration)
     vorigin_converted = _ffi.cast("int64_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tbigint_value_time_boxes(
-        temp_converted, vsize_converted, duration_converted, vorigin_converted, torigin_converted, border_inc, count
+        temp_converted,
+        vsize_converted,
+        duration_converted,
+        vorigin_converted,
+        torigin_converted,
+        border_inc,
+        zone_converted,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -14987,6 +15086,7 @@ def tbigint_value_time_split(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[
     Annotated[_ffi.CData, "Temporal **"],
     Annotated[list, "int64_t *"] | None,
@@ -14998,6 +15098,7 @@ def tbigint_value_time_split(
     duration_converted = _ffi.cast("const Interval *", duration)
     vorigin_converted = _ffi.cast("int64_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     value_bins = _ffi.new("int64_t **")
     time_bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
@@ -15008,6 +15109,7 @@ def tbigint_value_time_split(
         vorigin_converted,
         torigin_converted,
         border_inc,
+        zone_converted,
         value_bins,
         time_bins,
         count,
@@ -15021,12 +15123,16 @@ def tbigintbox_time_tiles(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tbigintbox_time_tiles(bbox_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tbigintbox_time_tiles(
+        bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -15050,27 +15156,37 @@ def tbigintbox_value_time_tiles(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     vsize_converted = _ffi.cast("int64_t", vsize)
     duration_converted = _ffi.cast("const Interval *", duration)
     vorigin_converted = _ffi.cast("int64_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tbigintbox_value_time_tiles(
-        bbox_converted, vsize_converted, duration_converted, vorigin_converted, torigin_converted, border_inc, count
+        bbox_converted,
+        vsize_converted,
+        duration_converted,
+        vorigin_converted,
+        torigin_converted,
+        border_inc,
+        zone_converted,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
 
 def tbox_get_time_tile(
-    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int, zone: str
 ) -> Annotated[_ffi.CData, "TBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.tbox_get_time_tile(t_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.tbox_get_time_tile(t_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -15088,11 +15204,15 @@ def tbox_get_value_time_tile(
     duration: Annotated[_ffi.CData, "const Interval *"],
     vorigin: float,
     torigin: int,
+    zone: str,
 ) -> Annotated[_ffi.CData, "TBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.tbox_get_value_time_tile(value, t_converted, vsize, duration_converted, vorigin, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.tbox_get_value_time_tile(
+        value, t_converted, vsize, duration_converted, vorigin, torigin_converted, zone_converted
+    )
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -15102,12 +15222,16 @@ def tbox_time_tiles(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tbox_time_tiles(bbox_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tbox_time_tiles(
+        bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -15117,12 +15241,16 @@ def tfloat_time_boxes(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tfloat_time_boxes(temp_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tfloat_time_boxes(
+        temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -15165,13 +15293,15 @@ def tfloat_value_time_boxes(
     vorigin: float,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tfloat_value_time_boxes(
-        temp_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, count
+        temp_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -15184,6 +15314,7 @@ def tfloat_value_time_split(
     vorigin: float,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[
     Annotated[_ffi.CData, "Temporal **"],
     Annotated[list, "double *"] | None,
@@ -15193,11 +15324,21 @@ def tfloat_value_time_split(
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     value_bins = _ffi.new("double **")
     time_bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
     result = _lib.tfloat_value_time_split(
-        temp_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, value_bins, time_bins, count
+        temp_converted,
+        vsize,
+        duration_converted,
+        vorigin,
+        torigin_converted,
+        border_inc,
+        zone_converted,
+        value_bins,
+        time_bins,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, value_bins[0], time_bins[0], count[0]
@@ -15208,12 +15349,16 @@ def tfloatbox_time_tiles(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tfloatbox_time_tiles(bbox_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tfloatbox_time_tiles(
+        bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -15235,13 +15380,15 @@ def tfloatbox_value_time_tiles(
     vorigin: float,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tfloatbox_value_time_tiles(
-        bbox_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, count
+        bbox_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -15252,12 +15399,16 @@ def tint_time_boxes(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tint_time_boxes(temp_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tint_time_boxes(
+        temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -15306,15 +15457,24 @@ def tint_value_time_boxes(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     vsize_converted = _ffi.cast("int32_t", vsize)
     duration_converted = _ffi.cast("const Interval *", duration)
     vorigin_converted = _ffi.cast("int32_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tint_value_time_boxes(
-        temp_converted, vsize_converted, duration_converted, vorigin_converted, torigin_converted, border_inc, count
+        temp_converted,
+        vsize_converted,
+        duration_converted,
+        vorigin_converted,
+        torigin_converted,
+        border_inc,
+        zone_converted,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -15327,6 +15487,7 @@ def tint_value_time_split(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[
     Annotated[_ffi.CData, "Temporal **"],
     Annotated[list, "int32_t *"] | None,
@@ -15338,6 +15499,7 @@ def tint_value_time_split(
     duration_converted = _ffi.cast("const Interval *", duration)
     vorigin_converted = _ffi.cast("int32_t", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     value_bins = _ffi.new("int32_t **")
     time_bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
@@ -15348,6 +15510,7 @@ def tint_value_time_split(
         vorigin_converted,
         torigin_converted,
         border_inc,
+        zone_converted,
         value_bins,
         time_bins,
         count,
@@ -15361,12 +15524,16 @@ def tintbox_time_tiles(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tintbox_time_tiles(bbox_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.tintbox_time_tiles(
+        bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -15388,13 +15555,15 @@ def tintbox_value_time_tiles(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tintbox_value_time_tiles(
-        bbox_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, count
+        bbox_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -19584,12 +19753,16 @@ def tgeo_time_boxes(
     torigin: int,
     bitmatrix: bool,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.tgeo_time_boxes(temp_converted, duration_converted, torigin_converted, bitmatrix, border_inc, count)
+    result = _lib.tgeo_time_boxes(
+        temp_converted, duration_converted, torigin_converted, bitmatrix, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -19604,11 +19777,13 @@ def tgeo_space_time_boxes(
     torigin: int,
     bitmatrix: bool,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.tgeo_space_time_boxes(
         temp_converted,
@@ -19620,6 +19795,7 @@ def tgeo_space_time_boxes(
         torigin_converted,
         bitmatrix,
         border_inc,
+        zone_converted,
         count,
     )
     _check_error()
@@ -21449,26 +21625,37 @@ def stbox_get_space_time_tile(
     duration: Annotated[_ffi.CData, "const Interval *"],
     sorigin: Annotated[_ffi.CData, "const GSERIALIZED *"],
     torigin: int,
+    zone: str,
 ) -> Annotated[_ffi.CData, "STBox *"]:
     point_converted = _ffi.cast("const GSERIALIZED *", point)
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     result = _lib.stbox_get_space_time_tile(
-        point_converted, t_converted, xsize, ysize, zsize, duration_converted, sorigin_converted, torigin_converted
+        point_converted,
+        t_converted,
+        xsize,
+        ysize,
+        zsize,
+        duration_converted,
+        sorigin_converted,
+        torigin_converted,
+        zone_converted,
     )
     _check_error()
     return _own(result, _lib.meos_free)
 
 
 def stbox_get_time_tile(
-    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int
+    t: int, duration: Annotated[_ffi.CData, "const Interval *"], torigin: int, zone: str
 ) -> Annotated[_ffi.CData, "STBox *"]:
     t_converted = _ffi.cast("TimestampTz", t)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
-    result = _lib.stbox_get_time_tile(t_converted, duration_converted, torigin_converted)
+    zone_converted = cstring_to_text(zone)
+    result = _lib.stbox_get_time_tile(t_converted, duration_converted, torigin_converted, zone_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -21498,11 +21685,13 @@ def stbox_space_time_tiles(
     sorigin: Annotated[_ffi.CData, "const GSERIALIZED *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[_ffi.CData, "int"]]:
     bounds_converted = _ffi.cast("const STBox *", bounds)
     duration_converted = _ffi.cast("const Interval *", duration)
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.stbox_space_time_tiles(
         bounds_converted,
@@ -21513,6 +21702,7 @@ def stbox_space_time_tiles(
         sorigin_converted,
         torigin_converted,
         border_inc,
+        zone_converted,
         count,
     )
     _check_error()
@@ -21524,12 +21714,16 @@ def stbox_time_tiles(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[_ffi.CData, "int"]]:
     bounds_converted = _ffi.cast("const STBox *", bounds)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.stbox_time_tiles(bounds_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.stbox_time_tiles(
+        bounds_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -21566,6 +21760,7 @@ def tgeo_space_time_split(
     torigin: int,
     bitmatrix: bool,
     border_inc: bool,
+    zone: str,
 ) -> tuple[
     Annotated[_ffi.CData, "Temporal **"],
     Annotated[list, "GSERIALIZED ***"] | None,
@@ -21576,6 +21771,7 @@ def tgeo_space_time_split(
     duration_converted = _ffi.cast("const Interval *", duration)
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     space_bins = _ffi.new("GSERIALIZED ***")
     time_bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
@@ -21589,6 +21785,7 @@ def tgeo_space_time_split(
         torigin_converted,
         bitmatrix,
         border_inc,
+        zone_converted,
         space_bins,
         time_bins,
         count,
@@ -30279,12 +30476,16 @@ def temporal_time_bins_intl(
     duration: Annotated[_ffi.CData, "const Interval *"],
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "Span *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
-    result = _lib.temporal_time_bins_intl(temp_converted, duration_converted, torigin_converted, border_inc, count)
+    result = _lib.temporal_time_bins_intl(
+        temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
+    )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
 
@@ -30308,15 +30509,24 @@ def tnumber_value_time_boxes(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str | None,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     vsize_converted = _ffi.cast("Datum", vsize)
     duration_converted = _ffi.cast("const Interval *", duration) if duration is not None else _ffi.NULL
     vorigin_converted = _ffi.cast("Datum", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone) if zone is not None else _ffi.NULL
     count = _ffi.new("int *")
     result = _lib.tnumber_value_time_boxes(
-        temp_converted, vsize_converted, duration_converted, vorigin_converted, torigin_converted, border_inc, count
+        temp_converted,
+        vsize_converted,
+        duration_converted,
+        vorigin_converted,
+        torigin_converted,
+        border_inc,
+        zone_converted,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -30344,6 +30554,7 @@ def tbox_value_time_tile(
     torigin: int,
     basetype: Annotated[_ffi.CData, "MeosType"],
     spantype: Annotated[_ffi.CData, "MeosType"],
+    zone: str | None,
 ) -> Annotated[_ffi.CData, "TBox *"]:
     value_converted = _ffi.cast("Datum", value)
     t_converted = _ffi.cast("TimestampTz", t)
@@ -30353,6 +30564,7 @@ def tbox_value_time_tile(
     torigin_converted = _ffi.cast("TimestampTz", torigin)
     basetype_converted = _ffi.cast("MeosType", basetype)
     spantype_converted = _ffi.cast("MeosType", spantype)
+    zone_converted = cstring_to_text(zone) if zone is not None else _ffi.NULL
     result = _lib.tbox_value_time_tile(
         value_converted,
         t_converted,
@@ -30362,6 +30574,7 @@ def tbox_value_time_tile(
         torigin_converted,
         basetype_converted,
         spantype_converted,
+        zone_converted,
     )
     _check_error()
     return _own(result, _lib.meos_free)
@@ -30374,15 +30587,24 @@ def tbox_value_time_tiles(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str | None,
 ) -> tuple[Annotated[_ffi.CData, "TBox *"], Annotated[_ffi.CData, "int"]]:
     bbox_converted = _ffi.cast("const TBox *", bbox)
     vsize_converted = _ffi.cast("Datum", vsize)
     duration_converted = _ffi.cast("const Interval *", duration) if duration is not None else _ffi.NULL
     vorigin_converted = _ffi.cast("Datum", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone) if zone is not None else _ffi.NULL
     count = _ffi.new("int *")
     result = _lib.tbox_value_time_tiles(
-        bbox_converted, vsize_converted, duration_converted, vorigin_converted, torigin_converted, border_inc, count
+        bbox_converted,
+        vsize_converted,
+        duration_converted,
+        vorigin_converted,
+        torigin_converted,
+        border_inc,
+        zone_converted,
+        count,
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -30395,6 +30617,7 @@ def tnumber_value_time_split(
     vorigin: int,
     torigin: int,
     border_inc: bool,
+    zone: str,
 ) -> tuple[
     Annotated[_ffi.CData, "Temporal **"],
     Annotated[list, "Datum *"] | None,
@@ -30406,6 +30629,7 @@ def tnumber_value_time_split(
     duration_converted = _ffi.cast("const Interval *", duration)
     vorigin_converted = _ffi.cast("Datum", vorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     value_bins = _ffi.new("Datum **")
     time_bins = _ffi.new("TimestampTz **")
     count = _ffi.new("int *")
@@ -30416,6 +30640,7 @@ def tnumber_value_time_split(
         vorigin_converted,
         torigin_converted,
         border_inc,
+        zone_converted,
         value_bins,
         time_bins,
         count,
@@ -31694,16 +31919,6 @@ def geo_edge_ctx_free(ctx: Annotated[_ffi.CData, "void *"]) -> Annotated[None, "
     ctx_converted = _ffi.cast("void *", ctx)
     _lib.geo_edge_ctx_free(ctx_converted)
     _check_error()
-
-
-def geo_covers2d(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
-) -> Annotated[bool, "bool"]:
-    gs1_converted = _ffi.cast("const GSERIALIZED *", gs1)
-    gs2_converted = _ffi.cast("const GSERIALIZED *", gs2)
-    result = _lib.geo_covers2d(gs1_converted, gs2_converted)
-    _check_error()
-    return result
 
 
 def tpoint_linear_inter_geom(
@@ -45209,13 +45424,15 @@ def trgeometry_time_boxes(
     torigin: int,
     bitmatrix: bool,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.trgeometry_time_boxes(
-        temp_converted, duration_converted, torigin_converted, bitmatrix, border_inc, count
+        temp_converted, duration_converted, torigin_converted, bitmatrix, border_inc, zone_converted, count
     )
     _check_error()
     return result if result != _ffi.NULL else None, count[0]
@@ -45231,11 +45448,13 @@ def trgeometry_space_time_boxes(
     torigin: int,
     bitmatrix: bool,
     border_inc: bool,
+    zone: str,
 ) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     duration_converted = _ffi.cast("const Interval *", duration)
     sorigin_converted = _ffi.cast("const GSERIALIZED *", sorigin)
     torigin_converted = _ffi.cast("TimestampTz", torigin)
+    zone_converted = cstring_to_text(zone)
     count = _ffi.new("int *")
     result = _lib.trgeometry_space_time_boxes(
         temp_converted,
@@ -45247,6 +45466,7 @@ def trgeometry_space_time_boxes(
         torigin_converted,
         bitmatrix,
         border_inc,
+        zone_converted,
         count,
     )
     _check_error()
