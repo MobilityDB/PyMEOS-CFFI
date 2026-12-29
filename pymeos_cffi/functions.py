@@ -31716,6 +31716,19 @@ def tpoint_linear_inter_geom(
     return _own(result, _lib.meos_free)
 
 
+def tpoint_linear_union_boundary(
+    temp: Annotated[_ffi.CData, "const Temporal *"],
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"],
+    flat: Annotated[_ffi.CData, "const GSERIALIZED *"],
+) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp)
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs)
+    flat_converted = _ffi.cast("const GSERIALIZED *", flat)
+    result = _lib.tpoint_linear_union_boundary(temp_converted, gs_converted, flat_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
 def tpoint_linear_inter_geom_ctx(
     temp: Annotated[_ffi.CData, "const Temporal *"], ctx: Annotated[_ffi.CData, "const void *"], clip: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -47195,7 +47208,7 @@ def add_date_int(date: int, days: int) -> Annotated[int, "DateADT"]:
     return result
 
 
-def add_date_interval(date: int, interv: Annotated[_ffi.CData, "Interval *"]) -> Annotated[int, "DateADT"]:
+def add_date_interval(date: int, interv: Annotated[_ffi.CData, "Interval *"]) -> Annotated[int, "Timestamp"]:
     date_converted = _ffi.cast("DateADT", date)
     interv_converted = _ffi.cast("Interval *", interv)
     result = _lib.add_date_interval(date_converted, interv_converted)
@@ -47533,7 +47546,7 @@ def minus_date_int(date: int, days: int) -> Annotated[int, "DateADT"]:
     return result
 
 
-def minus_date_interval(date: int, span: Annotated[_ffi.CData, "Interval *"]) -> Annotated[int, "DateADT"]:
+def minus_date_interval(date: int, span: Annotated[_ffi.CData, "Interval *"]) -> Annotated[int, "Timestamp"]:
     date_converted = _ffi.cast("DateADT", date)
     span_converted = _ffi.cast("Interval *", span)
     result = _lib.minus_date_interval(date_converted, span_converted)

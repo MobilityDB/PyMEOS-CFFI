@@ -3492,6 +3492,7 @@ __all__ = [
     "geo_edge_ctx_free",
     "geo_covers2d",
     "tpoint_linear_inter_geom",
+    "tpoint_linear_union_boundary",
     "tpoint_linear_inter_geom_ctx",
     "tpoint_linear_dwithin_geom",
     "tpoint_linear_dwithin_geom_ctx",
