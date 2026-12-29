@@ -18738,6 +18738,7 @@ def tpoint_as_mvtgeom(
     extent: int,
     buffer: int,
     clip_geom: bool,
+    syncdist: bool,
 ) -> tuple[Annotated[_ffi.CData, "GSERIALIZED *"], Annotated[list, "int64_t *"], Annotated[_ffi.CData, "int"]]:
     temp_converted = _ffi.cast("const Temporal *", temp)
     bounds_converted = _ffi.cast("const STBox *", bounds)
@@ -18746,7 +18747,7 @@ def tpoint_as_mvtgeom(
     timesarr = _ffi.new("int64_t **")
     count = _ffi.new("int *")
     result = _lib.tpoint_as_mvtgeom(
-        temp_converted, bounds_converted, extent_converted, buffer_converted, clip_geom, timesarr, count
+        temp_converted, bounds_converted, extent_converted, buffer_converted, clip_geom, syncdist, timesarr, count
     )
     _check_error()
     return _own(result, _lib.meos_free), timesarr[0], count[0]
