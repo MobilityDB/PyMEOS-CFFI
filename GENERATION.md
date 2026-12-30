@@ -27,6 +27,9 @@ writes it, and how PyMEOS-CFFI meets each part of it.
     carries a cast of a temporal value to each subtype the catalog's subtype axis states
     (`objectModel.axes.subtype`): `as_tinstant`, `as_tsequence` and `as_tsequenceset` read a
     `Temporal *` as a `TInstant *`, `TSequence *` and `TSequenceSet *`.
+    `None` given for any pointer argument is the NULL: MEOS answers its error for an argument it
+    needs, and reads one whose NULL has a meaning (`shape.nullable`), which the type of the
+    parameter states with `| None`.
   - `__init__.py` holds the version `pyproject.toml` states and the exports of every module it writes.
 - `tools/refresh-from-master.sh` derives the catalog and libmeos through MEOS-API's
   `refresh-binding.sh` (`tools/refresh.conf`), regenerates the modules, builds the extension

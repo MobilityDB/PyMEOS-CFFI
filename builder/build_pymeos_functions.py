@@ -783,30 +783,34 @@ def get_param(function: str, entry: dict, types: CatalogTypes) -> Parameter | No
     # Get the type conversion
     conversion = get_param_conversion(param_type, types, function)
 
-    # Check if parameter is nullable
+    # Check if parameter is nullable, which its type states
     nullable = is_nullable_parameter(function, param_name)
+    p_type = f"{conversion.p_type} | None" if nullable else conversion.p_type
+
+    # None given for any pointer is the NULL: MEOS answers its error for an argument it
+    # needs, and reads one whose NULL has a meaning
+    takes_null = nullable or "*" in param_type
 
     # If no conversion is needed from Python to C, use the parameter name also as converted name
     if conversion.p_to_c is None:
-        # If nullable, add null check
-        if nullable:
+        if takes_null:
             return Parameter(
                 param_name,
                 f"{param_name}_converted",
                 param_type,
-                f"{conversion.p_type} | None",
+                p_type,
                 f"{param_name}_converted = {param_name} if {param_name} is not None else _ffi.NULL",
                 scalar,
             )
-        return Parameter(param_name, param_name, param_type, conversion.p_type, None, scalar)
+        return Parameter(param_name, param_name, param_type, p_type, None, scalar)
 
     # If a conversion is needed, create a new name and add the conversion
-    if nullable:
+    if takes_null:
         return Parameter(
             param_name,
             f"{param_name}_converted",
             param_type,
-            f"{conversion.p_type} | None",
+            p_type,
             f"{param_name}_converted = {conversion.p_to_c(param_name)} if {param_name} is not None else _ffi.NULL",
             scalar,
         )
@@ -814,7 +818,7 @@ def get_param(function: str, entry: dict, types: CatalogTypes) -> Parameter | No
         param_name,
         f"{param_name}_converted",
         param_type,
-        conversion.p_type,
+        p_type,
         f"{param_name}_converted = {conversion.p_to_c(param_name)}",
         scalar,
     )
