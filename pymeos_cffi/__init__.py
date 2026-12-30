@@ -1893,6 +1893,7 @@ __all__ = [
     "geo_as_geojson",
     "geo_as_hexewkb",
     "geo_as_hexwkb",
+    "geo_as_svg",
     "geo_as_text",
     "geo_as_wkb",
     "geo_from_ewkb",

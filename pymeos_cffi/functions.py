@@ -16302,6 +16302,17 @@ def geo_as_hexwkb(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], variant: int
     return result if result != _ffi.NULL else None
 
 
+def geo_as_svg(
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], relative: bool, maxdd: int
+) -> Annotated[str, "char *"]:
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs)
+    size_out = _ffi.new("size_t *")
+    result = _lib.geo_as_svg(gs_converted, relative, maxdd, size_out)
+    _check_error()
+    result = _take_string(result)
+    return result if result != _ffi.NULL else None
+
+
 def geo_as_text(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], maxdd: int) -> Annotated[str, "char *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs)
     size_out = _ffi.new("size_t *")
