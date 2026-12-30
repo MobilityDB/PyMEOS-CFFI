@@ -7213,6 +7213,19 @@ def span_stats_free(stats: Annotated[_ffi.CData, "struct SpanStats *"] | None) -
     _check_error()
 
 
+def span_stats_joinsel(
+    stats1: Annotated[_ffi.CData, "const struct SpanStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    stats2: Annotated[_ffi.CData, "const struct SpanStats *"],
+) -> Annotated[float, "double"]:
+    stats1_converted = _ffi.cast("const struct SpanStats *", stats1)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    stats2_converted = _ffi.cast("const struct SpanStats *", stats2)
+    result = _lib.span_stats_joinsel(stats1_converted, oper_converted, stats2_converted)
+    _check_error()
+    return result
+
+
 def span_stats_lengths(
     stats: Annotated[_ffi.CData, "const struct SpanStats *"],
 ) -> tuple[Annotated[_ffi.CData, "double *"], Annotated[_ffi.CData, "int"]]:
@@ -7230,6 +7243,19 @@ def span_stats_make(
     result = _lib.span_stats_make(spans_converted, len(spans), nbins)
     _check_error()
     return _own(result, _lib.span_stats_free)
+
+
+def span_stats_sel(
+    stats: Annotated[_ffi.CData, "const struct SpanStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    s: Annotated[_ffi.CData, "const Span *"],
+) -> Annotated[float, "double"]:
+    stats_converted = _ffi.cast("const struct SpanStats *", stats)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    s_converted = _ffi.cast("const Span *", s)
+    result = _lib.span_stats_sel(stats_converted, oper_converted, s_converted)
+    _check_error()
+    return result
 
 
 def span_stats_serialize(stats: Annotated[_ffi.CData, "const struct SpanStats *"]) -> bytes:
