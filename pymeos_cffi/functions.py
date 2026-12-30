@@ -10250,7 +10250,8 @@ def temporal_append_tinstant(
     temp_converted = _ffi.cast("Temporal *", temp)
     inst_converted = _ffi.cast("const TInstant *", inst)
     maxt_converted = _ffi.cast("const Interval *", maxt) if maxt is not None else _ffi.NULL
-    _disown(temp)
+    if expand:
+        _disown(temp)
     result = _lib.temporal_append_tinstant(temp_converted, inst_converted, interp, maxdist, maxt_converted, expand)
     _check_error()
     return _own(result, _lib.meos_free)
@@ -10261,7 +10262,8 @@ def temporal_append_tsequence(
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("Temporal *", temp)
     seq_converted = _ffi.cast("const TSequence *", seq)
-    _disown(temp)
+    if expand:
+        _disown(temp)
     result = _lib.temporal_append_tsequence(temp_converted, seq_converted, expand)
     _check_error()
     return _own(result, _lib.meos_free)
@@ -21714,6 +21716,139 @@ def tspatial_extent_transfn(
     return _own(result, _lib.meos_free)
 
 
+def geo_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct NDStats *"]:
+    bytes_converted = _ffi.new("uint8_t []", bytes)
+    result = _lib.geo_stats_deserialize(bytes_converted, len(bytes))
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geo_stats_free(stats: Annotated[_ffi.CData, "struct NDStats *"] | None) -> Annotated[None, "void"]:
+    stats_converted = _ffi.cast("struct NDStats *", stats) if stats is not None else _ffi.NULL
+    _disown(stats)
+    _lib.geo_stats_free(stats_converted)
+    _check_error()
+
+
+def geo_stats_joinsel(
+    stats1: Annotated[_ffi.CData, "const struct NDStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    stats2: Annotated[_ffi.CData, "const struct NDStats *"],
+) -> Annotated[float, "double"]:
+    stats1_converted = _ffi.cast("const struct NDStats *", stats1)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    stats2_converted = _ffi.cast("const struct NDStats *", stats2)
+    result = _lib.geo_stats_joinsel(stats1_converted, oper_converted, stats2_converted)
+    _check_error()
+    return result
+
+
+def geo_stats_make(
+    geoarr: list[Annotated[_ffi.CData, "GSERIALIZED *"]], nbins: int
+) -> Annotated[_ffi.CData, "struct NDStats *"]:
+    geoarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in geoarr]
+    result = _lib.geo_stats_make(geoarr_converted, len(geoarr), nbins)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def geo_stats_sel(
+    stats: Annotated[_ffi.CData, "const struct NDStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    bbox: Annotated[_ffi.CData, "const STBox *"],
+) -> Annotated[float, "double"]:
+    stats_converted = _ffi.cast("const struct NDStats *", stats)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.geo_stats_sel(stats_converted, oper_converted, bbox_converted)
+    _check_error()
+    return result
+
+
+def geo_stats_serialize(stats: Annotated[_ffi.CData, "const struct NDStats *"]) -> bytes:
+    stats_converted = _ffi.cast("const struct NDStats *", stats)
+    size_out = _ffi.new("size_t *")
+    result = _lib.geo_stats_serialize(stats_converted, size_out)
+    _check_error()
+    return _take_bytes(result, size_out[0])
+
+
+def tspatial_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct NDStats *"]:
+    bytes_converted = _ffi.new("uint8_t []", bytes)
+    result = _lib.tspatial_stats_deserialize(bytes_converted, len(bytes))
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tspatial_stats_free(stats: Annotated[_ffi.CData, "struct NDStats *"] | None) -> Annotated[None, "void"]:
+    stats_converted = _ffi.cast("struct NDStats *", stats) if stats is not None else _ffi.NULL
+    _disown(stats)
+    _lib.tspatial_stats_free(stats_converted)
+    _check_error()
+
+
+def tspatial_stats_histogram(
+    stats: Annotated[_ffi.CData, "const struct NDStats *"],
+) -> tuple[Annotated[_ffi.CData, "STBox *"], Annotated[list, "double *"], Annotated[_ffi.CData, "int"]]:
+    stats_converted = _ffi.cast("const struct NDStats *", stats)
+    values = _ffi.new("double **")
+    count = _ffi.new("int *")
+    result = _lib.tspatial_stats_histogram(stats_converted, values, count)
+    _check_error()
+    return result if result != _ffi.NULL else None, values[0], count[0]
+
+
+def tspatial_stats_joinsel(
+    space1: Annotated[_ffi.CData, "const struct NDStats *"],
+    time1: Annotated[_ffi.CData, "const struct TemporalStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    space2: Annotated[_ffi.CData, "const struct NDStats *"],
+    time2: Annotated[_ffi.CData, "const struct TemporalStats *"],
+) -> Annotated[float, "double"]:
+    space1_converted = _ffi.cast("const struct NDStats *", space1)
+    time1_converted = _ffi.cast("const struct TemporalStats *", time1)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    space2_converted = _ffi.cast("const struct NDStats *", space2)
+    time2_converted = _ffi.cast("const struct TemporalStats *", time2)
+    result = _lib.tspatial_stats_joinsel(
+        space1_converted, time1_converted, oper_converted, space2_converted, time2_converted
+    )
+    _check_error()
+    return result
+
+
+def tspatial_stats_make(
+    temparr: list[Annotated[_ffi.CData, "Temporal *"]], nbins: int
+) -> Annotated[_ffi.CData, "struct NDStats *"]:
+    temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
+    result = _lib.tspatial_stats_make(temparr_converted, len(temparr), nbins)
+    _check_error()
+    return result if result != _ffi.NULL else None
+
+
+def tspatial_stats_sel(
+    space: Annotated[_ffi.CData, "const struct NDStats *"],
+    time: Annotated[_ffi.CData, "const struct TemporalStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    bbox: Annotated[_ffi.CData, "const STBox *"],
+) -> Annotated[float, "double"]:
+    space_converted = _ffi.cast("const struct NDStats *", space)
+    time_converted = _ffi.cast("const struct TemporalStats *", time)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    bbox_converted = _ffi.cast("const STBox *", bbox)
+    result = _lib.tspatial_stats_sel(space_converted, time_converted, oper_converted, bbox_converted)
+    _check_error()
+    return result
+
+
+def tspatial_stats_serialize(stats: Annotated[_ffi.CData, "const struct NDStats *"]) -> bytes:
+    stats_converted = _ffi.cast("const struct NDStats *", stats)
+    size_out = _ffi.new("size_t *")
+    result = _lib.tspatial_stats_serialize(stats_converted, size_out)
+    _check_error()
+    return _take_bytes(result, size_out[0])
+
+
 def stbox_get_space_tile(
     point: Annotated[_ffi.CData, "const GSERIALIZED *"],
     xsize: float,
@@ -29280,6 +29415,8 @@ def tsequence_append_tinstant(
     seq_converted = _ffi.cast("TSequence *", seq)
     inst_converted = _ffi.cast("const TInstant *", inst)
     maxt_converted = _ffi.cast("const Interval *", maxt) if maxt is not None else _ffi.NULL
+    if expand:
+        _disown(seq)
     result = _lib.tsequence_append_tinstant(seq_converted, inst_converted, maxdist, maxt_converted, expand)
     _check_error()
     return _own(result, _lib.meos_free)
@@ -29374,7 +29511,8 @@ def tsequenceset_append_tinstant(
     ss_converted = _ffi.cast("TSequenceSet *", ss)
     inst_converted = _ffi.cast("const TInstant *", inst)
     maxt_converted = _ffi.cast("const Interval *", maxt) if maxt is not None else _ffi.NULL
-    _disown(ss)
+    if expand:
+        _disown(ss)
     result = _lib.tsequenceset_append_tinstant(ss_converted, inst_converted, maxdist, maxt_converted, expand)
     _check_error()
     return _own(result, _lib.meos_free)
@@ -29385,7 +29523,8 @@ def tsequenceset_append_tsequence(
 ) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     ss_converted = _ffi.cast("TSequenceSet *", ss)
     seq_converted = _ffi.cast("const TSequence *", seq)
-    _disown(ss)
+    if expand:
+        _disown(ss)
     result = _lib.tsequenceset_append_tsequence(ss_converted, seq_converted, expand)
     _check_error()
     return _own(result, _lib.meos_free)
@@ -34229,12 +34368,12 @@ def tjsonb_extract_path_text(
 
 def tjsonb_insert(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-    keys: list[str],
+    keys: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"],
     after: bool,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.tjsonb_insert(temp_converted, keys_converted, len(keys), newjb_converted, after)
     _check_error()

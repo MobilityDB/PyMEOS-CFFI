@@ -156,6 +156,16 @@ assert "_own(result, _lib.rtree_free)" in inspect.getsource(f.rtree_create_stbox
     "an RTree is not released by rtree_free"
 )
 assert "_disown(state)" in inspect.getsource(f.spanset_union_finalfn), "the final function's state is released twice"
+# An append takes the value it appends to only with expand true (params[].ownershipWhen), so
+# with expand false the value stays the caller's, usable and released by Python
+assert "    if expand:\n        _disown(temp)\n" in inspect.getsource(f.temporal_append_tinstant), (
+    "an append with expand false hands over the value it leaves to its caller"
+)
+_seq = f.tint_in("[1@2001-01-01, 2@2001-01-02]")
+_appended = f.temporal_append_tinstant(_seq, f.tint_in("3@2001-01-03"), pymeos_cffi.interpType.STEP, 0.0, None, False)
+assert (f.temporal_num_instants(_seq), f.temporal_num_instants(_appended)) == (2, 3), "an append changes its argument"
+del _seq, _appended
+gc.collect()
 # A cursor reads the tree it walks until it is closed (params[].ownership borrowed), so its
 # result keeps the tree alive, and a tree dropped by the caller still answers the cursor
 assert "_keep(_own(result, _lib.rtree_nn_cursor_close), rtree)" in inspect.getsource(f.rtree_nn_cursor_open_span), (
