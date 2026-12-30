@@ -17031,20 +17031,20 @@ def geom_union2d(
 
 
 def line_interpolate_point(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], distance_fraction: float, repeat: bool
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], distance_fraction: float, repeat: bool, spheroid: bool
 ) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
-    result = _lib.line_interpolate_point(gs_converted, distance_fraction, repeat)
+    result = _lib.line_interpolate_point(gs_converted, distance_fraction, repeat, spheroid)
     _check_error()
     return _own(result, _lib.meos_free)
 
 
 def line_locate_point(
-    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"]
+    gs1: Annotated[_ffi.CData, "const GSERIALIZED *"], gs2: Annotated[_ffi.CData, "const GSERIALIZED *"], spheroid: bool
 ) -> Annotated[float, "double"] | None:
     gs1_converted = _ffi.cast("const GSERIALIZED *", gs1) if gs1 is not None else _ffi.NULL
     gs2_converted = _ffi.cast("const GSERIALIZED *", gs2) if gs2 is not None else _ffi.NULL
-    result = _lib.line_locate_point(gs1_converted, gs2_converted)
+    result = _lib.line_locate_point(gs1_converted, gs2_converted, spheroid)
     _check_error()
     if result < 0:
         return None
@@ -17052,10 +17052,10 @@ def line_locate_point(
 
 
 def line_substring(
-    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], origin: float, to: float
+    gs: Annotated[_ffi.CData, "const GSERIALIZED *"], origin: float, to: float, spheroid: bool
 ) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
-    result = _lib.line_substring(gs_converted, origin, to)
+    result = _lib.line_substring(gs_converted, origin, to, spheroid)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -21720,7 +21720,7 @@ def geo_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct NDStats
     bytes_converted = _ffi.new("uint8_t []", bytes)
     result = _lib.geo_stats_deserialize(bytes_converted, len(bytes))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.geo_stats_free)
 
 
 def geo_stats_free(stats: Annotated[_ffi.CData, "struct NDStats *"] | None) -> Annotated[None, "void"]:
@@ -21749,7 +21749,7 @@ def geo_stats_make(
     geoarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in geoarr]
     result = _lib.geo_stats_make(geoarr_converted, len(geoarr), nbins)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.geo_stats_free)
 
 
 def geo_stats_sel(
@@ -21777,7 +21777,7 @@ def tspatial_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct ND
     bytes_converted = _ffi.new("uint8_t []", bytes)
     result = _lib.tspatial_stats_deserialize(bytes_converted, len(bytes))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.tspatial_stats_free)
 
 
 def tspatial_stats_free(stats: Annotated[_ffi.CData, "struct NDStats *"] | None) -> Annotated[None, "void"]:
@@ -21823,7 +21823,7 @@ def tspatial_stats_make(
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     result = _lib.tspatial_stats_make(temparr_converted, len(temparr), nbins)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.tspatial_stats_free)
 
 
 def tspatial_stats_sel(
