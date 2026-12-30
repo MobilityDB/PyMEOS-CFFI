@@ -221,9 +221,15 @@ def result_release(entry: dict, declared: set[str]) -> str | None:
     return release if release in declared else None
 
 
-def consumed_parameters(entry: dict) -> list[str]:
-    """The arguments the call frees or replaces by its result, which Python stops releasing"""
-    return [p["name"] for p in entry.get("params") or [] if p.get("ownership") in ("freed", "replaced")]
+def consumed_parameters(entry: dict) -> dict[str, str | None]:
+    """The arguments the call frees or replaces by its result, which Python stops releasing,
+    each with the bool argument on which the call takes it (``params[].ownershipWhen``), or
+    None for one it always takes"""
+    return {
+        p["name"]: p.get("ownershipWhen")
+        for p in entry.get("params") or []
+        if p.get("ownership") in ("freed", "replaced")
+    }
 
 
 def borrowed_parameters(entry: dict) -> list[str]:
@@ -895,7 +901,7 @@ def build_function_string(
     return_type: ReturnType,
     parameters: list[Parameter],
     release: str | None = None,
-    consumed: list[str] | None = None,
+    consumed: dict[str, str | None] | None = None,
     kept: list[str] | None = None,
     types: CatalogTypes | None = None,
 ) -> str:
@@ -1058,11 +1064,12 @@ def build_function_string(
         function_return_type = f"tuple[{', '.join([function_return_type] + out_types)}]"
         result_manipulation += "".join(f", {value}" for value in out_values)
 
-    # An argument the call frees or replaces is handed over before the call
+    # An argument the call frees or replaces is handed over before the call, one it takes
+    # only where a bool argument is true where it is
     wrapped = {p.name for p in parameters if p not in out_params and not p.derived}
-    for name in consumed or []:
+    for name, when in (consumed or {}).items():
         if name in wrapped:
-            param_conversions += f"\n    _disown({name})"
+            param_conversions += f"\n    if {when}:\n        _disown({name})" if when else f"\n    _disown({name})"
 
     # Add padding to param conversions; a function converting no input starts them
     # with the line of its first output
