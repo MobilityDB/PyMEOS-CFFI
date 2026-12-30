@@ -199,6 +199,17 @@ assert f.spanset_out(union, 0) == "{[1, 4)}", f"spanset_union_finalfn returned {
 # A None among the values of a JSON object is the NULL element MEOS writes as the JSON null
 _object = f.jsonb_make_two_arg(["a", "b"], ["1", None])
 assert f.jsonb_out(_object) == '{"a": "1", "b": null}', f"jsonb_make_two_arg returned {f.jsonb_out(_object)}"
+# A None given for an argument is the NULL: MEOS answers its error for one it needs, and
+# temporal_merge reads the other argument
+_value = f.tint_in("1@2001-01-01")
+for _call in (lambda: f.temporal_num_instants(None), lambda: f.temporal_eq(_value, None), lambda: f.tint_in(None)):
+    try:
+        _call()
+    except pymeos_cffi.MeosInvalidArgException as e:
+        assert "Null pointer not allowed" in str(e), f"a None argument answers {e}"
+    else:
+        raise AssertionError("a None argument is accepted")
+assert f.temporal_eq(f.temporal_merge(_value, None), _value), "temporal_merge of a value and None is not the value"
 # A struct's pointer field to a scalar is declared, so a caller fills it: the name and
 # the interpretation of each dimension of a point cloud schema, without which
 # meos_pc_schema_register_dims refuses the schema.
