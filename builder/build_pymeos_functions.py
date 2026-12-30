@@ -69,6 +69,8 @@ class Parameter:
         self.scalar = scalar
         # A length taken from the array it counts is not a Python argument (#apply_input_arrays).
         self.derived = False
+        # Whether MEOS reads a NULL element of the array (``nullableElements``).
+        self.null_elements = False
 
     def is_interoperable(self):
         return self.scalar
@@ -677,7 +679,8 @@ def apply_input_arrays(function: str, params: list[Parameter], input_arrays: lis
     MEOS.NET's tools/objectgen.py state. An array of ``uint8_t`` is ``bytes``. Each
     element converts as #get_param_conversion converts a scalar argument of its type,
     a pointer element is cast to it, and a struct element is the struct itself, as
-    PyMEOS passes ``span._inner[0]``. CFFI builds the C array from the list for the call, of
+    PyMEOS passes ``span._inner[0]``. An array whose elements may be NULL, the values of a
+    JSON object for one, takes None for each such element. CFFI builds the C array from the list for the call, of
     the element type the cdef declares. Only a public function's arrays are lists: an
     internal one such as ``tsequence_make_free`` frees the array it is given, which
     must then be MEOS's own and not one CFFI builds for the call."""
@@ -721,6 +724,9 @@ def apply_input_arrays(function: str, params: list[Parameter], input_arrays: lis
             else:
                 item_type = f"Annotated[int, '{element}']"
                 item = None
+            if param.null_elements:
+                item_type += " | None"
+                item = f"({item or 'x'} if x is not None else _ffi.NULL)"
             ptype = f"list[{item_type}]"
             value = f"[{item} for x in {name}]" if item else name
 
@@ -744,7 +750,13 @@ def apply_input_arrays(function: str, params: list[Parameter], input_arrays: lis
 
 
 def get_params(function: str, params: list[dict], types: CatalogTypes) -> list[Parameter]:
-    return [p for p in (get_param(function, entry, types) for entry in params) if p is not None]
+    found = []
+    for entry in params:
+        param = get_param(function, entry, types)
+        if param is not None:
+            param.null_elements = entry.get("nullableElements", False)
+            found.append(param)
+    return found
 
 
 # Creates a Parameter object from a meos-idl.json parameter entry

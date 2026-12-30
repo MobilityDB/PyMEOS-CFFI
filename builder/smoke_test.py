@@ -186,6 +186,9 @@ union = f.spanset_union_finalfn(state)
 del state
 gc.collect()
 assert f.spanset_out(union, 0) == "{[1, 4)}", f"spanset_union_finalfn returned {f.spanset_out(union, 0)!r}"
+# A None among the values of a JSON object is the NULL element MEOS writes as the JSON null
+_object = f.jsonb_make_two_arg(["a", "b"], ["1", None])
+assert f.jsonb_out(_object) == '{"a": "1", "b": null}', f"jsonb_make_two_arg returned {f.jsonb_out(_object)}"
 # A struct's pointer field to a scalar is declared, so a caller fills it: the name and
 # the interpretation of each dimension of a point cloud schema, without which
 # meos_pc_schema_register_dims refuses the schema.

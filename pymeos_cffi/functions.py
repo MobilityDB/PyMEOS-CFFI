@@ -14717,6 +14717,81 @@ def ttext_tmin_transfn(
     return _own(result, _lib.skiplist_free)
 
 
+def temporal_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct TemporalStats *"]:
+    bytes_converted = _ffi.new("uint8_t []", bytes)
+    result = _lib.temporal_stats_deserialize(bytes_converted, len(bytes))
+    _check_error()
+    return _own(result, _lib.temporal_stats_free)
+
+
+def temporal_stats_free(stats: Annotated[_ffi.CData, "struct TemporalStats *"] | None) -> Annotated[None, "void"]:
+    stats_converted = _ffi.cast("struct TemporalStats *", stats) if stats is not None else _ffi.NULL
+    _disown(stats)
+    _lib.temporal_stats_free(stats_converted)
+    _check_error()
+
+
+def temporal_stats_joinsel(
+    stats1: Annotated[_ffi.CData, "const struct TemporalStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    stats2: Annotated[_ffi.CData, "const struct TemporalStats *"],
+) -> Annotated[float, "double"]:
+    stats1_converted = _ffi.cast("const struct TemporalStats *", stats1)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    stats2_converted = _ffi.cast("const struct TemporalStats *", stats2)
+    result = _lib.temporal_stats_joinsel(stats1_converted, oper_converted, stats2_converted)
+    _check_error()
+    return result
+
+
+def temporal_stats_make(
+    temparr: list[Annotated[_ffi.CData, "Temporal *"]], nbins: int
+) -> Annotated[_ffi.CData, "struct TemporalStats *"]:
+    temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
+    result = _lib.temporal_stats_make(temparr_converted, len(temparr), nbins)
+    _check_error()
+    return _own(result, _lib.temporal_stats_free)
+
+
+def temporal_stats_sel(
+    stats: Annotated[_ffi.CData, "const struct TemporalStats *"],
+    oper: Annotated[_ffi.CData, "MeosOper"],
+    bbox: Annotated[_ffi.CData, "const TBox *"],
+) -> Annotated[float, "double"]:
+    stats_converted = _ffi.cast("const struct TemporalStats *", stats)
+    oper_converted = _ffi.cast("MeosOper", oper)
+    bbox_converted = _ffi.cast("const TBox *", bbox)
+    result = _lib.temporal_stats_sel(stats_converted, oper_converted, bbox_converted)
+    _check_error()
+    return result
+
+
+def temporal_stats_serialize(stats: Annotated[_ffi.CData, "const struct TemporalStats *"]) -> bytes:
+    stats_converted = _ffi.cast("const struct TemporalStats *", stats)
+    size_out = _ffi.new("size_t *")
+    result = _lib.temporal_stats_serialize(stats_converted, size_out)
+    _check_error()
+    return _take_bytes(result, size_out[0])
+
+
+def temporal_stats_time(
+    stats: Annotated[_ffi.CData, "const struct TemporalStats *"],
+) -> Annotated[_ffi.CData, "struct SpanStats *"]:
+    stats_converted = _ffi.cast("const struct TemporalStats *", stats)
+    result = _lib.temporal_stats_time(stats_converted)
+    _check_error()
+    return _own(result, _lib.span_stats_free)
+
+
+def temporal_stats_value(
+    stats: Annotated[_ffi.CData, "const struct TemporalStats *"],
+) -> Annotated[_ffi.CData, "struct SpanStats *"]:
+    stats_converted = _ffi.cast("const struct TemporalStats *", stats)
+    result = _lib.temporal_stats_value(stats_converted)
+    _check_error()
+    return _own(result, _lib.span_stats_free)
+
+
 def temporal_douglas_peucker_simplify(
     temp: Annotated[_ffi.CData, "const Temporal *"], dist: float, syncdist: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -32424,19 +32499,19 @@ def jsonb_out(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "cha
     return result if result != _ffi.NULL else None
 
 
-def json_make(keys_vals: list[str]) -> Annotated[str, "text *"]:
-    keys_vals_converted = [cstring_to_text(x) for x in keys_vals]
+def json_make(keys_vals: list[str | None]) -> Annotated[str, "text *"]:
+    keys_vals_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys_vals]
     result = _lib.json_make(keys_vals_converted, len(keys_vals))
     _check_error()
     result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
-def json_make_two_arg(keys: list[str], values: list[str]) -> Annotated[str, "text *"]:
+def json_make_two_arg(keys: list[str], values: list[str | None]) -> Annotated[str, "text *"]:
     keys_converted = [cstring_to_text(x) for x in keys]
     if len(values) != len(keys):
         raise ValueError("values and keys must have the same length")
-    values_converted = [cstring_to_text(x) for x in values]
+    values_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in values]
     result = _lib.json_make_two_arg(keys_converted, values_converted, len(keys))
     _check_error()
     result = _take_text(result)
@@ -32450,18 +32525,18 @@ def jsonb_copy(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[_ffi.CDa
     return _own(result, _lib.meos_free)
 
 
-def jsonb_make(keys_vals: list[str]) -> Annotated[_ffi.CData, "Jsonb *"]:
-    keys_vals_converted = [cstring_to_text(x) for x in keys_vals]
+def jsonb_make(keys_vals: list[str | None]) -> Annotated[_ffi.CData, "Jsonb *"]:
+    keys_vals_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys_vals]
     result = _lib.jsonb_make(keys_vals_converted, len(keys_vals))
     _check_error()
     return _own(result, _lib.meos_free)
 
 
-def jsonb_make_two_arg(keys: list[str], values: list[str]) -> Annotated[_ffi.CData, "Jsonb *"]:
+def jsonb_make_two_arg(keys: list[str], values: list[str | None]) -> Annotated[_ffi.CData, "Jsonb *"]:
     keys_converted = [cstring_to_text(x) for x in keys]
     if len(values) != len(keys):
         raise ValueError("values and keys must have the same length")
-    values_converted = [cstring_to_text(x) for x in values]
+    values_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in values]
     result = _lib.jsonb_make_two_arg(keys_converted, values_converted, len(keys))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -32594,18 +32669,18 @@ def json_each_text(
     return result if result != _ffi.NULL else None, values[0], count[0]
 
 
-def json_extract_path(js: str, path_elems: list[str]) -> Annotated[str, "text *"]:
+def json_extract_path(js: str, path_elems: list[str | None]) -> Annotated[str, "text *"]:
     js_converted = cstring_to_text(js)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.json_extract_path(js_converted, path_elems_converted, len(path_elems))
     _check_error()
     result = _take_text(result)
     return result if result != _ffi.NULL else None
 
 
-def json_extract_path_text(js: str, path_elems: list[str]) -> Annotated[str, "text *"]:
+def json_extract_path_text(js: str, path_elems: list[str | None]) -> Annotated[str, "text *"]:
     js_converted = cstring_to_text(js)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.json_extract_path_text(js_converted, path_elems_converted, len(path_elems))
     _check_error()
     result = _take_text(result)
@@ -32739,30 +32814,30 @@ def jsonb_exists(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> Annota
 
 
 def jsonb_exists_array(
-    jb: Annotated[_ffi.CData, "const Jsonb *"], keys_elems: list[str], any: bool
+    jb: Annotated[_ffi.CData, "const Jsonb *"], keys_elems: list[str | None], any: bool
 ) -> Annotated[bool, "bool"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    keys_elems_converted = [cstring_to_text(x) for x in keys_elems]
+    keys_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys_elems]
     result = _lib.jsonb_exists_array(jb_converted, keys_elems_converted, len(keys_elems), any)
     _check_error()
     return result
 
 
 def jsonb_extract_path(
-    jb: Annotated[_ffi.CData, "const Jsonb *"], path_elems: list[str]
+    jb: Annotated[_ffi.CData, "const Jsonb *"], path_elems: list[str | None]
 ) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.jsonb_extract_path(jb_converted, path_elems_converted, len(path_elems))
     _check_error()
     return _own(result, _lib.meos_free)
 
 
 def jsonb_extract_path_text(
-    jb: Annotated[_ffi.CData, "const Jsonb *"], path_elems: list[str]
+    jb: Annotated[_ffi.CData, "const Jsonb *"], path_elems: list[str | None]
 ) -> Annotated[str, "text *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.jsonb_extract_path_text(jb_converted, path_elems_converted, len(path_elems))
     _check_error()
     result = _take_text(result)
@@ -32845,10 +32920,10 @@ def jsonb_delete(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> Annota
 
 
 def jsonb_delete_array(
-    jb: Annotated[_ffi.CData, "const Jsonb *"], keys_elems: list[str]
+    jb: Annotated[_ffi.CData, "const Jsonb *"], keys_elems: list[str | None]
 ) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    keys_elems_converted = [cstring_to_text(x) for x in keys_elems]
+    keys_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys_elems]
     result = _lib.jsonb_delete_array(jb_converted, keys_elems_converted, len(keys_elems))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -32862,10 +32937,10 @@ def jsonb_delete_index(jb: Annotated[_ffi.CData, "const Jsonb *"], idx: int) -> 
 
 
 def jsonb_delete_path(
-    jb: Annotated[_ffi.CData, "const Jsonb *"], path_elems: list[str]
+    jb: Annotated[_ffi.CData, "const Jsonb *"], path_elems: list[str | None]
 ) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.jsonb_delete_path(jb_converted, path_elems_converted, len(path_elems))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -32873,12 +32948,12 @@ def jsonb_delete_path(
 
 def jsonb_insert(
     jb: Annotated[_ffi.CData, "const Jsonb *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"],
     after: bool,
 ) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonb_insert(jb_converted, path_elems_converted, len(path_elems), newjb_converted, after)
     _check_error()
@@ -32895,12 +32970,12 @@ def jsonb_pretty(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[str, "
 
 def jsonb_set(
     jb: Annotated[_ffi.CData, "const Jsonb *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"],
     create: bool,
 ) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonb_set(jb_converted, path_elems_converted, len(path_elems), newjb_converted, create)
     _check_error()
@@ -32909,13 +32984,13 @@ def jsonb_set(
 
 def jsonb_set_lax(
     jb: Annotated[_ffi.CData, "const Jsonb *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"] | None,
     create: bool,
     handle_null: str,
 ) -> Annotated[_ffi.CData, "Jsonb *"]:
     jb_converted = _ffi.cast("const Jsonb *", jb)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     newjb_converted = _ffi.cast("const Jsonb *", newjb) if newjb is not None else _ffi.NULL
     handle_null_converted = cstring_to_text(handle_null)
     result = _lib.jsonb_set_lax(
@@ -33267,9 +33342,11 @@ def jsonbset_delete(set: Annotated[_ffi.CData, "const Set *"], key: str) -> Anno
     return _own(result, _lib.meos_free)
 
 
-def jsonbset_delete_array(set: Annotated[_ffi.CData, "const Set *"], keys: list[str]) -> Annotated[_ffi.CData, "Set *"]:
+def jsonbset_delete_array(
+    set: Annotated[_ffi.CData, "const Set *"], keys: list[str | None]
+) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     result = _lib.jsonbset_delete_array(set_converted, keys_converted, len(keys))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -33287,10 +33364,10 @@ def jsonbset_exists(
 
 
 def jsonbset_exists_array(
-    set: Annotated[_ffi.CData, "const Set *"], keys: list[str], any: bool
+    set: Annotated[_ffi.CData, "const Set *"], keys: list[str | None], any: bool
 ) -> tuple[Annotated[_ffi.CData, "bool *"], Annotated[_ffi.CData, "int"]]:
     set_converted = _ffi.cast("const Set *", set)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     rescount = _ffi.new("int *")
     result = _lib.jsonbset_exists_array(set_converted, keys_converted, len(keys), any, rescount)
     _check_error()
@@ -33299,12 +33376,12 @@ def jsonbset_exists_array(
 
 def jsonbset_set(
     set: Annotated[_ffi.CData, "const Set *"],
-    keys: list[str],
+    keys: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"],
     create: bool,
 ) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonbset_set(set_converted, keys_converted, len(keys), newjb_converted, create)
     _check_error()
@@ -33313,13 +33390,13 @@ def jsonbset_set(
 
 def jsonbset_set_lax(
     set: Annotated[_ffi.CData, "const Set *"],
-    keys: list[str],
+    keys: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"] | None,
     create: bool,
     null_handle: str,
 ) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     newjb_converted = _ffi.cast("const Jsonb *", newjb) if newjb is not None else _ffi.NULL
     null_handle_converted = cstring_to_text(null_handle)
     result = _lib.jsonbset_set_lax(
@@ -33405,10 +33482,10 @@ def jsonbset_pretty(set: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi
 
 
 def jsonbset_delete_path(
-    set: Annotated[_ffi.CData, "const Set *"], path_elems: list[str]
+    set: Annotated[_ffi.CData, "const Set *"], path_elems: list[str | None]
 ) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.jsonbset_delete_path(set_converted, path_elems_converted, len(path_elems))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -33416,11 +33493,11 @@ def jsonbset_delete_path(
 
 def jsonbset_extract_path(
     set: Annotated[_ffi.CData, "const Set *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_extract_path(set_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
@@ -33429,11 +33506,11 @@ def jsonbset_extract_path(
 
 def jsonbset_extract_path_text(
     set: Annotated[_ffi.CData, "const Set *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.jsonbset_extract_path_text(
         set_converted, path_elems_converted, len(path_elems), null_handle_converted
@@ -33444,12 +33521,12 @@ def jsonbset_extract_path_text(
 
 def jsonbset_insert(
     set: Annotated[_ffi.CData, "const Set *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"],
     after: bool,
 ) -> Annotated[_ffi.CData, "Set *"]:
     set_converted = _ffi.cast("const Set *", set)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.jsonbset_insert(set_converted, path_elems_converted, len(path_elems), newjb_converted, after)
     _check_error()
@@ -33991,11 +34068,11 @@ def tjson_array_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
 
 def tjson_extract_path(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjson_extract_path(temp_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
@@ -34058,10 +34135,10 @@ def tjsonb_delete(temp: Annotated[_ffi.CData, "const Temporal *"], key: str) -> 
 
 
 def tjsonb_delete_array(
-    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str]
+    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str | None]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     result = _lib.tjsonb_delete_array(temp_converted, keys_converted, len(keys))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -34077,10 +34154,10 @@ def tjsonb_delete_index(
 
 
 def tjsonb_delete_path(
-    temp: Annotated[_ffi.CData, "const Temporal *"], path_elems: list[str]
+    temp: Annotated[_ffi.CData, "const Temporal *"], path_elems: list[str | None]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     result = _lib.tjsonb_delete_path(temp_converted, path_elems_converted, len(path_elems))
     _check_error()
     return _own(result, _lib.meos_free)
@@ -34095,30 +34172,30 @@ def tjsonb_exists(temp: Annotated[_ffi.CData, "const Temporal *"], key: str) -> 
 
 
 def tjsonb_exists_all(
-    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str]
+    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str | None]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     result = _lib.tjsonb_exists_all(temp_converted, keys_converted, len(keys))
     _check_error()
     return _own(result, _lib.meos_free)
 
 
 def tjsonb_exists_any(
-    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str]
+    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str | None]
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     result = _lib.tjsonb_exists_any(temp_converted, keys_converted, len(keys))
     _check_error()
     return _own(result, _lib.meos_free)
 
 
 def tjsonb_exists_array(
-    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str], any: bool
+    temp: Annotated[_ffi.CData, "const Temporal *"], keys: list[str | None], any: bool
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     result = _lib.tjsonb_exists_array(temp_converted, keys_converted, len(keys), any)
     _check_error()
     return _own(result, _lib.meos_free)
@@ -34126,11 +34203,11 @@ def tjsonb_exists_array(
 
 def tjsonb_extract_path(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_extract_path(temp_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
@@ -34139,11 +34216,11 @@ def tjsonb_extract_path(
 
 def tjsonb_extract_path_text(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-    path_elems: list[str],
+    path_elems: list[str | None],
     null_handle: Annotated[_ffi.CData, "nullHandleType"],
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    path_elems_converted = [cstring_to_text(x) for x in path_elems]
+    path_elems_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in path_elems]
     null_handle_converted = _ffi.cast("nullHandleType", null_handle)
     result = _lib.tjsonb_extract_path_text(temp_converted, path_elems_converted, len(path_elems), null_handle_converted)
     _check_error()
@@ -34255,12 +34332,12 @@ def tjsonb_pretty(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[
 
 def tjsonb_set(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-    keys: list[str],
+    keys: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"],
     create: bool,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     newjb_converted = _ffi.cast("const Jsonb *", newjb)
     result = _lib.tjsonb_set(temp_converted, keys_converted, len(keys), newjb_converted, create)
     _check_error()
@@ -34269,13 +34346,13 @@ def tjsonb_set(
 
 def tjsonb_set_lax(
     temp: Annotated[_ffi.CData, "const Temporal *"],
-    keys: list[str],
+    keys: list[str | None],
     newjb: Annotated[_ffi.CData, "const Jsonb *"] | None,
     create: bool,
     null_handle: str,
 ) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp)
-    keys_converted = [cstring_to_text(x) for x in keys]
+    keys_converted = [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in keys]
     newjb_converted = _ffi.cast("const Jsonb *", newjb) if newjb is not None else _ffi.NULL
     null_handle_converted = cstring_to_text(null_handle)
     result = _lib.tjsonb_set_lax(
@@ -43556,11 +43633,13 @@ def raster_as_coveragejson(rast: Annotated[_ffi.CData, "const struct Raster *"])
 
 
 def raster_as_gdal(
-    rast: Annotated[_ffi.CData, "const struct Raster *"], format: str, options: list[str] | None, srid: int
+    rast: Annotated[_ffi.CData, "const struct Raster *"], format: str, options: list[str | None] | None, srid: int
 ) -> bytes:
     rast_converted = _ffi.cast("const struct Raster *", rast)
     format_converted = format.encode("utf-8")
-    options_converted = [cstring_to_text(x) for x in options] if options is not None else _ffi.NULL
+    options_converted = (
+        [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in options] if options is not None else _ffi.NULL
+    )
     srid_converted = _ffi.cast("int32_t", srid)
     size_out = _ffi.new("size_t *")
     result = _lib.raster_as_gdal(
@@ -43575,9 +43654,13 @@ def raster_as_gdal(
     return _take_bytes(result, size_out[0])
 
 
-def raster_as_tiff(rast: Annotated[_ffi.CData, "const struct Raster *"], options: list[str] | None, srid: int) -> bytes:
+def raster_as_tiff(
+    rast: Annotated[_ffi.CData, "const struct Raster *"], options: list[str | None] | None, srid: int
+) -> bytes:
     rast_converted = _ffi.cast("const struct Raster *", rast)
-    options_converted = [cstring_to_text(x) for x in options] if options is not None else _ffi.NULL
+    options_converted = (
+        [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in options] if options is not None else _ffi.NULL
+    )
     srid_converted = _ffi.cast("int32_t", srid)
     size_out = _ffi.new("size_t *")
     result = _lib.raster_as_tiff(
@@ -43587,9 +43670,11 @@ def raster_as_tiff(rast: Annotated[_ffi.CData, "const struct Raster *"], options
     return _take_bytes(result, size_out[0])
 
 
-def raster_as_png(rast: Annotated[_ffi.CData, "const struct Raster *"], options: list[str] | None) -> bytes:
+def raster_as_png(rast: Annotated[_ffi.CData, "const struct Raster *"], options: list[str | None] | None) -> bytes:
     rast_converted = _ffi.cast("const struct Raster *", rast)
-    options_converted = [cstring_to_text(x) for x in options] if options is not None else _ffi.NULL
+    options_converted = (
+        [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in options] if options is not None else _ffi.NULL
+    )
     size_out = _ffi.new("size_t *")
     result = _lib.raster_as_png(
         rast_converted, options_converted, (len(options) if options is not None else 0), size_out
@@ -43598,9 +43683,11 @@ def raster_as_png(rast: Annotated[_ffi.CData, "const struct Raster *"], options:
     return _take_bytes(result, size_out[0])
 
 
-def raster_as_jpeg(rast: Annotated[_ffi.CData, "const struct Raster *"], options: list[str] | None) -> bytes:
+def raster_as_jpeg(rast: Annotated[_ffi.CData, "const struct Raster *"], options: list[str | None] | None) -> bytes:
     rast_converted = _ffi.cast("const struct Raster *", rast)
-    options_converted = [cstring_to_text(x) for x in options] if options is not None else _ffi.NULL
+    options_converted = (
+        [(cstring_to_text(x) if x is not None else _ffi.NULL) for x in options] if options is not None else _ffi.NULL
+    )
     size_out = _ffi.new("size_t *")
     result = _lib.raster_as_jpeg(
         rast_converted, options_converted, (len(options) if options is not None else 0), size_out
