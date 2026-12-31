@@ -17333,6 +17333,20 @@ def geoset_to_geo(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CDa
     return _own(result, _lib.meos_free)
 
 
+def spatialset_to_geom(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
+    result = _lib.spatialset_to_geom(s_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def spatialset_to_geog(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
+    result = _lib.spatialset_to_geog(s_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
 def geomset_to_geogset(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[_ffi.CData, "Set *"]:
     s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
     result = _lib.geomset_to_geogset(s_converted)
@@ -19049,6 +19063,13 @@ def tpoint_tfloat_to_geomeas(
     if result:
         return out_result if out_result != _ffi.NULL else None
     return None
+
+
+def tgeo_to_geomeas(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    result = _lib.tgeo_to_geomeas(temp_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
 
 
 def tpoint_to_geomeas(
@@ -22878,6 +22899,13 @@ def tcbuffer_to_tfloat(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
     return _own(result, _lib.meos_free)
 
 
+def tcbuffer_to_geomeas(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    result = _lib.tcbuffer_to_geomeas(temp_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
 def tcbuffer_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     result = _lib.tcbuffer_to_tgeompoint(temp_converted)
@@ -25267,6 +25295,13 @@ def th3index_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> A
 def th3index_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     result = _lib.th3index_to_tgeompoint(temp_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def th3index_to_tgeometry(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    result = _lib.th3index_to_tgeometry(temp_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -31923,6 +31958,13 @@ def tgeometryseqset_from_mfjson(
 def tgeometryseqset_in(string: str) -> Annotated[_ffi.CData, "TSequenceSet *"]:
     string_converted = string.encode("utf-8") if string is not None else _ffi.NULL
     result = _lib.tgeometryseqset_in(string_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def tspatial_to_geomeas_intl(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    result = _lib.tspatial_to_geomeas_intl(temp_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -43313,6 +43355,13 @@ def tquadbin_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> A
     return _own(result, _lib.meos_free)
 
 
+def tquadbin_to_tgeography(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    result = _lib.tquadbin_to_tgeography(temp_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
 def tquadbin_at_value(
     temp: Annotated[_ffi.CData, "const Temporal *"], cell: int
 ) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -43759,7 +43808,7 @@ def raster_from_wkb(wkb: bytes) -> Annotated[_ffi.CData, "struct Raster *"]:
     wkb_converted = _ffi.new("uint8_t []", wkb)
     result = _lib.raster_from_wkb(wkb_converted, len(wkb))
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_as_coveragejson(rast: Annotated[_ffi.CData, "const struct Raster *"]) -> Annotated[str, "char *"]:
@@ -43840,14 +43889,14 @@ def raster_from_gdal(data: bytes, srid: int) -> Annotated[_ffi.CData, "struct Ra
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.raster_from_gdal(data_converted, len(data), srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_from_hexwkb(hexwkb: str) -> Annotated[_ffi.CData, "struct Raster *"]:
     hexwkb_converted = hexwkb.encode("utf-8") if hexwkb is not None else _ffi.NULL
     result = _lib.raster_from_hexwkb(hexwkb_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_as_wkb(rast: Annotated[_ffi.CData, "const struct Raster *"], variant: int) -> bytes:
@@ -43873,7 +43922,7 @@ def raster_copy(rast: Annotated[_ffi.CData, "const struct Raster *"]) -> Annotat
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.raster_copy(rast_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_make(
@@ -43911,7 +43960,7 @@ def raster_make(
         len(pixels),
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_make_empty(
@@ -43928,7 +43977,7 @@ def raster_make_empty(
     srid_converted = _ffi.cast("int32_t", srid)
     result = _lib.raster_make_empty(width, height, upperleftx, upperlefty, scalex, scaley, skewx, skewy, srid_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_add_band(
@@ -43943,7 +43992,7 @@ def raster_add_band(
     pixeltype_converted = pixeltype.encode("utf-8") if pixeltype is not None else _ffi.NULL
     result = _lib.raster_add_band(rast_converted, index, pixeltype_converted, initialvalue, nodataval, has_nodata)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_add_band_raster(
@@ -43956,7 +44005,7 @@ def raster_add_band_raster(
     fromrast_converted = _ffi.cast("const struct Raster *", fromrast) if fromrast is not None else _ffi.NULL
     result = _lib.raster_add_band_raster(torast_converted, fromrast_converted, fromband, toindex)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_mem_size(rast: Annotated[_ffi.CData, "const struct Raster *"]) -> Annotated[int, "int"]:
@@ -44177,7 +44226,7 @@ def raster_clip(
         touched,
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_transform(
@@ -44193,7 +44242,7 @@ def raster_transform(
     algorithm_converted = algorithm.encode("utf-8") if algorithm is not None else _ffi.NULL
     result = _lib.raster_transform(rast_converted, srid_converted, algorithm_converted, max_err, scale_x, scale_y)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_transform_pipeline(
@@ -44221,7 +44270,7 @@ def raster_transform_pipeline(
         scale_y,
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_transform_raster(
@@ -44235,7 +44284,7 @@ def raster_transform_raster(
     algorithm_converted = algorithm.encode("utf-8") if algorithm is not None else _ffi.NULL
     result = _lib.raster_transform_raster(rast_converted, alignto_converted, algorithm_converted, max_err)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_rescale(
@@ -44245,7 +44294,7 @@ def raster_rescale(
     algorithm_converted = algorithm.encode("utf-8") if algorithm is not None else _ffi.NULL
     result = _lib.raster_rescale(rast_converted, scale_x, scale_y, algorithm_converted, max_err)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_dump_as_polygons(
@@ -44347,7 +44396,7 @@ def raster_set_values(
         keepnodata,
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_reclass(
@@ -44363,7 +44412,7 @@ def raster_reclass(
     pixeltype_converted = pixeltype.encode("utf-8") if pixeltype is not None else _ffi.NULL
     result = _lib.raster_reclass(rast_converted, band, expr_converted, pixeltype_converted, has_nodata, nodataval)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_slope(
@@ -44383,7 +44432,7 @@ def raster_slope(
         rast_converted, band, customextent_converted, pixeltype_converted, units_converted, scale, interpolate_nodata
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_tpi(
@@ -44398,7 +44447,7 @@ def raster_tpi(
     pixeltype_converted = pixeltype.encode("utf-8") if pixeltype is not None else _ffi.NULL
     result = _lib.raster_tpi(rast_converted, band, customextent_converted, pixeltype_converted, interpolate_nodata)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_tri(
@@ -44413,7 +44462,7 @@ def raster_tri(
     pixeltype_converted = pixeltype.encode("utf-8") if pixeltype is not None else _ffi.NULL
     result = _lib.raster_tri(rast_converted, band, customextent_converted, pixeltype_converted, interpolate_nodata)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_map_algebra(
@@ -44444,7 +44493,7 @@ def raster_map_algebra(
         distancey_converted,
     )
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def geomval_arr_free(gvarr: list[Annotated[_ffi.CData, "GeomVal"]] | None) -> Annotated[None, "void"]:
@@ -44467,7 +44516,7 @@ def add_float_raster(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.add_float_raster(d, rast_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def add_raster_float(
@@ -44476,7 +44525,7 @@ def add_raster_float(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.add_raster_float(rast_converted, d)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def add_raster_raster(
@@ -44486,7 +44535,7 @@ def add_raster_raster(
     rast2_converted = _ffi.cast("const struct Raster *", rast2) if rast2 is not None else _ffi.NULL
     result = _lib.add_raster_raster(rast1_converted, rast2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def div_float_raster(
@@ -44495,7 +44544,7 @@ def div_float_raster(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.div_float_raster(d, rast_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def div_raster_float(
@@ -44504,7 +44553,7 @@ def div_raster_float(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.div_raster_float(rast_converted, d)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def div_raster_raster(
@@ -44514,7 +44563,7 @@ def div_raster_raster(
     rast2_converted = _ffi.cast("const struct Raster *", rast2) if rast2 is not None else _ffi.NULL
     result = _lib.div_raster_raster(rast1_converted, rast2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def mul_float_raster(
@@ -44523,7 +44572,7 @@ def mul_float_raster(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.mul_float_raster(d, rast_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def mul_raster_float(
@@ -44532,7 +44581,7 @@ def mul_raster_float(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.mul_raster_float(rast_converted, d)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def mul_raster_raster(
@@ -44542,7 +44591,7 @@ def mul_raster_raster(
     rast2_converted = _ffi.cast("const struct Raster *", rast2) if rast2 is not None else _ffi.NULL
     result = _lib.mul_raster_raster(rast1_converted, rast2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def sub_float_raster(
@@ -44551,7 +44600,7 @@ def sub_float_raster(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.sub_float_raster(d, rast_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def sub_raster_float(
@@ -44560,7 +44609,7 @@ def sub_raster_float(
     rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
     result = _lib.sub_raster_float(rast_converted, d)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def sub_raster_raster(
@@ -44570,7 +44619,7 @@ def sub_raster_raster(
     rast2_converted = _ffi.cast("const struct Raster *", rast2) if rast2 is not None else _ffi.NULL
     result = _lib.sub_raster_raster(rast1_converted, rast2_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_same_alignment(
@@ -44682,7 +44731,7 @@ def raster_union_finalfn(
     _disown(state)
     result = _lib.raster_union_finalfn(state_converted)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def raster_union_transfn(
@@ -47400,6 +47449,13 @@ def ts2cell_to_tbigint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annot
 def ts2cell_to_tgeompoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     result = _lib.ts2cell_to_tgeompoint(temp_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def ts2cell_to_tgeometry(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    result = _lib.ts2cell_to_tgeometry(temp_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
