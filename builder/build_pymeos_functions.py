@@ -207,7 +207,8 @@ def check_modifiers(functions: list[str]) -> None:
 # Who releases a value is the catalog's (MEOS-API parser/ownership.py): ``release`` of a
 # caller-owned result, the function releasing it whole, meos_free for a value of one
 # allocation, and ``params[].ownership`` of an argument the call frees ("freed") or replaces
-# by its result ("replaced"). An array, whose ``shape`` states its length, is released as
+# by its result ("replaced"). A value written through a pointer states its own on that
+# parameter (#written_release). An array, whose ``shape`` states its length, is released as
 # #owned_arrays reads it. Any other result stating no release is not released
 # (#unreleased_types reports them). A string or a
 # byte buffer is copied and freed with meos_free already (_take_string, _take_bytes).
@@ -220,6 +221,16 @@ def result_release(entry: dict, declared: set[str]) -> str | None:
         return None
     # A releaser the installed headers do not declare has no wrapper to call
     return release if release in declared else None
+
+
+def written_release(entry: dict, declared: set[str]) -> str | None:
+    """The function releasing the value ``entry`` writes through its result parameter
+    (``params[].ownership`` caller and ``params[].release``: the geometry geoset_value_n
+    answers), or None, the twin of #result_release"""
+    for p in entry.get("params") or []:
+        if (entry["name"], p["name"]) in result_parameters and p.get("ownership") == "caller":
+            return p.get("release") if p.get("release") in declared else None
+    return None
 
 
 def owned_arrays(entry: dict, declared: set[str]) -> dict[str, tuple[str, bool, str | None]]:
@@ -338,6 +349,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
                 return_type,
                 params,
                 release=result_release(entry, declared),
+                written=written_release(entry, declared),
                 consumed=consumed_parameters(entry),
                 kept=borrowed_parameters(entry),
                 arrays=owned_arrays(entry, declared),
@@ -940,6 +952,7 @@ def build_function_string(
     return_type: ReturnType,
     parameters: list[Parameter],
     release: str | None = None,
+    written: str | None = None,
     consumed: dict[str, str | None] | None = None,
     kept: list[str] | None = None,
     arrays: dict[str, tuple[str, bool, str | None]] | None = None,
@@ -1030,6 +1043,12 @@ def build_function_string(
             function_return_type = f"Annotated[{read.return_type}, '{read.ctype}']" + (" | None" if optional else "")
         # If original C function returned bool, use it to return it when result is True,
         # or return None otherwise.
+        elif return_type.return_type == "bool" and written is not None:
+            # A value the caller owns is released when Python collects it; it is read at [0],
+            # as the pointer MEOS writes it through is
+            result_manipulation = (result_manipulation or "") + (
+                f"    if result:\n        return [_own(out_result[0], _lib.{written})]\n    return None"
+            )
         elif return_type.return_type == "bool":
             boll_guard = (
                 "    if result:\n"
