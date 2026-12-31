@@ -84,6 +84,22 @@ def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
     return _ffi.gc(ptr, release) if ptr != _ffi.NULL else None
 
 
+def _own_counted(ptr: "_ffi.CData", count: int, release: "Any") -> "_ffi.CData | None":
+    """An array the caller owns, released by ``release`` given its length, the function the
+    catalog's shape.arrayReturn.releasedBy names (geomval_arr_free), as #_own releases a value"""
+    return _own(ptr, lambda array: release(array, count))
+
+
+def _own_elements(ptr: "_ffi.CData", count: int) -> "list[_ffi.CData | None] | None":
+    """The values of an array of pointers the caller owns, each released on its own as #_own
+    releases it, in a list read by index as the array is; the array itself is freed"""
+    if ptr == _ffi.NULL:
+        return None
+    values = [_own(ptr[i], _lib.meos_free) for i in range(count)]
+    _lib.meos_free(ptr)
+    return values
+
+
 def _keep(value: "_ffi.CData | None", *kept: "Any") -> "_ffi.CData | None":
     """The result of a call that reads ``kept`` until it is released (``params[].ownership``
     borrowed, the cursor rtree_nn_cursor_open_span answers reads its tree): a finalizer of the

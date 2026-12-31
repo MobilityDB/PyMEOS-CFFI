@@ -105,6 +105,22 @@ def _own(ptr: "_ffi.CData", release: "Any") -> "_ffi.CData | None":
     return _ffi.gc(ptr, release) if ptr != _ffi.NULL else None
 
 
+def _own_counted(ptr: "_ffi.CData", count: int, release: "Any") -> "_ffi.CData | None":
+    """An array the caller owns, released by ``release`` given its length, the function the
+    catalog's shape.arrayReturn.releasedBy names (geomval_arr_free), as #_own releases a value"""
+    return _own(ptr, lambda array: release(array, count))
+
+
+def _own_elements(ptr: "_ffi.CData", count: int) -> "list[_ffi.CData | None] | None":
+    """The values of an array of pointers the caller owns, each released on its own as #_own
+    releases it, in a list read by index as the array is; the array itself is freed"""
+    if ptr == _ffi.NULL:
+        return None
+    values = [_own(ptr[i], _lib.meos_free) for i in range(count)]
+    _lib.meos_free(ptr)
+    return values
+
+
 def _keep(value: "_ffi.CData | None", *kept: "Any") -> "_ffi.CData | None":
     """The result of a call that reads ``kept`` until it is released (``params[].ownership``
     borrowed, the cursor rtree_nn_cursor_open_span answers reads its tree): a finalizer of the
@@ -2109,7 +2125,7 @@ def bigintset_values(
     count = _ffi.new("int *")
     result = _lib.bigintset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def bigintspan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int64_t"]:
@@ -2185,7 +2201,7 @@ def dateset_values(
     count = _ffi.new("int *")
     result = _lib.dateset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def datespan_duration(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Interval *"]:
@@ -2301,7 +2317,7 @@ def floatset_values(
     count = _ffi.new("int *")
     result = _lib.floatset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def floatspan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[float, "double"]:
@@ -2377,7 +2393,7 @@ def intset_values(
     count = _ffi.new("int *")
     result = _lib.intset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def intspan_lower(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[int, "int32_t"]:
@@ -2544,7 +2560,7 @@ def spanset_spanarr(
     count = _ffi.new("int *")
     result = _lib.spanset_spanarr(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def spanset_start_span(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -2594,7 +2610,7 @@ def textset_values(
     count = _ffi.new("int *")
     result = _lib.textset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tstzset_end_value(s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[int, "TimestampTz"]:
@@ -2628,7 +2644,7 @@ def tstzset_values(
     count = _ffi.new("int *")
     result = _lib.tstzset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tstzspan_duration(s: Annotated[_ffi.CData, "const Span *"]) -> Annotated[_ffi.CData, "Interval *"]:
@@ -3570,7 +3586,7 @@ def set_spans(
     count = _ffi.new("int *")
     result = _lib.set_spans(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def set_merge_each_n_spans(
@@ -3580,7 +3596,7 @@ def set_merge_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.set_merge_each_n_spans(s_converted, elems_per_span, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def set_merge_n_spans(
@@ -3590,7 +3606,7 @@ def set_merge_n_spans(
     count = _ffi.new("int *")
     result = _lib.set_merge_n_spans(s_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def set_merge_query_spans(
@@ -3601,7 +3617,7 @@ def set_merge_query_spans(
     count = _ffi.new("int *")
     result = _lib.set_merge_query_spans(s_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def set_split_each_n_spans(
@@ -3611,7 +3627,7 @@ def set_split_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.set_split_each_n_spans(s_converted, elems_per_span, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def set_split_n_spans(
@@ -3621,7 +3637,7 @@ def set_split_n_spans(
     count = _ffi.new("int *")
     result = _lib.set_split_n_spans(s_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_spans(
@@ -3631,7 +3647,7 @@ def spanset_spans(
     count = _ffi.new("int *")
     result = _lib.spanset_spans(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_merge_each_n_spans(
@@ -3641,7 +3657,7 @@ def spanset_merge_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.spanset_merge_each_n_spans(ss_converted, elems_per_span, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_merge_n_spans(
@@ -3651,7 +3667,7 @@ def spanset_merge_n_spans(
     count = _ffi.new("int *")
     result = _lib.spanset_merge_n_spans(ss_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_merge_query_spans(
@@ -3662,7 +3678,7 @@ def spanset_merge_query_spans(
     count = _ffi.new("int *")
     result = _lib.spanset_merge_query_spans(ss_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_split_each_n_spans(
@@ -3672,7 +3688,7 @@ def spanset_split_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.spanset_split_each_n_spans(ss_converted, elems_per_span, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_split_n_spans(
@@ -3682,7 +3698,7 @@ def spanset_split_n_spans(
     count = _ffi.new("int *")
     result = _lib.spanset_split_n_spans(ss_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def adjacent_span_bigint(s: Annotated[_ffi.CData, "const Span *"], i: int) -> Annotated[bool, "bool"]:
@@ -7196,7 +7212,7 @@ def span_stats_bounds(
     count = _ffi.new("int *")
     result = _lib.span_stats_bounds(stats_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def span_stats_deserialize(bytes: bytes) -> Annotated[_ffi.CData, "struct SpanStats *"]:
@@ -7233,7 +7249,7 @@ def span_stats_lengths(
     count = _ffi.new("int *")
     result = _lib.span_stats_lengths(stats_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def span_stats_make(
@@ -7284,7 +7300,7 @@ def bigintspan_bins(
     count = _ffi.new("int *")
     result = _lib.bigintspan_bins(s_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def bigintspan_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -7305,7 +7321,7 @@ def bigintspanset_bins(
     count = _ffi.new("int *")
     result = _lib.bigintspanset_bins(ss_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def date_get_bin(
@@ -7331,7 +7347,7 @@ def datespan_bins(
     count = _ffi.new("int *")
     result = _lib.datespan_bins(s_converted, duration_converted, torigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def datespan_get_bin(
@@ -7357,7 +7373,7 @@ def datespanset_bins(
     count = _ffi.new("int *")
     result = _lib.datespanset_bins(ss_converted, duration_converted, torigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def float_get_bin(value: float, vsize: float, vorigin: float) -> Annotated[float, "double"]:
@@ -7373,7 +7389,7 @@ def floatspan_bins(
     count = _ffi.new("int *")
     result = _lib.floatspan_bins(s_converted, vsize, vorigin, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def floatspan_get_bin(value: float, vsize: float, vorigin: float) -> Annotated[_ffi.CData, "Span *"]:
@@ -7389,7 +7405,7 @@ def floatspanset_bins(
     count = _ffi.new("int *")
     result = _lib.floatspanset_bins(ss_converted, vsize, vorigin, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def int_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[int, "int32_t"]:
@@ -7410,7 +7426,7 @@ def intspan_bins(
     count = _ffi.new("int *")
     result = _lib.intspan_bins(s_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def intspan_get_bin(value: int, vsize: int, vorigin: int) -> Annotated[_ffi.CData, "Span *"]:
@@ -7431,7 +7447,7 @@ def intspanset_bins(
     count = _ffi.new("int *")
     result = _lib.intspanset_bins(ss_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def timestamptz_get_bin(
@@ -7460,7 +7476,7 @@ def tstzspan_bins(
     count = _ffi.new("int *")
     result = _lib.tstzspan_bins(s_converted, duration_converted, torigin_converted, border_inc, zone_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tstzspan_get_bin(
@@ -7491,7 +7507,7 @@ def tstzspanset_bins(
         ss_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbox_as_hexwkb(bbox: Annotated[_ffi.CData, "const TBox *"], variant: int) -> Annotated[str, "char *"]:
@@ -8897,7 +8913,7 @@ def temparr_out(temparr: list[Annotated[_ffi.CData, "Temporal *"]], maxdd: int) 
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     result = _lib.temparr_out(temparr_converted, len(temparr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(temparr))
 
 
 def tfloat_from_mfjson(string: str) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -9341,7 +9357,7 @@ def tbool_values(
     count = _ffi.new("int *")
     result = _lib.tbool_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbool_unnest(
@@ -9352,7 +9368,7 @@ def tbool_unnest(
     count = _ffi.new("int *")
     result = _lib.tbool_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def temporal_duration(
@@ -9414,7 +9430,7 @@ def temporal_instants(
     count = _ffi.new("int *")
     result = _lib.temporal_instants(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def temporal_interp(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[str, "const char *"]:
@@ -9501,7 +9517,7 @@ def temporal_segments(
     count = _ffi.new("int *")
     result = _lib.temporal_segments(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def temporal_sequence_n(
@@ -9520,7 +9536,7 @@ def temporal_sequences(
     count = _ffi.new("int *")
     result = _lib.temporal_sequences(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def temporal_start_instant(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "TInstant *"]:
@@ -9586,7 +9602,7 @@ def temporal_timestamps(
     count = _ffi.new("int *")
     result = _lib.temporal_timestamps(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_timestamptz_n(
@@ -9680,7 +9696,7 @@ def tfloat_values(
     count = _ffi.new("int *")
     result = _lib.tfloat_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloat_unnest(
@@ -9691,7 +9707,7 @@ def tfloat_unnest(
     count = _ffi.new("int *")
     result = _lib.tfloat_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def tinstant_timestamptz(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[int, "TimestampTz"]:
@@ -9824,7 +9840,7 @@ def tint_values(
     count = _ffi.new("int *")
     result = _lib.tint_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tint_unnest(
@@ -9835,7 +9851,7 @@ def tint_unnest(
     count = _ffi.new("int *")
     result = _lib.tint_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def tbigint_values(
@@ -9845,7 +9861,7 @@ def tbigint_values(
     count = _ffi.new("int *")
     result = _lib.tbigint_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigint_unnest(
@@ -9856,7 +9872,7 @@ def tbigint_unnest(
     count = _ffi.new("int *")
     result = _lib.tbigint_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def tnumber_avg_value(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"]:
@@ -9957,7 +9973,7 @@ def ttext_values(
     count = _ffi.new("int *")
     result = _lib.ttext_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def ttext_unnest(
@@ -9968,7 +9984,7 @@ def ttext_unnest(
     count = _ffi.new("int *")
     result = _lib.ttext_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def float_degrees(value: float, normalize: bool) -> Annotated[float, "double"]:
@@ -9989,7 +10005,7 @@ def temparr_round(
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     result = _lib.temparr_round(temparr_converted, len(temparr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(temparr))
 
 
 def temporal_occurrence(
@@ -10034,7 +10050,7 @@ def temporal_occurrences(
         temp_converted, reference_converted, origins_converted, s_converted, occ_origins, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, occ_origins[0], count[0]
+    return _own_elements(result, count[0]), _own(occ_origins[0], _lib.meos_free), count[0]
 
 
 def temporal_occurrences_rows(
@@ -12289,7 +12305,7 @@ def temporal_spans(
     count = _ffi.new("int *")
     result = _lib.temporal_spans(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_merge_each_n_spans(
@@ -12299,7 +12315,7 @@ def temporal_merge_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.temporal_merge_each_n_spans(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_merge_n_spans(
@@ -12309,7 +12325,7 @@ def temporal_merge_n_spans(
     count = _ffi.new("int *")
     result = _lib.temporal_merge_n_spans(temp_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_merge_query_spans(
@@ -12320,7 +12336,7 @@ def temporal_merge_query_spans(
     count = _ffi.new("int *")
     result = _lib.temporal_merge_query_spans(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_split_each_n_spans(
@@ -12330,7 +12346,7 @@ def temporal_split_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.temporal_split_each_n_spans(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_split_n_spans(
@@ -12340,7 +12356,7 @@ def temporal_split_n_spans(
     count = _ffi.new("int *")
     result = _lib.temporal_split_n_spans(temp_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_merge_each_n_tboxes(
@@ -12350,7 +12366,7 @@ def tnumber_merge_each_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumber_merge_each_n_tboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_merge_n_tboxes(
@@ -12360,7 +12376,7 @@ def tnumber_merge_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumber_merge_n_tboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_merge_query_tboxes(
@@ -12371,7 +12387,7 @@ def tnumber_merge_query_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumber_merge_query_tboxes(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_split_each_n_tboxes(
@@ -12381,7 +12397,7 @@ def tnumber_split_each_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumber_split_each_n_tboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_split_n_tboxes(
@@ -12391,7 +12407,7 @@ def tnumber_split_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumber_split_n_tboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_tboxes(
@@ -12401,7 +12417,7 @@ def tnumber_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumber_tboxes(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def adjacent_numspan_tnumber(
@@ -14882,7 +14898,7 @@ def temporal_dyn_time_warp_path(
     count = _ffi.new("int *")
     result = _lib.temporal_dyn_time_warp_path(temp1_converted, temp2_converted, spheroid, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_frechet_distance(
@@ -14905,7 +14921,7 @@ def temporal_frechet_distance_path(
     count = _ffi.new("int *")
     result = _lib.temporal_frechet_distance_path(temp1_converted, temp2_converted, spheroid, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_hausdorff_distance(
@@ -14995,7 +15011,7 @@ def reachabilitystate_instants(
     count = _ffi.new("int *")
     result = _lib.reachabilitystate_instants(state_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def reachabilitystate_close(
@@ -15005,7 +15021,7 @@ def reachabilitystate_close(
     count = _ffi.new("int *")
     result = _lib.reachabilitystate_close(state_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def reachabilitystate_free(
@@ -15073,7 +15089,7 @@ def temporal_time_bins(
         temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_time_split(
@@ -15093,7 +15109,7 @@ def temporal_time_split(
         temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, bins, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, bins[0], count[0]
+    return _own_elements(result, count[0]), _own(bins[0], _lib.meos_free), count[0]
 
 
 def tbigint_time_boxes(
@@ -15112,7 +15128,7 @@ def tbigint_time_boxes(
         temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigint_value_bins(
@@ -15124,7 +15140,7 @@ def tbigint_value_bins(
     count = _ffi.new("int *")
     result = _lib.tbigint_value_bins(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigint_value_boxes(
@@ -15136,7 +15152,7 @@ def tbigint_value_boxes(
     count = _ffi.new("int *")
     result = _lib.tbigint_value_boxes(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigint_value_split(
@@ -15149,7 +15165,7 @@ def tbigint_value_split(
     count = _ffi.new("int *")
     result = _lib.tbigint_value_split(temp_converted, vsize_converted, vorigin_converted, border_inc, bins, count)
     _check_error()
-    return result if result != _ffi.NULL else None, bins[0], count[0]
+    return _own_elements(result, count[0]), _own(bins[0], _lib.meos_free), count[0]
 
 
 def tbigint_value_time_boxes(
@@ -15179,7 +15195,7 @@ def tbigint_value_time_boxes(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigint_value_time_split(
@@ -15218,7 +15234,12 @@ def tbigint_value_time_split(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, value_bins[0], time_bins[0], count[0]
+    return (
+        _own_elements(result, count[0]),
+        _own(value_bins[0], _lib.meos_free),
+        _own(time_bins[0], _lib.meos_free),
+        count[0],
+    )
 
 
 def tbigintbox_time_tiles(
@@ -15237,7 +15258,7 @@ def tbigintbox_time_tiles(
         bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigintbox_value_tiles(
@@ -15249,7 +15270,7 @@ def tbigintbox_value_tiles(
     count = _ffi.new("int *")
     result = _lib.tbigintbox_value_tiles(bbox_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbigintbox_value_time_tiles(
@@ -15279,7 +15300,7 @@ def tbigintbox_value_time_tiles(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tbox_get_time_tile(
@@ -15336,7 +15357,7 @@ def tbox_time_tiles(
         bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloat_time_boxes(
@@ -15355,7 +15376,7 @@ def tfloat_time_boxes(
         temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloat_value_bins(
@@ -15365,7 +15386,7 @@ def tfloat_value_bins(
     count = _ffi.new("int *")
     result = _lib.tfloat_value_bins(temp_converted, vsize, vorigin, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloat_value_boxes(
@@ -15375,7 +15396,7 @@ def tfloat_value_boxes(
     count = _ffi.new("int *")
     result = _lib.tfloat_value_boxes(temp_converted, vsize, vorigin, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloat_value_split(
@@ -15386,7 +15407,7 @@ def tfloat_value_split(
     count = _ffi.new("int *")
     result = _lib.tfloat_value_split(temp_converted, vsize, vorigin, border_inc, bins, count)
     _check_error()
-    return result if result != _ffi.NULL else None, bins[0], count[0]
+    return _own_elements(result, count[0]), _own(bins[0], _lib.meos_free), count[0]
 
 
 def tfloat_value_time_boxes(
@@ -15407,7 +15428,7 @@ def tfloat_value_time_boxes(
         temp_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloat_value_time_split(
@@ -15444,7 +15465,12 @@ def tfloat_value_time_split(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, value_bins[0], time_bins[0], count[0]
+    return (
+        _own_elements(result, count[0]),
+        _own(value_bins[0], _lib.meos_free),
+        _own(time_bins[0], _lib.meos_free),
+        count[0],
+    )
 
 
 def tfloatbox_time_tiles(
@@ -15463,7 +15489,7 @@ def tfloatbox_time_tiles(
         bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloatbox_value_tiles(
@@ -15473,7 +15499,7 @@ def tfloatbox_value_tiles(
     count = _ffi.new("int *")
     result = _lib.tfloatbox_value_tiles(bbox_converted, vsize, vorigin, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tfloatbox_value_time_tiles(
@@ -15494,7 +15520,7 @@ def tfloatbox_value_time_tiles(
         bbox_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tint_time_boxes(
@@ -15513,7 +15539,7 @@ def tint_time_boxes(
         temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tint_value_bins(
@@ -15525,7 +15551,7 @@ def tint_value_bins(
     count = _ffi.new("int *")
     result = _lib.tint_value_bins(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tint_value_boxes(
@@ -15537,7 +15563,7 @@ def tint_value_boxes(
     count = _ffi.new("int *")
     result = _lib.tint_value_boxes(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tint_value_split(
@@ -15550,7 +15576,7 @@ def tint_value_split(
     count = _ffi.new("int *")
     result = _lib.tint_value_split(temp_converted, vsize_converted, vorigin_converted, border_inc, bins, count)
     _check_error()
-    return result if result != _ffi.NULL else None, bins[0], count[0]
+    return _own_elements(result, count[0]), _own(bins[0], _lib.meos_free), count[0]
 
 
 def tint_value_time_boxes(
@@ -15580,7 +15606,7 @@ def tint_value_time_boxes(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tint_value_time_split(
@@ -15619,7 +15645,12 @@ def tint_value_time_split(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, value_bins[0], time_bins[0], count[0]
+    return (
+        _own_elements(result, count[0]),
+        _own(value_bins[0], _lib.meos_free),
+        _own(time_bins[0], _lib.meos_free),
+        count[0],
+    )
 
 
 def tintbox_time_tiles(
@@ -15638,7 +15669,7 @@ def tintbox_time_tiles(
         bbox_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tintbox_value_tiles(
@@ -15648,7 +15679,7 @@ def tintbox_value_tiles(
     count = _ffi.new("int *")
     result = _lib.tintbox_value_tiles(bbox_converted, vsize, vorigin, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tintbox_value_time_tiles(
@@ -15669,7 +15700,7 @@ def tintbox_value_time_tiles(
         bbox_converted, vsize, duration_converted, vorigin, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temptype_subtype(subtype: Annotated[_ffi.CData, "tempSubtype"]) -> Annotated[bool, "bool"]:
@@ -16352,7 +16383,7 @@ def geoarr_as_ewkt(
     geoarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in geoarr]
     result = _lib.geoarr_as_ewkt(geoarr_converted, len(geoarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(geoarr))
 
 
 def geoarr_as_text(
@@ -16361,7 +16392,7 @@ def geoarr_as_text(
     geoarr_converted = [_ffi.cast("GSERIALIZED *", x) for x in geoarr]
     result = _lib.geoarr_as_text(geoarr_converted, len(geoarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(geoarr))
 
 
 def geo_as_ewkt(gs: Annotated[_ffi.CData, "const GSERIALIZED *"], maxdd: int) -> Annotated[str, "char *"]:
@@ -16901,7 +16932,7 @@ def geo_pointarr(
     count = _ffi.new("int *")
     result = _lib.geo_pointarr(gs_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def geo_points(gs: Annotated[_ffi.CData, "const GSERIALIZED *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -17153,7 +17184,7 @@ def geo_stboxes(
     count = _ffi.new("int *")
     result = _lib.geo_stboxes(gs_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_merge_each_n_stboxes(
@@ -17163,7 +17194,7 @@ def geo_merge_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.geo_merge_each_n_stboxes(gs_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_merge_n_stboxes(
@@ -17173,7 +17204,7 @@ def geo_merge_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.geo_merge_n_stboxes(gs_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_merge_query_stboxes(
@@ -17184,7 +17215,7 @@ def geo_merge_query_stboxes(
     count = _ffi.new("int *")
     result = _lib.geo_merge_query_stboxes(gs_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_split_each_n_stboxes(
@@ -17194,7 +17225,7 @@ def geo_split_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.geo_split_each_n_stboxes(gs_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_split_n_stboxes(
@@ -17204,7 +17235,7 @@ def geo_split_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.geo_split_n_stboxes(gs_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_distance(
@@ -17392,7 +17423,7 @@ def geoset_values(
     count = _ffi.new("int *")
     result = _lib.geoset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def contained_geo_set(
@@ -17953,7 +17984,7 @@ def stbox_quad_split(
     count = _ffi.new("int *")
     result = _lib.stbox_quad_split(bbox_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def stbox_round(bbox: Annotated[_ffi.CData, "const STBox *"], maxdd: int) -> Annotated[_ffi.CData, "STBox *"]:
@@ -18000,7 +18031,7 @@ def stboxarr_round(boxarr: list[Annotated[_ffi.CData, "STBox"]], maxdd: int) -> 
     boxarr_converted = boxarr
     result = _lib.stboxarr_round(boxarr_converted, len(boxarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own(result, _lib.meos_free)
 
 
 def stbox_set_srid(bbox: Annotated[_ffi.CData, "const STBox *"], srid: int) -> Annotated[_ffi.CData, "STBox *"]:
@@ -18804,7 +18835,7 @@ def tspatialarr_as_ewkt(
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     result = _lib.tspatialarr_as_ewkt(temparr_converted, len(temparr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(temparr))
 
 
 def tspatialarr_as_text(
@@ -18813,7 +18844,7 @@ def tspatialarr_as_text(
     temparr_converted = [_ffi.cast("Temporal *", x) for x in temparr]
     result = _lib.tspatialarr_as_text(temparr_converted, len(temparr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(temparr))
 
 
 def tgeo_from_base_temp(
@@ -19047,7 +19078,7 @@ def tpoint_as_mvtgeom(
         temp_converted, bounds_converted, extent_converted, buffer_converted, clip_geom, syncdist, timesarr, count
     )
     _check_error()
-    return _own(result, _lib.meos_free), timesarr[0], count[0]
+    return _own(result, _lib.meos_free), _own(timesarr[0], _lib.meos_free), count[0]
 
 
 def tpoint_tfloat_to_geomeas(
@@ -19218,7 +19249,7 @@ def tgeo_values(
     count = _ffi.new("int *")
     result = _lib.tgeo_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tgeo_unnest(
@@ -19229,7 +19260,7 @@ def tgeo_unnest(
     count = _ffi.new("int *")
     result = _lib.tgeo_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tpoint_angular_difference(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -19302,7 +19333,13 @@ def tpoint_coords(
     count = _ffi.new("int *")
     result = _lib.tpoint_coords(temp_converted, ycoords, zcoords, times, count)
     _check_error()
-    return result if result != _ffi.NULL else None, ycoords[0], zcoords[0], times[0], count[0]
+    return (
+        _own(result, _lib.meos_free),
+        _own(ycoords[0], _lib.meos_free),
+        _own(zcoords[0], _lib.meos_free),
+        _own(times[0], _lib.meos_free),
+        count[0],
+    )
 
 
 def tpoint_is_simple(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[bool, "bool"]:
@@ -19478,7 +19515,7 @@ def tpoint_make_simple(
     count = _ffi.new("int *")
     result = _lib.tpoint_make_simple(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tspatial_srid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int32_t"]:
@@ -19862,7 +19899,7 @@ def tgeo_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_stboxes(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_space_boxes(
@@ -19879,7 +19916,7 @@ def tgeo_space_boxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_space_boxes(temp_converted, xsize, ysize, zsize, sorigin_converted, bitmatrix, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_time_boxes(
@@ -19899,7 +19936,7 @@ def tgeo_time_boxes(
         temp_converted, duration_converted, torigin_converted, bitmatrix, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_space_time_boxes(
@@ -19934,7 +19971,7 @@ def tgeo_space_time_boxes(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_merge_each_n_stboxes(
@@ -19944,7 +19981,7 @@ def tgeo_merge_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_merge_each_n_stboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_merge_n_stboxes(
@@ -19954,7 +19991,7 @@ def tgeo_merge_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_merge_n_stboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_merge_query_stboxes(
@@ -19965,7 +20002,7 @@ def tgeo_merge_query_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_merge_query_stboxes(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_split_each_n_stboxes(
@@ -19975,7 +20012,7 @@ def tgeo_split_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_split_each_n_stboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_split_n_stboxes(
@@ -19985,7 +20022,7 @@ def tgeo_split_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeo_split_n_stboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def adjacent_stbox_tspatial(
@@ -21316,7 +21353,7 @@ def edwithin_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.edwithin_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), dist, spheroid, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def adwithin_tgeoarr_tgeoarr(
@@ -21330,7 +21367,7 @@ def adwithin_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.adwithin_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), dist, spheroid, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def eintersects_tgeoarr_tgeoarr(
@@ -21341,7 +21378,7 @@ def eintersects_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.eintersects_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def aintersects_tgeoarr_tgeoarr(
@@ -21352,7 +21389,7 @@ def aintersects_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.aintersects_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def etouches_tgeoarr_tgeoarr(
@@ -21363,7 +21400,7 @@ def etouches_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.etouches_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def atouches_tgeoarr_tgeoarr(
@@ -21374,7 +21411,7 @@ def atouches_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.atouches_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def econtains_tgeoarr_tgeoarr(
@@ -21385,7 +21422,7 @@ def econtains_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.econtains_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def acontains_tgeoarr_tgeoarr(
@@ -21396,7 +21433,7 @@ def acontains_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.acontains_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def ecovers_tgeoarr_tgeoarr(
@@ -21407,7 +21444,7 @@ def ecovers_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.ecovers_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def acovers_tgeoarr_tgeoarr(
@@ -21418,7 +21455,7 @@ def acovers_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.acovers_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def edisjoint_tgeoarr_tgeoarr(
@@ -21429,7 +21466,7 @@ def edisjoint_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.edisjoint_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def adisjoint_tgeoarr_tgeoarr(
@@ -21440,7 +21477,7 @@ def adisjoint_tgeoarr_tgeoarr(
     count = _ffi.new("int *")
     result = _lib.adisjoint_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tdwithin_tgeoarr_tgeoarr(
@@ -21457,7 +21494,7 @@ def tdwithin_tgeoarr_tgeoarr(
         arr1_converted, len(arr1), arr2_converted, len(arr2), dist, spheroid, count, periods
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0], periods[0]
+    return _own(result, _lib.meos_free), count[0], _own_elements(periods[0], count[0])
 
 
 def tintersects_tgeoarr_tgeoarr(
@@ -21469,7 +21506,7 @@ def tintersects_tgeoarr_tgeoarr(
     periods = _ffi.new("SpanSet ***")
     result = _lib.tintersects_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count, periods)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0], periods[0]
+    return _own(result, _lib.meos_free), count[0], _own_elements(periods[0], count[0])
 
 
 def ttouches_tgeoarr_tgeoarr(
@@ -21481,7 +21518,7 @@ def ttouches_tgeoarr_tgeoarr(
     periods = _ffi.new("SpanSet ***")
     result = _lib.ttouches_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count, periods)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0], periods[0]
+    return _own(result, _lib.meos_free), count[0], _own_elements(periods[0], count[0])
 
 
 def tcontains_tgeoarr_tgeoarr(
@@ -21493,7 +21530,7 @@ def tcontains_tgeoarr_tgeoarr(
     periods = _ffi.new("SpanSet ***")
     result = _lib.tcontains_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count, periods)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0], periods[0]
+    return _own(result, _lib.meos_free), count[0], _own_elements(periods[0], count[0])
 
 
 def tcovers_tgeoarr_tgeoarr(
@@ -21505,7 +21542,7 @@ def tcovers_tgeoarr_tgeoarr(
     periods = _ffi.new("SpanSet ***")
     result = _lib.tcovers_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count, periods)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0], periods[0]
+    return _own(result, _lib.meos_free), count[0], _own_elements(periods[0], count[0])
 
 
 def tdisjoint_tgeoarr_tgeoarr(
@@ -21517,7 +21554,7 @@ def tdisjoint_tgeoarr_tgeoarr(
     periods = _ffi.new("SpanSet ***")
     result = _lib.tdisjoint_tgeoarr_tgeoarr(arr1_converted, len(arr1), arr2_converted, len(arr2), count, periods)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0], periods[0]
+    return _own(result, _lib.meos_free), count[0], _own_elements(periods[0], count[0])
 
 
 def tdistance_tgeo_geo(
@@ -21816,7 +21853,7 @@ def tspatial_stats_histogram(
     count = _ffi.new("int *")
     result = _lib.tspatial_stats_histogram(stats_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own(result, _lib.meos_free), _own(values[0], _lib.meos_free), count[0]
 
 
 def tspatial_stats_joinsel(
@@ -21941,7 +21978,7 @@ def stbox_space_tiles(
     count = _ffi.new("int *")
     result = _lib.stbox_space_tiles(bounds_converted, xsize, ysize, zsize, sorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def stbox_space_time_tiles(
@@ -21974,7 +22011,7 @@ def stbox_space_time_tiles(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def stbox_time_tiles(
@@ -21993,7 +22030,7 @@ def stbox_time_tiles(
         bounds_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_space_split(
@@ -22015,7 +22052,7 @@ def tgeo_space_split(
         temp_converted, xsize, ysize, zsize, sorigin_converted, bitmatrix, border_inc, space_bins, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, space_bins[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(space_bins[0], count[0]), count[0]
 
 
 def tgeo_space_time_split(
@@ -22059,7 +22096,12 @@ def tgeo_space_time_split(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, space_bins[0], time_bins[0], count[0]
+    return (
+        _own_elements(result, count[0]),
+        _own_elements(space_bins[0], count[0]),
+        _own(time_bins[0], _lib.meos_free),
+        count[0],
+    )
 
 
 def geo_cluster_kmeans(
@@ -22070,7 +22112,7 @@ def geo_cluster_kmeans(
     count = _ffi.new("int *")
     result = _lib.geo_cluster_kmeans(geoms_converted, len(geoms), k_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_cluster_dbscan(
@@ -22080,7 +22122,7 @@ def geo_cluster_dbscan(
     count = _ffi.new("int *")
     result = _lib.geo_cluster_dbscan(geoms_converted, len(geoms), tolerance, minpoints, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def geo_cluster_intersecting(
@@ -22090,7 +22132,7 @@ def geo_cluster_intersecting(
     count = _ffi.new("int *")
     result = _lib.geo_cluster_intersecting(geoms_converted, len(geoms), count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def geo_cluster_within(
@@ -22100,7 +22142,7 @@ def geo_cluster_within(
     count = _ffi.new("int *")
     result = _lib.geo_cluster_within(geoms_converted, len(geoms), tolerance, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def cbuffer_as_ewkb(cb: Annotated[_ffi.CData, "const struct Cbuffer *"], variant: int) -> bytes:
@@ -22156,7 +22198,7 @@ def cbufferarr_as_ewkt(
     cbarr_converted = [_ffi.cast("struct Cbuffer *", x) for x in cbarr]
     result = _lib.cbufferarr_as_ewkt(cbarr_converted, len(cbarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(cbarr))
 
 
 def cbufferarr_as_text(
@@ -22165,7 +22207,7 @@ def cbufferarr_as_text(
     cbarr_converted = [_ffi.cast("struct Cbuffer *", x) for x in cbarr]
     result = _lib.cbufferarr_as_text(cbarr_converted, len(cbarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(cbarr))
 
 
 def cbuffer_as_wkb(cb: Annotated[_ffi.CData, "const struct Cbuffer *"], variant: int) -> bytes:
@@ -22313,7 +22355,7 @@ def cbufferarr_round(
     cbarr_converted = [_ffi.cast("struct Cbuffer *", x) for x in cbarr]
     result = _lib.cbufferarr_round(cbarr_converted, len(cbarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(cbarr))
 
 
 def cbuffer_set_srid(
@@ -22606,7 +22648,7 @@ def cbufferset_values(
     count = _ffi.new("int *")
     result = _lib.cbufferset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def cbuffer_union_transfn(
@@ -22878,7 +22920,7 @@ def tcbuffer_values(
     count = _ffi.new("int *")
     result = _lib.tcbuffer_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tcbuffer_unnest(
@@ -22889,7 +22931,7 @@ def tcbuffer_unnest(
     count = _ffi.new("int *")
     result = _lib.tcbuffer_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tcbuffer_to_tfloat(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -24962,7 +25004,7 @@ def th3index_values(
     count = _ffi.new("int *")
     result = _lib.th3index_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def th3index_unnest(
@@ -24973,7 +25015,7 @@ def th3index_unnest(
     count = _ffi.new("int *")
     result = _lib.th3index_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def th3index_value_at_timestamptz(
@@ -25270,7 +25312,7 @@ def tgeogpoint_h3index_split(
     count = _ffi.new("int *")
     result = _lib.tgeogpoint_h3index_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
-    return result if result != _ffi.NULL else None, cells[0], count[0]
+    return _own_elements(result, count[0]), _own(cells[0], _lib.meos_free), count[0]
 
 
 def tgeompoint_h3index_split(
@@ -25282,7 +25324,7 @@ def tgeompoint_h3index_split(
     count = _ffi.new("int *")
     result = _lib.tgeompoint_h3index_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
-    return result if result != _ffi.NULL else None, cells[0], count[0]
+    return _own_elements(result, count[0]), _own(cells[0], _lib.meos_free), count[0]
 
 
 def th3index_to_tgeogpoint(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -25358,7 +25400,7 @@ def h3indexset_values(
     count = _ffi.new("int *")
     result = _lib.h3indexset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def contained_h3index_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
@@ -26123,7 +26165,7 @@ def set_values(
     count = _ffi.new("int *")
     result = _lib.set_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_lower(ss: Annotated[_ffi.CData, "const SpanSet *"]) -> Annotated[int, "Datum"]:
@@ -26963,7 +27005,7 @@ def bbox_temporal_split_boxes(
     count = _ffi.new("int *")
     result = _lib.bbox_temporal_split_boxes(bboxtype_converted, boxsize_converted, temp_converted, maxboxes, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def span_contains(
@@ -28332,7 +28374,7 @@ def tsequence_spans(
     count = _ffi.new("int *")
     result = _lib.tsequence_spans(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequenceset_spans(
@@ -28342,7 +28384,7 @@ def tsequenceset_spans(
     count = _ffi.new("int *")
     result = _lib.tsequenceset_spans(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequence_split_n_spans(
@@ -28352,7 +28394,7 @@ def tsequence_split_n_spans(
     count = _ffi.new("int *")
     result = _lib.tsequence_split_n_spans(seq_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequenceset_split_n_spans(
@@ -28362,7 +28404,7 @@ def tsequenceset_split_n_spans(
     count = _ffi.new("int *")
     result = _lib.tsequenceset_split_n_spans(ss_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequence_split_each_n_spans(
@@ -28372,7 +28414,7 @@ def tsequence_split_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.tsequence_split_each_n_spans(seq_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequenceset_split_each_n_spans(
@@ -28382,7 +28424,7 @@ def tsequenceset_split_each_n_spans(
     count = _ffi.new("int *")
     result = _lib.tsequenceset_split_each_n_spans(ss_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumberinst_tboxes(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[_ffi.CData, "TBox *"]:
@@ -28399,7 +28441,7 @@ def tnumberseq_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumberseq_tboxes(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumberseqset_tboxes(
@@ -28409,7 +28451,7 @@ def tnumberseqset_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumberseqset_tboxes(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumberseq_split_n_tboxes(
@@ -28419,7 +28461,7 @@ def tnumberseq_split_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumberseq_split_n_tboxes(seq_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumberseqset_split_n_tboxes(
@@ -28429,7 +28471,7 @@ def tnumberseqset_split_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumberseqset_split_n_tboxes(ss_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumberseq_split_each_n_tboxes(
@@ -28439,7 +28481,7 @@ def tnumberseq_split_each_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumberseq_split_each_n_tboxes(seq_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumberseqset_split_each_n_tboxes(
@@ -28449,7 +28491,7 @@ def tnumberseqset_split_each_n_tboxes(
     count = _ffi.new("int *")
     result = _lib.tnumberseqset_split_each_n_tboxes(ss_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_spans_intl(
@@ -28459,7 +28501,7 @@ def temporal_spans_intl(
     count = _ffi.new("int *")
     result = _lib.temporal_spans_intl(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_split_n_spans_intl(
@@ -28469,7 +28511,7 @@ def temporal_split_n_spans_intl(
     count = _ffi.new("int *")
     result = _lib.temporal_split_n_spans_intl(temp_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_split_each_n_spans_intl(
@@ -28479,7 +28521,7 @@ def temporal_split_each_n_spans_intl(
     count = _ffi.new("int *")
     result = _lib.temporal_split_each_n_spans_intl(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_merge_n_spans_intl(
@@ -28489,7 +28531,7 @@ def temporal_merge_n_spans_intl(
     count = _ffi.new("int *")
     result = _lib.temporal_merge_n_spans_intl(temp_converted, span_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_merge_each_n_spans_intl(
@@ -28499,7 +28541,7 @@ def temporal_merge_each_n_spans_intl(
     count = _ffi.new("int *")
     result = _lib.temporal_merge_each_n_spans_intl(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_merge_query_spans_intl(
@@ -28510,7 +28552,7 @@ def temporal_merge_query_spans_intl(
     count = _ffi.new("int *")
     result = _lib.temporal_merge_query_spans_intl(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_tboxes_intl(
@@ -28520,7 +28562,7 @@ def tnumber_tboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tnumber_tboxes_intl(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_split_n_tboxes_intl(
@@ -28530,7 +28572,7 @@ def tnumber_split_n_tboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tnumber_split_n_tboxes_intl(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_split_each_n_tboxes_intl(
@@ -28540,7 +28582,7 @@ def tnumber_split_each_n_tboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tnumber_split_each_n_tboxes_intl(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_merge_n_tboxes_intl(
@@ -28550,7 +28592,7 @@ def tnumber_merge_n_tboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tnumber_merge_n_tboxes_intl(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_merge_each_n_tboxes_intl(
@@ -28560,7 +28602,7 @@ def tnumber_merge_each_n_tboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tnumber_merge_each_n_tboxes_intl(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_merge_query_tboxes_intl(
@@ -28571,7 +28613,7 @@ def tnumber_merge_query_tboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tnumber_merge_query_tboxes_intl(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_end_inst(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "const TInstant *"]:
@@ -28674,7 +28716,7 @@ def temporal_values_p(
     count = _ffi.new("int *")
     result = _lib.temporal_values_p(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Annotated[int, "Datum"] | None:
@@ -28694,7 +28736,7 @@ def temporal_values(
     count = _ffi.new("int *")
     result = _lib.temporal_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tinstant_hash(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[int, "uint32_t"]:
@@ -28744,7 +28786,7 @@ def tinstant_timestamps(
     count = _ffi.new("int *")
     result = _lib.tinstant_timestamps(inst_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tinstant_value_p(inst: Annotated[_ffi.CData, "const TInstant *"]) -> Annotated[int, "Datum"]:
@@ -28781,7 +28823,7 @@ def tinstant_values_p(
     count = _ffi.new("int *")
     result = _lib.tinstant_values_p(inst_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_set_span(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Span *"]:
@@ -28901,7 +28943,7 @@ def tsequence_segments(
     count = _ffi.new("int *")
     result = _lib.tsequence_segments(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tsequence_seqs(
@@ -28935,7 +28977,7 @@ def tsequence_timestamps(
     count = _ffi.new("int *")
     result = _lib.tsequence_timestamps(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequence_value_at_timestamptz(
@@ -28958,7 +29000,7 @@ def tsequence_values_p(
     count = _ffi.new("int *")
     result = _lib.tsequence_values_p(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequenceset_duration(
@@ -29066,7 +29108,7 @@ def tsequenceset_segments(
     count = _ffi.new("int *")
     result = _lib.tsequenceset_segments(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tsequenceset_sequences_p(
@@ -29111,7 +29153,7 @@ def tsequenceset_timestamps(
     count = _ffi.new("int *")
     result = _lib.tsequenceset_timestamps(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tsequenceset_value_at_timestamptz(
@@ -29154,7 +29196,7 @@ def tsequenceset_values_p(
     count = _ffi.new("int *")
     result = _lib.tsequenceset_values_p(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_restart(temp: Annotated[_ffi.CData, "Temporal *"], count: int) -> Annotated[None, "void"]:
@@ -29189,7 +29231,7 @@ def temporal_unnest(
     count = _ffi.new("int *")
     result = _lib.temporal_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def tinstant_shift_time(
@@ -30742,7 +30784,7 @@ def span_bins(
     count = _ffi.new("int *")
     result = _lib.span_bins(s_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def spanset_bins(
@@ -30754,7 +30796,7 @@ def spanset_bins(
     count = _ffi.new("int *")
     result = _lib.spanset_bins(ss_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def temporal_time_bins_intl(
@@ -30773,7 +30815,7 @@ def temporal_time_bins_intl(
         temp_converted, duration_converted, torigin_converted, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_value_bins(
@@ -30785,7 +30827,7 @@ def tnumber_value_bins(
     count = _ffi.new("int *")
     result = _lib.tnumber_value_bins(temp_converted, vsize_converted, vorigin_converted, border_inc, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_value_time_boxes(
@@ -30815,7 +30857,7 @@ def tnumber_value_time_boxes(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_value_split(
@@ -30828,7 +30870,7 @@ def tnumber_value_split(
     count = _ffi.new("int *")
     result = _lib.tnumber_value_split(temp_converted, vsize_converted, vorigin_converted, border_inc, bins, count)
     _check_error()
-    return result if result != _ffi.NULL else None, bins[0], count[0]
+    return _own_elements(result, count[0]), _own(bins[0], _lib.meos_free), count[0]
 
 
 def tbox_value_time_tile(
@@ -30893,7 +30935,7 @@ def tbox_value_time_tiles(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tnumber_value_time_split(
@@ -30932,7 +30974,12 @@ def tnumber_value_time_split(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, value_bins[0], time_bins[0], count[0]
+    return (
+        _own_elements(result, count[0]),
+        _own(value_bins[0], _lib.meos_free),
+        _own(time_bins[0], _lib.meos_free),
+        count[0],
+    )
 
 
 def meos_proj_get_context() -> Annotated[_ffi.CData, "struct pj_ctx *"]:
@@ -32385,7 +32432,7 @@ def tgeoseq_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeoseq_stboxes(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeoseq_split_n_stboxes(
@@ -32395,7 +32442,7 @@ def tgeoseq_split_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeoseq_split_n_stboxes(seq_converted, max_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeoseq_split_each_n_stboxes(
@@ -32405,7 +32452,7 @@ def tgeoseq_split_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeoseq_split_each_n_stboxes(seq_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpointseqset_azimuth(ss: Annotated[_ffi.CData, "const TSequenceSet *"]) -> Annotated[_ffi.CData, "TSequenceSet *"]:
@@ -32449,7 +32496,7 @@ def tgeoseqset_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeoseqset_stboxes(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeoseqset_split_n_stboxes(
@@ -32459,7 +32506,7 @@ def tgeoseqset_split_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeoseqset_split_n_stboxes(ss_converted, max_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeoseqset_split_each_n_stboxes(
@@ -32469,7 +32516,7 @@ def tgeoseqset_split_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.tgeoseqset_split_each_n_stboxes(ss_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_stboxes_intl(
@@ -32479,7 +32526,7 @@ def tgeo_stboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tgeo_stboxes_intl(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_split_n_stboxes_intl(
@@ -32489,7 +32536,7 @@ def tgeo_split_n_stboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tgeo_split_n_stboxes_intl(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_split_each_n_stboxes_intl(
@@ -32499,7 +32546,7 @@ def tgeo_split_each_n_stboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tgeo_split_each_n_stboxes_intl(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_merge_n_stboxes_intl(
@@ -32509,7 +32556,7 @@ def tgeo_merge_n_stboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tgeo_merge_n_stboxes_intl(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_merge_each_n_stboxes_intl(
@@ -32519,7 +32566,7 @@ def tgeo_merge_each_n_stboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tgeo_merge_each_n_stboxes_intl(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tgeo_merge_query_stboxes_intl(
@@ -32530,7 +32577,7 @@ def tgeo_merge_query_stboxes_intl(
     count = _ffi.new("int *")
     result = _lib.tgeo_merge_query_stboxes_intl(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpoint_get_coord(
@@ -32597,7 +32644,7 @@ def tpointseq_make_simple(
     count = _ffi.new("int *")
     result = _lib.tpointseq_make_simple(seq_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tspatialseq_set_srid(seq: Annotated[_ffi.CData, "TSequence *"], srid: int) -> Annotated[None, "void"]:
@@ -32614,7 +32661,7 @@ def tpointseqset_make_simple(
     count = _ffi.new("int *")
     result = _lib.tpointseqset_make_simple(ss_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tspatialseqset_set_srid(ss: Annotated[_ffi.CData, "TSequenceSet *"], srid: int) -> Annotated[None, "void"]:
@@ -32810,7 +32857,7 @@ def json_array_elements(js: str) -> tuple[Annotated[_ffi.CData, "text **"], Anno
     count = _ffi.new("int *")
     result = _lib.json_array_elements(js_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def json_array_elements_text(js: str) -> tuple[Annotated[_ffi.CData, "text **"], Annotated[_ffi.CData, "int"]]:
@@ -32818,7 +32865,7 @@ def json_array_elements_text(js: str) -> tuple[Annotated[_ffi.CData, "text **"],
     count = _ffi.new("int *")
     result = _lib.json_array_elements_text(js_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def json_array_length(js: str) -> Annotated[int, "int"]:
@@ -32836,7 +32883,7 @@ def json_each(
     count = _ffi.new("int *")
     result = _lib.json_each(js_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def json_each_text(
@@ -32847,7 +32894,7 @@ def json_each_text(
     count = _ffi.new("int *")
     result = _lib.json_each_text(js_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def json_extract_path(js: str, path_elems: list[str | None]) -> Annotated[str, "text *"]:
@@ -32891,7 +32938,7 @@ def json_object_keys(js: str) -> tuple[Annotated[_ffi.CData, "text **"], Annotat
     count = _ffi.new("int *")
     result = _lib.json_object_keys(js_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def json_typeof(js: str) -> Annotated[str, "text *"]:
@@ -32944,7 +32991,7 @@ def jsonb_array_elements(
     count = _ffi.new("int *")
     result = _lib.jsonb_array_elements(jb_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def jsonb_array_elements_text(
@@ -32954,7 +33001,7 @@ def jsonb_array_elements_text(
     count = _ffi.new("int *")
     result = _lib.jsonb_array_elements_text(jb_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def jsonb_array_length(jb: Annotated[_ffi.CData, "const Jsonb *"]) -> Annotated[int, "int"]:
@@ -32972,7 +33019,7 @@ def jsonb_each(
     count = _ffi.new("int *")
     result = _lib.jsonb_each(jb_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def jsonb_each_text(
@@ -32983,7 +33030,7 @@ def jsonb_each_text(
     count = _ffi.new("int *")
     result = _lib.jsonb_each_text(jb_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def jsonb_exists(jb: Annotated[_ffi.CData, "const Jsonb *"], key: str) -> Annotated[bool, "bool"]:
@@ -33071,7 +33118,7 @@ def jsonb_object_keys(
     count = _ffi.new("int *")
     result = _lib.jsonb_object_keys(jb_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def json_strip_nulls(js: str, strip_in_arrays: bool) -> Annotated[str, "text *"]:
@@ -33307,7 +33354,7 @@ def jsonb_path_query_all(
     count = _ffi.new("int *")
     result = _lib.jsonb_path_query_all(jb_converted, jp_converted, vars_converted, silent, tz, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def jsonb_path_query_array(
@@ -33436,7 +33483,7 @@ def jsonbset_values(
     count = _ffi.new("int *")
     result = _lib.jsonbset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def concat_jsonb_jsonbset(
@@ -33541,7 +33588,7 @@ def jsonbset_exists(
     count = _ffi.new("int *")
     result = _lib.jsonbset_exists(set_converted, key_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def jsonbset_exists_array(
@@ -33552,7 +33599,7 @@ def jsonbset_exists_array(
     rescount = _ffi.new("int *")
     result = _lib.jsonbset_exists_array(set_converted, keys_converted, len(keys), any, rescount)
     _check_error()
-    return result if result != _ffi.NULL else None, rescount[0]
+    return _own(result, _lib.meos_free), rescount[0]
 
 
 def jsonbset_set(
@@ -33727,7 +33774,7 @@ def jsonbset_path_exists(
     count = _ffi.new("int *")
     result = _lib.jsonbset_path_exists(set_converted, jp_converted, vars_converted, silent, tz, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def jsonbset_path_match(
@@ -33743,7 +33790,7 @@ def jsonbset_path_match(
     count = _ffi.new("int *")
     result = _lib.jsonbset_path_match(set_converted, jp_converted, vars_converted, silent, tz, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def jsonbset_path_query_array(
@@ -33833,7 +33880,7 @@ def jsonbset_path_exists_intl(
     count = _ffi.new("int *")
     result = _lib.jsonbset_path_exists_intl(set_converted, jp_converted, vars_converted, silent, tz, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def jsonbset_path_match_intl(
@@ -33849,7 +33896,7 @@ def jsonbset_path_match_intl(
     count = _ffi.new("int *")
     result = _lib.jsonbset_path_match_intl(set_converted, jp_converted, vars_converted, silent, tz, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def jsonbset_set_intl(
@@ -34111,7 +34158,7 @@ def tjsonb_values(
     count = _ffi.new("int *")
     result = _lib.tjsonb_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tjsonb_unnest(
@@ -34122,7 +34169,7 @@ def tjsonb_unnest(
     count = _ffi.new("int *")
     result = _lib.tjsonb_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def concat_jsonb_tjsonb(
@@ -35023,14 +35070,14 @@ def npointarr_as_ewkt(nparr: list[Annotated[_ffi.CData, "Npoint *"]], maxdd: int
     nparr_converted = [_ffi.cast("Npoint *", x) for x in nparr]
     result = _lib.npointarr_as_ewkt(nparr_converted, len(nparr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(nparr))
 
 
 def npointarr_as_text(nparr: list[Annotated[_ffi.CData, "Npoint *"]], maxdd: int) -> Annotated[_ffi.CData, "char **"]:
     nparr_converted = [_ffi.cast("Npoint *", x) for x in nparr]
     result = _lib.npointarr_as_text(nparr_converted, len(nparr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(nparr))
 
 
 def npoint_as_wkb(np: Annotated[_ffi.CData, "const Npoint *"], variant: int) -> bytes:
@@ -35605,7 +35652,7 @@ def npointset_values(
     count = _ffi.new("int *")
     result = _lib.npointset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def contained_npoint_set(
@@ -35822,7 +35869,7 @@ def tnpoint_positions(
     count = _ffi.new("int *")
     result = _lib.tnpoint_positions(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tnpoint_route(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "int64_t"]:
@@ -35897,7 +35944,7 @@ def tnpoint_values(
     count = _ffi.new("int *")
     result = _lib.tnpoint_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tnpoint_unnest(
@@ -35908,7 +35955,7 @@ def tnpoint_unnest(
     count = _ffi.new("int *")
     result = _lib.tnpoint_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tnpoint_twcentroid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
@@ -37096,7 +37143,7 @@ def pcpatch_points(
     count = _ffi.new("int *")
     result = _lib.pcpatch_points(pa_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def pcpatch_hash(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "uint32_t"]:
@@ -37267,7 +37314,7 @@ def pcpointset_values(
     count = _ffi.new("int *")
     result = _lib.pcpointset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def contains_set_pcpoint(
@@ -37413,7 +37460,7 @@ def pcpatchset_values(
     count = _ffi.new("int *")
     result = _lib.pcpatchset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def contains_set_pcpatch(
@@ -37652,7 +37699,7 @@ def tpointcloud_tpcboxes(
     count = _ffi.new("int *")
     result = _lib.tpointcloud_tpcboxes(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpointcloud_split_n_tpcboxes(
@@ -37662,7 +37709,7 @@ def tpointcloud_split_n_tpcboxes(
     count = _ffi.new("int *")
     result = _lib.tpointcloud_split_n_tpcboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpointcloud_split_each_n_tpcboxes(
@@ -37672,7 +37719,7 @@ def tpointcloud_split_each_n_tpcboxes(
     count = _ffi.new("int *")
     result = _lib.tpointcloud_split_each_n_tpcboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpointcloud_merge_n_tpcboxes(
@@ -37682,7 +37729,7 @@ def tpointcloud_merge_n_tpcboxes(
     count = _ffi.new("int *")
     result = _lib.tpointcloud_merge_n_tpcboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpointcloud_merge_query_tpcboxes(
@@ -37693,7 +37740,7 @@ def tpointcloud_merge_query_tpcboxes(
     count = _ffi.new("int *")
     result = _lib.tpointcloud_merge_query_tpcboxes(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpointcloud_merge_each_n_tpcboxes(
@@ -37703,7 +37750,7 @@ def tpointcloud_merge_each_n_tpcboxes(
     count = _ffi.new("int *")
     result = _lib.tpointcloud_merge_each_n_tpcboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tpcbox_hasx(bbox: Annotated[_ffi.CData, "const TPCBox *"]) -> Annotated[bool, "bool"]:
@@ -38410,7 +38457,7 @@ def tpcpoint_values(
     count = _ffi.new("int *")
     result = _lib.tpcpoint_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tpcpoint_unnest(
@@ -38421,7 +38468,7 @@ def tpcpoint_unnest(
     count = _ffi.new("int *")
     result = _lib.tpcpoint_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tpcpoint_value_at_timestamptz(
@@ -38574,7 +38621,7 @@ def tpcpatch_values(
     count = _ffi.new("int *")
     result = _lib.tpcpatch_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tpcpatch_unnest(
@@ -38585,7 +38632,7 @@ def tpcpatch_unnest(
     count = _ffi.new("int *")
     result = _lib.tpcpatch_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tpcpatch_value_at_timestamptz(
@@ -39948,7 +39995,7 @@ def posearr_as_ewkt(
     posearr_converted = [_ffi.cast("struct Pose *", x) for x in posearr]
     result = _lib.posearr_as_ewkt(posearr_converted, len(posearr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(posearr))
 
 
 def posearr_as_text(
@@ -39957,7 +40004,7 @@ def posearr_as_text(
     posearr_converted = [_ffi.cast("struct Pose *", x) for x in posearr]
     result = _lib.posearr_as_text(posearr_converted, len(posearr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(posearr))
 
 
 def pose_as_wkb(pose: Annotated[_ffi.CData, "const struct Pose *"], variant: int) -> bytes:
@@ -40327,7 +40374,7 @@ def pose_quaternion(
     count = _ffi.new("int *")
     result = _lib.pose_quaternion(pose_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def pose_ypr(
@@ -40337,7 +40384,7 @@ def pose_ypr(
     count = _ffi.new("int *")
     result = _lib.pose_ypr(pose_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def pose_yaw(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[float, "double"]:
@@ -40410,7 +40457,7 @@ def posearr_round(
     posearr_converted = [_ffi.cast("struct Pose *", x) for x in posearr]
     result = _lib.posearr_round(posearr_converted, len(posearr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(posearr))
 
 
 def pose_set_srid(
@@ -40629,7 +40676,7 @@ def poseset_values(
     count = _ffi.new("int *")
     result = _lib.poseset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def contained_pose_set(
@@ -40926,7 +40973,7 @@ def tpose_values(
     count = _ffi.new("int *")
     result = _lib.tpose_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tpose_unnest(
@@ -40937,7 +40984,7 @@ def tpose_unnest(
     count = _ffi.new("int *")
     result = _lib.tpose_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tpose_at_elevation(
@@ -41445,7 +41492,7 @@ def posechainarr_as_ewkt(
     posechainarr_converted = [_ffi.cast("struct PoseChain *", x) for x in posechainarr]
     result = _lib.posechainarr_as_ewkt(posechainarr_converted, len(posechainarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(posechainarr))
 
 
 def posechainarr_as_text(
@@ -41454,7 +41501,7 @@ def posechainarr_as_text(
     posechainarr_converted = [_ffi.cast("struct PoseChain *", x) for x in posechainarr]
     result = _lib.posechainarr_as_text(posechainarr_converted, len(posechainarr), maxdd)
     _check_error()
-    return result if result != _ffi.NULL else None
+    return _own_elements(result, len(posechainarr))
 
 
 def posechain_as_ewkb(pc: Annotated[_ffi.CData, "const struct PoseChain *"], variant: int) -> bytes:
@@ -41653,7 +41700,7 @@ def posechain_poses(
     count = _ffi.new("int *")
     result = _lib.posechain_poses(pc_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def posechain_hash(pc: Annotated[_ffi.CData, "const struct PoseChain *"]) -> Annotated[int, "uint32_t"]:
@@ -41914,7 +41961,7 @@ def posechainset_values(
     count = _ffi.new("int *")
     result = _lib.posechainset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def contained_posechain_set(
@@ -42169,7 +42216,7 @@ def tposechain_values(
     count = _ffi.new("int *")
     result = _lib.tposechain_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def tposechain_unnest(
@@ -42180,7 +42227,7 @@ def tposechain_unnest(
     count = _ffi.new("int *")
     result = _lib.tposechain_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def tposechain_rotate(
@@ -42793,7 +42840,7 @@ def quadbin_cell_to_tile(cell: int) -> tuple[Annotated[_ffi.CData, "int *"], Ann
     count = _ffi.new("int *")
     result = _lib.quadbin_cell_to_tile(cell_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def quadbin_get_resolution(cell: int) -> Annotated[int, "uint32_t"]:
@@ -42819,7 +42866,7 @@ def quadbin_cell_to_children(
     count = _ffi.new("int *")
     result = _lib.quadbin_cell_to_children(cell_converted, resolution_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def quadbin_cell_sibling(cell: int, direction: str) -> Annotated[int, "Quadbin"] | None:
@@ -42837,7 +42884,7 @@ def quadbin_k_ring(cell: int, k: int) -> tuple[Annotated[_ffi.CData, "Quadbin *"
     count = _ffi.new("int *")
     result = _lib.quadbin_k_ring(cell_converted, k, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def quadbin_point_to_cell(longitude: float, latitude: float, resolution: int) -> Annotated[int, "Quadbin"]:
@@ -43082,7 +43129,7 @@ def quadbinset_values(
     count = _ffi.new("int *")
     result = _lib.quadbinset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def contained_quadbin_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
@@ -43300,7 +43347,7 @@ def tquadbin_values(
     count = _ffi.new("int *")
     result = _lib.tquadbin_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def tquadbin_unnest(
@@ -43311,7 +43358,7 @@ def tquadbin_unnest(
     count = _ffi.new("int *")
     result = _lib.tquadbin_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def tquadbin_value_at_timestamptz(
@@ -43555,7 +43602,7 @@ def tgeogpoint_quadbin_split(
     count = _ffi.new("int *")
     result = _lib.tgeogpoint_quadbin_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
-    return result if result != _ffi.NULL else None, cells[0], count[0]
+    return _own_elements(result, count[0]), _own(cells[0], _lib.meos_free), count[0]
 
 
 def tgeompoint_quadbin_split(
@@ -43567,7 +43614,7 @@ def tgeompoint_quadbin_split(
     count = _ffi.new("int *")
     result = _lib.tgeompoint_quadbin_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
-    return result if result != _ffi.NULL else None, cells[0], count[0]
+    return _own_elements(result, count[0]), _own(cells[0], _lib.meos_free), count[0]
 
 
 def tquadbin_cell_to_quadkey(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[_ffi.CData, "Temporal *"]:
@@ -44304,7 +44351,7 @@ def raster_dump_as_polygons(
     count = _ffi.new("int *")
     result = _lib.raster_dump_as_polygons(rast_converted, band, exclude_nodata, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_counted(result, count[0], _lib.geomval_arr_free), count[0]
 
 
 def raster_dump_values(
@@ -44315,7 +44362,7 @@ def raster_dump_values(
     count = _ffi.new("int *")
     result = _lib.raster_dump_values(rast_converted, band, exclude_nodata, nodata, count)
     _check_error()
-    return result if result != _ffi.NULL else None, nodata[0], count[0]
+    return _own(result, _lib.meos_free), _own(nodata[0], _lib.meos_free), count[0]
 
 
 def raster_pixel_as_points(
@@ -44325,7 +44372,7 @@ def raster_pixel_as_points(
     count = _ffi.new("int *")
     result = _lib.raster_pixel_as_points(rast_converted, band, exclude_nodata, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_counted(result, count[0], _lib.pixel_arr_free), count[0]
 
 
 def raster_summary_stats(
@@ -44357,7 +44404,7 @@ def raster_value_count(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def raster_set_values(
@@ -45639,7 +45686,7 @@ def trgeometry_values(
     count = _ffi.new("int *")
     result = _lib.trgeometry_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own_elements(result, count[0]), count[0]
 
 
 def trgeometry_unnest(
@@ -45650,7 +45697,7 @@ def trgeometry_unnest(
     count = _ffi.new("int *")
     result = _lib.trgeometry_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own_elements(values[0], count[0]), count[0]
 
 
 def trgeometry_value_n(
@@ -45727,7 +45774,7 @@ def trgeometry_space_boxes(
         temp_converted, xsize, ysize, zsize, sorigin_converted, bitmatrix, border_inc, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_time_boxes(
@@ -45747,7 +45794,7 @@ def trgeometry_time_boxes(
         temp_converted, duration_converted, torigin_converted, bitmatrix, border_inc, zone_converted, count
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_space_time_boxes(
@@ -45782,7 +45829,7 @@ def trgeometry_space_time_boxes(
         count,
     )
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_stboxes(
@@ -45792,7 +45839,7 @@ def trgeometry_stboxes(
     count = _ffi.new("int *")
     result = _lib.trgeometry_stboxes(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_split_n_stboxes(
@@ -45802,7 +45849,7 @@ def trgeometry_split_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.trgeometry_split_n_stboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_merge_each_n_stboxes(
@@ -45812,7 +45859,7 @@ def trgeometry_merge_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.trgeometry_merge_each_n_stboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_merge_n_stboxes(
@@ -45822,7 +45869,7 @@ def trgeometry_merge_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.trgeometry_merge_n_stboxes(temp_converted, box_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_merge_query_stboxes(
@@ -45833,7 +45880,7 @@ def trgeometry_merge_query_stboxes(
     count = _ffi.new("int *")
     result = _lib.trgeometry_merge_query_stboxes(temp_converted, query_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_split_each_n_stboxes(
@@ -45843,7 +45890,7 @@ def trgeometry_split_each_n_stboxes(
     count = _ffi.new("int *")
     result = _lib.trgeometry_split_each_n_stboxes(temp_converted, elem_count, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def trgeometry_length(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[float, "double"] | None:
@@ -46921,7 +46968,7 @@ def s2cell_cell_to_children(
     count = _ffi.new("int *")
     result = _lib.s2cell_cell_to_children(cell_converted, resolution_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def s2cell_cell_contains(cell: int, other: int) -> Annotated[bool, "bool"]:
@@ -46959,7 +47006,7 @@ def s2cell_edge_neighbors(cell: int) -> tuple[Annotated[_ffi.CData, "S2CellId *"
     count = _ffi.new("int *")
     result = _lib.s2cell_edge_neighbors(cell_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def s2cell_point_to_cell(longitude: float, latitude: float, resolution: int) -> Annotated[int, "S2CellId"]:
@@ -47180,7 +47227,7 @@ def s2cellset_values(
     count = _ffi.new("int *")
     result = _lib.s2cellset_values(s_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def contained_s2cell_set(cell: int, s: Annotated[_ffi.CData, "const Set *"]) -> Annotated[bool, "bool"]:
@@ -47398,7 +47445,7 @@ def ts2cell_values(
     count = _ffi.new("int *")
     result = _lib.ts2cell_values(temp_converted, count)
     _check_error()
-    return result if result != _ffi.NULL else None, count[0]
+    return _own(result, _lib.meos_free), count[0]
 
 
 def ts2cell_unnest(
@@ -47409,7 +47456,7 @@ def ts2cell_unnest(
     count = _ffi.new("int *")
     result = _lib.ts2cell_unnest(temp_converted, values, count)
     _check_error()
-    return result if result != _ffi.NULL else None, values[0], count[0]
+    return _own_elements(result, count[0]), _own(values[0], _lib.meos_free), count[0]
 
 
 def ts2cell_value_at_timestamptz(
@@ -47489,7 +47536,7 @@ def tgeogpoint_s2cell_split(
     count = _ffi.new("int *")
     result = _lib.tgeogpoint_s2cell_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
-    return result if result != _ffi.NULL else None, cells[0], count[0]
+    return _own_elements(result, count[0]), _own(cells[0], _lib.meos_free), count[0]
 
 
 def tgeompoint_s2cell_split(
@@ -47501,7 +47548,7 @@ def tgeompoint_s2cell_split(
     count = _ffi.new("int *")
     result = _lib.tgeompoint_s2cell_split(temp_converted, resolution_converted, border_inc, cells, count)
     _check_error()
-    return result if result != _ffi.NULL else None, cells[0], count[0]
+    return _own_elements(result, count[0]), _own(cells[0], _lib.meos_free), count[0]
 
 
 def ts2cell_at_value(temp: Annotated[_ffi.CData, "const Temporal *"], cell: int) -> Annotated[_ffi.CData, "Temporal *"]:
