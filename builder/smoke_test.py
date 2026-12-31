@@ -173,6 +173,21 @@ _rows, _n = f.raster_pixel_as_points(rast, 1, True)
 assert (_n, _rows[3].value) == (4, 7), "the pixels of a raster"
 del _rows, _last
 gc.collect()
+# A value MEOS writes through a pointer is the caller's as an answered one is
+# (params[].ownership), so it is released once nothing reads it, and outlives the value it is
+# read from and the list it is answered in
+for name in ("geoset_value_n", "ttext_value_n", "tpose_value_at_timestamptz", "tpoint_tfloat_to_geomeas"):
+    assert "return [_own(out_result[0], _lib.meos_free)]" in inspect.getsource(getattr(f, name)), (
+        f"{name} does not release the value it writes"
+    )
+_text = f.ttext_value_n(f.ttext_in('["Zürich"@2001-01-01, "b"@2001-01-02]'), 1)[0]
+_point = f.geoset_value_n(f.geomset_in('{"Point(1 1)", "Point(2 2)"}'), 2)[0]
+gc.collect()
+assert f.text_to_cstring(_text) == "Zürich", "a text went with the value it was read from"
+assert f.geo_as_text(_point, 0) == "POINT(2 2)", "a point went with the set it was read from"
+assert f.geoset_value_n(f.geomset_in('{"Point(1 1)"}'), 2) is None, "a set answers a value it does not hold"
+del _text, _point
+gc.collect()
 assert "_disown(state)" in inspect.getsource(f.spanset_union_finalfn), "the final function's state is released twice"
 # An append takes the value it appends to only with expand true (params[].ownershipWhen), so
 # with expand false the value stays the caller's, usable and released by Python

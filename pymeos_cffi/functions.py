@@ -2599,7 +2599,7 @@ def textset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotate
     result = _lib.textset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -9952,7 +9952,7 @@ def ttext_value_at_timestamptz(
     result = _lib.ttext_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -9962,7 +9962,7 @@ def ttext_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> An
     result = _lib.ttext_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -17412,7 +17412,7 @@ def geoset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotated
     result = _lib.geoset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -19092,7 +19092,7 @@ def tpoint_tfloat_to_geomeas(
     result = _lib.tpoint_tfloat_to_geomeas(tpoint_converted, measure_converted, segmentize, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -19228,7 +19228,7 @@ def tgeo_value_at_timestamptz(
     result = _lib.tgeo_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -19238,7 +19238,7 @@ def tgeo_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> Ann
     result = _lib.tgeo_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -22637,7 +22637,7 @@ def cbufferset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annot
     result = _lib.cbufferset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -22897,7 +22897,7 @@ def tcbuffer_value_at_timestamptz(
     result = _lib.tcbuffer_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -22909,7 +22909,7 @@ def tcbuffer_value_n(
     result = _lib.tcbuffer_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -32025,7 +32025,7 @@ def tpoint_tfloat_to_geomeas_intl(
     result = _lib.tpoint_tfloat_to_geomeas_intl(tpoint_converted, meas_converted, segmentize, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -33472,7 +33472,7 @@ def jsonbset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotat
     result = _lib.jsonbset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -34137,7 +34137,7 @@ def tjsonb_value_at_timestamptz(
     result = _lib.tjsonb_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -34147,7 +34147,7 @@ def tjsonb_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> A
     result = _lib.tjsonb_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -35641,7 +35641,7 @@ def npointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annota
     result = _lib.npointset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -35923,7 +35923,7 @@ def tnpoint_value_at_timestamptz(
     result = _lib.tnpoint_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -35933,7 +35933,7 @@ def tnpoint_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> 
     result = _lib.tnpoint_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -37303,7 +37303,7 @@ def pcpointset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annot
     result = _lib.pcpointset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -37449,7 +37449,7 @@ def pcpatchset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annot
     result = _lib.pcpatchset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -38446,7 +38446,7 @@ def tpcpoint_value_n(
     result = _lib.tpcpoint_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -38480,7 +38480,7 @@ def tpcpoint_value_at_timestamptz(
     result = _lib.tpcpoint_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -38610,7 +38610,7 @@ def tpcpatch_value_n(
     result = _lib.tpcpatch_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -38644,7 +38644,7 @@ def tpcpatch_value_at_timestamptz(
     result = _lib.tpcpatch_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -40665,7 +40665,7 @@ def poseset_value_n(s: Annotated[_ffi.CData, "const Set *"], n: int) -> Annotate
     result = _lib.poseset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -40952,7 +40952,7 @@ def tpose_value_at_timestamptz(
     result = _lib.tpose_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -40962,7 +40962,7 @@ def tpose_value_n(temp: Annotated[_ffi.CData, "const Temporal *"], n: int) -> An
     result = _lib.tpose_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -41950,7 +41950,7 @@ def posechainset_value_n(
     result = _lib.posechainset_value_n(s_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -42193,7 +42193,7 @@ def tposechain_value_at_timestamptz(
     result = _lib.tposechain_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -42205,7 +42205,7 @@ def tposechain_value_n(
     result = _lib.tposechain_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -45708,7 +45708,7 @@ def trgeometry_value_n(
     result = _lib.trgeometry_value_n(temp_converted, n, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
@@ -45721,7 +45721,7 @@ def trgeometry_value_at_timestamptz(
     result = _lib.trgeometry_value_at_timestamptz(temp_converted, t_converted, strict, out_result)
     _check_error()
     if result:
-        return out_result if out_result != _ffi.NULL else None
+        return [_own(out_result[0], _lib.meos_free)]
     return None
 
 
