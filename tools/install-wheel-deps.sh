@@ -65,7 +65,7 @@ mkdir -p "$work"
 build_release() {
   local name=$1 url=$2 sha=$3
   shift 3
-  curl -fsSL --retry 3 -o "$work/$name.tar.gz" "$url"
+  curl -fsSL --retry 8 -o "$work/$name.tar.gz" "$url"
   # sha256sum on Linux and Windows, shasum on macOS: the same check, by whichever the runner has
   if command -v sha256sum >/dev/null; then
     echo "$sha  $work/$name.tar.gz" | sha256sum -c -
@@ -100,7 +100,7 @@ if [ "$(uname -s)" = Linux ]; then
   ldconfig
 fi
 
-curl -fsSL --retry 3 -o "$work/build-gdal.sh" \
+curl -fsSL --retry 8 -o "$work/build-gdal.sh" \
   "https://raw.githubusercontent.com/MobilityDB/MEOS-API/$MEOS_API_SHA/.github/actions/provision-meos/build-gdal.sh"
 CMAKE_PREFIX_PATH="$prefix" bash "$work/build-gdal.sh" "$prefix"
 

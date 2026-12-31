@@ -198,7 +198,7 @@ jobs:
 
       - name: Build GDAL without GEOS
         run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/build-gdal.sh" \
+          curl -fsSL --retry 8 -o "$RUNNER_TEMP/build-gdal.sh" \
             "https://raw.githubusercontent.com/MobilityDB/MEOS-API/$MEOS_API_SHA/.github/actions/provision-meos/build-gdal.sh"
           CMAKE_PREFIX_PATH="$CONDA_PREFIX" bash "$RUNNER_TEMP/build-gdal.sh" "$CONDA_PREFIX"
           if otool -L "$CONDA_PREFIX"/lib/libgdal.*.dylib | grep -i geos; then
