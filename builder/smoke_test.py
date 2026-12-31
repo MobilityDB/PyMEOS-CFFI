@@ -155,6 +155,24 @@ assert "_own(result, _lib.skiplist_free)" in inspect.getsource(f.temporal_tcount
 assert "_own(result, _lib.rtree_free)" in inspect.getsource(f.rtree_create_stbox), (
     "an RTree is not released by rtree_free"
 )
+# An array the caller owns is released too: its block once nothing reads it, the values an array
+# of pointers holds each on its own, and an array holding allocations by the function the
+# catalog states for it (shape.arrayReturn.releasedBy)
+assert "_own(result, _lib.meos_free), count[0]" in inspect.getsource(f.spanset_spans), "an array is not released"
+assert "_own_elements(result, count[0])" in inspect.getsource(f.temporal_instants), "its instants are not released"
+assert "_own_counted(result, count[0], _lib.pixel_arr_free)" in inspect.getsource(f.raster_pixel_as_points), (
+    "an array of pixels is not released by pixel_arr_free"
+)
+assert "_own(times[0], _lib.meos_free)" in inspect.getsource(f.tpoint_coords), "a filled array is not released"
+_insts, _n = f.temporal_instants(f.tint_in("[1@2001-01-01, 2@2001-01-02, 3@2001-01-03]"))
+_last = _insts[-1]
+del _insts
+gc.collect()
+assert (_n, f.tint_start_value(f._ffi.cast("Temporal *", _last))) == (3, 3), "an instant went with its array"
+_rows, _n = f.raster_pixel_as_points(rast, 1, True)
+assert (_n, _rows[3].value) == (4, 7), "the pixels of a raster"
+del _rows, _last
+gc.collect()
 assert "_disown(state)" in inspect.getsource(f.spanset_union_finalfn), "the final function's state is released twice"
 # An append takes the value it appends to only with expand true (params[].ownershipWhen), so
 # with expand false the value stays the caller's, usable and released by Python
@@ -223,7 +241,7 @@ assert f.pcpoint_get_x(f.pcpoint_make(1, [1.0, 2.0, 3.0])) == 1.0, "the point lo
 # The coordinates and the timestamps of the instants of a temporal point come back as arrays
 _trip = f.tgeompoint_in("SRID=4326;[Point(4.35 50.85)@2025-01-01, Point(4.36 50.86)@2025-01-02]")
 _x, _y, _z, _times, _count = f.tpoint_coords(_trip)
-assert _count == 2 and _z == f._ffi.NULL, f"tpoint_coords counts {_count} instants"
+assert _count == 2 and _z is None, f"tpoint_coords counts {_count} instants"
 assert f._ffi.unpack(_x, 2) == [4.35, 4.36] and f._ffi.unpack(_y, 2) == [50.85, 50.86], "tpoint_coords moved a point"
 assert _times[1] - _times[0] == 86400000000, "tpoint_coords moved an instant"
 # A transformation reads the PROJ database and the table of reference systems, which a wheel bundles

@@ -207,8 +207,9 @@ def check_modifiers(functions: list[str]) -> None:
 # Who releases a value is the catalog's (MEOS-API parser/ownership.py): ``release`` of a
 # caller-owned result, the function releasing it whole, meos_free for a value of one
 # allocation, and ``params[].ownership`` of an argument the call frees ("freed") or replaces
-# by its result ("replaced"). A result stating no release (a skip list, a raster, an array
-# read as views into it) is not released (#unreleased_types reports them). A string or a
+# by its result ("replaced"). An array, whose ``shape`` states its length, is released as
+# #owned_arrays reads it. Any other result stating no release is not released
+# (#unreleased_types reports them). A string or a
 # byte buffer is copied and freed with meos_free already (_take_string, _take_bytes).
 def result_release(entry: dict, declared: set[str]) -> str | None:
     """The function releasing the result of ``entry`` when Python collects it, or None"""
@@ -219,6 +220,38 @@ def result_release(entry: dict, declared: set[str]) -> str | None:
         return None
     # A releaser the installed headers do not declare has no wrapper to call
     return release if release in declared else None
+
+
+def owned_arrays(entry: dict, declared: set[str]) -> dict[str, tuple[str, bool, str | None]]:
+    """The arrays ``entry`` hands its caller (``ownership`` caller), the one it answers under
+    the name "" and each one it fills (``shape.outputArrays``) under its parameter, as
+    #_emit_array_copy of MEOS.NET's tools/codegen.py releases both: the parameter holding the
+    length, whether the elements are pointers, each released on its own, and the function
+    releasing the array given its length (``releasedBy``), None for meos_free"""
+    if entry.get("ownership") != "caller":
+        return {}
+    shape = entry.get("shape") or {}
+    answered = shape.get("arrayReturn")
+    arrays = {}
+    if answered:
+        release = (answered.get("releasedBy") or {}).get("function")
+        if release is None or release in declared:
+            pointers = entry["returnType"]["canonical"].count("*") > 1
+            arrays[""] = (answered["lengthFrom"]["name"], pointers, release)
+    canonical = {p["name"]: p["canonical"] for p in entry["params"]}
+    for filled in shape.get("outputArrays") or []:
+        length = (filled.get("lengthFrom") or answered["lengthFrom"])["name"]
+        arrays[filled["param"]] = (length, canonical[filled["param"]].count("*") > 2, None)
+    return arrays
+
+
+def owned_array(value: str, length: str, pointers: bool, release: str | None) -> str:
+    """The expression of an array of #owned_arrays held in ``value``, of ``length`` elements"""
+    if pointers:
+        return f"_own_elements({value}, {length})"
+    if release is not None:
+        return f"_own_counted({value}, {length}, _lib.{release})"
+    return f"_own({value}, _lib.meos_free)"
 
 
 def consumed_parameters(entry: dict) -> dict[str, str | None]:
@@ -246,7 +279,8 @@ def unreleased_types(idl: dict, declared: set[str]) -> dict[str, int]:
         if entry["name"] not in declared or entry.get("ownership") != "caller":
             continue
         canonical = " ".join(entry["returnType"]["canonical"].split())
-        if canonical.replace(" ", "") not in ("char*", "uint8_t*") and result_release(entry, declared) is None:
+        released = result_release(entry, declared) is not None or "" in owned_arrays(entry, declared)
+        if canonical.replace(" ", "") not in ("char*", "uint8_t*") and not released:
             result[canonical] = result.get(canonical, 0) + 1
     return result
 
@@ -306,6 +340,7 @@ def build_pymeos_functions(idl_path="builder/meos-idl.json", header_path="builde
                 release=result_release(entry, declared),
                 consumed=consumed_parameters(entry),
                 kept=borrowed_parameters(entry),
+                arrays=owned_arrays(entry, declared),
                 types=types,
             )
             file.write(function_string)
@@ -907,6 +942,7 @@ def build_function_string(
     release: str | None = None,
     consumed: dict[str, str | None] | None = None,
     kept: list[str] | None = None,
+    arrays: dict[str, tuple[str, bool, str | None]] | None = None,
     types: CatalogTypes | None = None,
 ) -> str:
     # Check if there is a result param, i.e., output parameters that are the actual
@@ -932,6 +968,14 @@ def build_function_string(
     for p in out_params:
         if p.name == "result":
             p.name = "result_out"
+
+    # The expression of each array the caller owns, its length read where MEOS writes it or
+    # from the argument MEOS reads it of
+    lengths = {p.name: f"{p.name}[0]" if p in out_params else p.converted_name for p in parameters}
+    owned = {
+        name: owned_array(f"{name}[0]" if name else "result", lengths[length], pointers, by)
+        for name, (length, pointers, by) in (arrays or {}).items()
+    }
 
     # Create wrapper function parameter list
     params = ", ".join(f"{p.name}: {p.ptype}" for p in parameters if p not in out_params and not p.derived)
@@ -1015,6 +1059,8 @@ def build_function_string(
             )
         elif release is not None and return_type.conversion is None:
             result_manipulation = (result_manipulation or "") + f"    return _own(result, _lib.{release})"
+        elif "" in owned and return_type.conversion is None:
+            result_manipulation = (result_manipulation or "") + f"    return {owned['']}"
         elif return_type.ctype.rstrip().endswith("*"):
             result_manipulation = (result_manipulation or "") + "    return result if result != _ffi.NULL else None"
         else:
@@ -1055,7 +1101,7 @@ def build_function_string(
     ):
         out_params = []
     out_types = [p.get_ptype_without_pointers() for p in out_params]
-    out_values = [f"{p.name}[0]" for p in out_params]
+    out_values = [owned.get(p.name, f"{p.name}[0]") for p in out_params]
 
     if out_params and result_manipulation is None:
         # A void function answers only through its output params, so they alone
