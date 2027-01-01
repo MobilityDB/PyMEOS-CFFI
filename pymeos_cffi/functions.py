@@ -22866,6 +22866,16 @@ def union_set_cbuffer(
     return _own(result, _lib.meos_free)
 
 
+def distance_set_cbuffer(
+    s: Annotated[_ffi.CData, "const Set *"], cb: Annotated[_ffi.CData, "const struct Cbuffer *"]
+) -> Annotated[float, "double"]:
+    s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
+    cb_converted = _ffi.cast("const struct Cbuffer *", cb) if cb is not None else _ffi.NULL
+    result = _lib.distance_set_cbuffer(s_converted, cb_converted)
+    _check_error()
+    return result
+
+
 def distance_cbufferset_cbufferset(
     s1: Annotated[_ffi.CData, "const Set *"], s2: Annotated[_ffi.CData, "const Set *"]
 ) -> Annotated[float, "double"]:
@@ -35870,6 +35880,16 @@ def union_set_npoint(
     return _own(result, _lib.meos_free)
 
 
+def distance_set_npoint(
+    s: Annotated[_ffi.CData, "const Set *"], np: Annotated[_ffi.CData, "const Npoint *"]
+) -> Annotated[float, "double"]:
+    s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
+    np_converted = _ffi.cast("const Npoint *", np) if np is not None else _ffi.NULL
+    result = _lib.distance_set_npoint(s_converted, np_converted)
+    _check_error()
+    return result
+
+
 def distance_npointset_npointset(
     s1: Annotated[_ffi.CData, "const Set *"], s2: Annotated[_ffi.CData, "const Set *"]
 ) -> Annotated[float, "double"]:
@@ -36801,6 +36821,13 @@ def pcpoint_get_pcid(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Ann
     return result
 
 
+def pcpoint_srid(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[int, "int32_t"]:
+    pt_converted = _ffi.cast("const struct Pcpoint *", pt) if pt is not None else _ffi.NULL
+    result = _lib.pcpoint_srid(pt_converted)
+    _check_error()
+    return result
+
+
 def pcpoint_hash(pt: Annotated[_ffi.CData, "const struct Pcpoint *"]) -> Annotated[int, "uint32_t"]:
     pt_converted = _ffi.cast("const struct Pcpoint *", pt) if pt is not None else _ffi.NULL
     result = _lib.pcpoint_hash(pt_converted)
@@ -37240,6 +37267,13 @@ def pcpatch_copy(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotat
 def pcpatch_get_pcid(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "uint32_t"]:
     pa_converted = _ffi.cast("const struct Pcpatch *", pa) if pa is not None else _ffi.NULL
     result = _lib.pcpatch_get_pcid(pa_converted)
+    _check_error()
+    return result
+
+
+def pcpatch_srid(pa: Annotated[_ffi.CData, "const struct Pcpatch *"]) -> Annotated[int, "int32_t"]:
+    pa_converted = _ffi.cast("const struct Pcpatch *", pa) if pa is not None else _ffi.NULL
+    result = _lib.pcpatch_srid(pa_converted)
     _check_error()
     return result
 
@@ -38832,6 +38866,26 @@ def tpcpatch_minus_tpcbox_fine(
     return _own(result, _lib.meos_free)
 
 
+def tpcpatch_at_geometry(
+    temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
+    result = _lib.tpcpatch_at_geometry(temp_converted, gs_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def tpcpatch_minus_geometry(
+    temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
+    result = _lib.tpcpatch_minus_geometry(temp_converted, gs_converted)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
 def tpcpatch_pcid(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Annotated[int, "uint32_t"]:
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     result = _lib.tpcpatch_pcid(temp_converted)
@@ -38858,6 +38912,17 @@ def tpcpatch_num_points(temp: Annotated[_ffi.CData, "const Temporal *"]) -> Anno
     result = _lib.tpcpatch_num_points(temp_converted)
     _check_error()
     return result
+
+
+def tpcpatch_points(
+    temp: Annotated[_ffi.CData, "const Temporal *"],
+) -> tuple[Annotated[_ffi.CData, "struct Pcpoint **"], Annotated[list, "TimestampTz *"], Annotated[_ffi.CData, "int"]]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    times = _ffi.new("TimestampTz **")
+    count = _ffi.new("int *")
+    result = _lib.tpcpatch_points(temp_converted, times, count)
+    _check_error()
+    return _own_elements(result, count[0]), _own(times[0], _lib.meos_free), count[0]
 
 
 def tpcpatch_swath(
@@ -40054,6 +40119,16 @@ def eintersects_tpcpoint_geo(
     return result
 
 
+def eintersects_tpcpatch_geo(
+    temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[bool, "bool"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
+    result = _lib.eintersects_tpcpatch_geo(temp_converted, gs_converted)
+    _check_error()
+    return result
+
+
 def nad_tpcpoint_geo(
     temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"]
 ) -> Annotated[float, "double"] | None:
@@ -40892,6 +40967,16 @@ def union_set_pose(
     result = _lib.union_set_pose(s_converted, pose_converted)
     _check_error()
     return _own(result, _lib.meos_free)
+
+
+def distance_set_pose(
+    s: Annotated[_ffi.CData, "const Set *"], pose: Annotated[_ffi.CData, "const struct Pose *"]
+) -> Annotated[float, "double"]:
+    s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
+    pose_converted = _ffi.cast("const struct Pose *", pose) if pose is not None else _ffi.NULL
+    result = _lib.distance_set_pose(s_converted, pose_converted)
+    _check_error()
+    return result
 
 
 def distance_poseset_poseset(
@@ -42177,6 +42262,16 @@ def union_set_posechain(
     result = _lib.union_set_posechain(s_converted, pc_converted)
     _check_error()
     return _own(result, _lib.meos_free)
+
+
+def distance_set_posechain(
+    s: Annotated[_ffi.CData, "const Set *"], pc: Annotated[_ffi.CData, "const struct PoseChain *"]
+) -> Annotated[float, "double"]:
+    s_converted = _ffi.cast("const Set *", s) if s is not None else _ffi.NULL
+    pc_converted = _ffi.cast("const struct PoseChain *", pc) if pc is not None else _ffi.NULL
+    result = _lib.distance_set_posechain(s_converted, pc_converted)
+    _check_error()
+    return result
 
 
 def distance_posechainset_posechainset(
@@ -44531,6 +44626,32 @@ def raster_value_count(
     return _own(result, _lib.meos_free), count[0]
 
 
+def raster_value_count_value(
+    rast: Annotated[_ffi.CData, "const struct Raster *"],
+    band: int,
+    exclude_nodata: bool,
+    searchvalue: float,
+    roundto: float,
+) -> Annotated[int, "uint32_t"]:
+    rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
+    result = _lib.raster_value_count_value(rast_converted, band, exclude_nodata, searchvalue, roundto)
+    _check_error()
+    return result
+
+
+def raster_value_percent_value(
+    rast: Annotated[_ffi.CData, "const struct Raster *"],
+    band: int,
+    exclude_nodata: bool,
+    searchvalue: float,
+    roundto: float,
+) -> Annotated[float, "double"]:
+    rast_converted = _ffi.cast("const struct Raster *", rast) if rast is not None else _ffi.NULL
+    result = _lib.raster_value_percent_value(rast_converted, band, exclude_nodata, searchvalue, roundto)
+    _check_error()
+    return result
+
+
 def raster_set_values(
     rast: Annotated[_ffi.CData, "const struct Raster *"],
     band: int,
@@ -46777,6 +46898,54 @@ def acontains_geo_trgeometry(
     return result
 
 
+def econtains_trgeometry_geo(
+    temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[int, "int"] | None:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
+    result = _lib.econtains_trgeometry_geo(temp_converted, gs_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def acontains_trgeometry_geo(
+    temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"]
+) -> Annotated[int, "int"] | None:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
+    result = _lib.acontains_trgeometry_geo(temp_converted, gs_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def econtains_trgeometry_trgeometry(
+    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"] | None:
+    temp1_converted = _ffi.cast("const Temporal *", temp1) if temp1 is not None else _ffi.NULL
+    temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
+    result = _lib.econtains_trgeometry_trgeometry(temp1_converted, temp2_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def acontains_trgeometry_trgeometry(
+    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"] | None:
+    temp1_converted = _ffi.cast("const Temporal *", temp1) if temp1 is not None else _ffi.NULL
+    temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
+    result = _lib.acontains_trgeometry_trgeometry(temp1_converted, temp2_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
 def ecovers_geo_trgeometry(
     gs: Annotated[_ffi.CData, "const GSERIALIZED *"], temp: Annotated[_ffi.CData, "const Temporal *"]
 ) -> Annotated[int, "int"] | None:
@@ -46819,6 +46988,30 @@ def acovers_trgeometry_geo(
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
     result = _lib.acovers_trgeometry_geo(temp_converted, gs_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def ecovers_trgeometry_trgeometry(
+    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"] | None:
+    temp1_converted = _ffi.cast("const Temporal *", temp1) if temp1 is not None else _ffi.NULL
+    temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
+    result = _lib.ecovers_trgeometry_trgeometry(temp1_converted, temp2_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def acovers_trgeometry_trgeometry(
+    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"] | None:
+    temp1_converted = _ffi.cast("const Temporal *", temp1) if temp1 is not None else _ffi.NULL
+    temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
+    result = _lib.acovers_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
     if result < 0:
         return None
@@ -46891,6 +47084,30 @@ def atouches_trgeometry_geo(
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
     result = _lib.atouches_trgeometry_geo(temp_converted, gs_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def etouches_trgeometry_trgeometry(
+    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"] | None:
+    temp1_converted = _ffi.cast("const Temporal *", temp1) if temp1 is not None else _ffi.NULL
+    temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
+    result = _lib.etouches_trgeometry_trgeometry(temp1_converted, temp2_converted)
+    _check_error()
+    if result < 0:
+        return None
+    return result
+
+
+def atouches_trgeometry_trgeometry(
+    temp1: Annotated[_ffi.CData, "const Temporal *"], temp2: Annotated[_ffi.CData, "const Temporal *"]
+) -> Annotated[int, "int"] | None:
+    temp1_converted = _ffi.cast("const Temporal *", temp1) if temp1 is not None else _ffi.NULL
+    temp2_converted = _ffi.cast("const Temporal *", temp2) if temp2 is not None else _ffi.NULL
+    result = _lib.atouches_trgeometry_trgeometry(temp1_converted, temp2_converted)
     _check_error()
     if result < 0:
         return None
