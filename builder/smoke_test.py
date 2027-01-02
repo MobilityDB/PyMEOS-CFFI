@@ -148,7 +148,7 @@ assert pymeos_cffi.pymeos_cffi_full_version() == (f"{pymeos_cffi.pymeos_cffi_ver
 assert "_own(result, _lib.meos_free)" in inspect.getsource(f.tfloat_in), "tfloat_in does not release its result"
 # A pose is one allocation the installed headers declare opaque; a skip list holds pointers,
 # released whole by skiplist_free, the release the catalog states for it
-assert "_own(result, _lib.meos_free)" in inspect.getsource(f.pose_make_2d), "a pose is not released"
+assert "_own(result, _lib.meos_free)" in inspect.getsource(f.pose_in), "a pose is not released"
 assert "_own(result, _lib.skiplist_free)" in inspect.getsource(f.temporal_tcount_transfn), (
     "a skip list is not released by skiplist_free"
 )
