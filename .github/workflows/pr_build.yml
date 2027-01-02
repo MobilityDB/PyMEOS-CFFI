@@ -155,10 +155,10 @@ jobs:
   # the libmeos build need no catalog, so the job fetches it once its library is
   # installed and the Linux job has uploaded it. The header is then projected from
   # that catalog and the wheel validated — no MEOS header is parsed here either.
-  # The libraries come from conda-forge, which ships both runners' architectures
-  # where Homebrew ships no Intel binaries of proj, sqlite, netcdf or hdf5, and GDAL
-  # is the one provision-meos builds on Linux, by MEOS-API's build-gdal.sh, without
-  # GEOS. Everything is installed into the environment's prefix, MEOS_PREFIX.
+  # macOS is built for Apple silicon alone. The libraries come from conda-forge, as
+  # those of the wheels do, and GDAL is the one provision-meos builds on Linux, by
+  # MEOS-API's build-gdal.sh, without GEOS. Everything is installed into the
+  # environment's prefix, MEOS_PREFIX.
   macos:
     name: Build PyMEOS CFFI on ${{ matrix.os }} (all families)
     runs-on: ${{ matrix.os }}
@@ -166,7 +166,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-15]
+        os: [macos-15]
     defaults:
       run:
         shell: bash -el {0}
