@@ -15802,9 +15802,16 @@ def meosoper_name(oper: Annotated[_ffi.CData, "MeosOper"]) -> Annotated[str, "co
     return result if result != _ffi.NULL else None
 
 
-def meosoper_from_string(name: str) -> Annotated[_ffi.CData, "MeosOper"]:
-    name_converted = name.encode("utf-8") if name is not None else _ffi.NULL
-    result = _lib.meosoper_from_string(name_converted)
+def meosoper_find(string: str) -> Annotated[_ffi.CData, "MeosOper"]:
+    string_converted = string.encode("utf-8") if string is not None else _ffi.NULL
+    result = _lib.meosoper_find(string_converted)
+    _check_error()
+    return result
+
+
+def meosoper_from_string(string: str) -> Annotated[_ffi.CData, "MeosOper"]:
+    string_converted = string.encode("utf-8") if string is not None else _ffi.NULL
+    result = _lib.meosoper_from_string(string_converted)
     _check_error()
     return result
 
@@ -32464,6 +32471,16 @@ def tpoint_linear_restrict_geom(
     temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
     gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
     result = _lib.tpoint_linear_restrict_geom(temp_converted, gs_converted, atfunc)
+    _check_error()
+    return _own(result, _lib.meos_free)
+
+
+def tpoint_linear_restrict_geom3d(
+    temp: Annotated[_ffi.CData, "const Temporal *"], gs: Annotated[_ffi.CData, "const GSERIALIZED *"], atfunc: bool
+) -> Annotated[_ffi.CData, "Temporal *"]:
+    temp_converted = _ffi.cast("const Temporal *", temp) if temp is not None else _ffi.NULL
+    gs_converted = _ffi.cast("const GSERIALIZED *", gs) if gs is not None else _ffi.NULL
+    result = _lib.tpoint_linear_restrict_geom3d(temp_converted, gs_converted, atfunc)
     _check_error()
     return _own(result, _lib.meos_free)
 
