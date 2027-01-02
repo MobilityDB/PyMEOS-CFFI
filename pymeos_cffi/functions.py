@@ -16645,9 +16645,9 @@ def geogpoint_make2d(srid: int, x: float, y: float) -> Annotated[_ffi.CData, "GS
     return _own(result, _lib.meos_free)
 
 
-def geogpoint_make3dz(srid: int, x: float, y: float, z: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+def geogpoint_make3d(srid: int, x: float, y: float, z: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     srid_converted = _ffi.cast("int32_t", srid)
-    result = _lib.geogpoint_make3dz(srid_converted, x, y, z)
+    result = _lib.geogpoint_make3d(srid_converted, x, y, z)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -16659,9 +16659,9 @@ def geompoint_make2d(srid: int, x: float, y: float) -> Annotated[_ffi.CData, "GS
     return _own(result, _lib.meos_free)
 
 
-def geompoint_make3dz(srid: int, x: float, y: float, z: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
+def geompoint_make3d(srid: int, x: float, y: float, z: float) -> Annotated[_ffi.CData, "GSERIALIZED *"]:
     srid_converted = _ffi.cast("int32_t", srid)
-    result = _lib.geompoint_make3dz(srid_converted, x, y, z)
+    result = _lib.geompoint_make3d(srid_converted, x, y, z)
     _check_error()
     return _own(result, _lib.meos_free)
 
@@ -40490,18 +40490,18 @@ def pose_copy(pose: Annotated[_ffi.CData, "const struct Pose *"]) -> Annotated[_
     return _own(result, _lib.meos_free)
 
 
-def pose_make_2d(x: float, y: float, theta: float, geodetic: bool, srid: int) -> Annotated[_ffi.CData, "struct Pose *"]:
+def pose_make2d(x: float, y: float, theta: float, geodetic: bool, srid: int) -> Annotated[_ffi.CData, "struct Pose *"]:
     srid_converted = _ffi.cast("int32_t", srid)
-    result = _lib.pose_make_2d(x, y, theta, geodetic, srid_converted)
+    result = _lib.pose_make2d(x, y, theta, geodetic, srid_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
 
-def pose_make_3d(
+def pose_make3d(
     x: float, y: float, z: float, W: float, X: float, Y: float, Z: float, geodetic: bool, srid: int
 ) -> Annotated[_ffi.CData, "struct Pose *"]:
     srid_converted = _ffi.cast("int32_t", srid)
-    result = _lib.pose_make_3d(x, y, z, W, X, Y, Z, geodetic, srid_converted)
+    result = _lib.pose_make3d(x, y, z, W, X, Y, Z, geodetic, srid_converted)
     _check_error()
     return _own(result, _lib.meos_free)
 
